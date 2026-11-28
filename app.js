@@ -281,6 +281,49 @@ function openPage(name) {
     document.getElementById("page").scrollTop = 0;
 }
 
+const latestCache = new Map();
+function readLatest(address) {
+    if (!latestCache.has(address)) {
+        latestCache.set(address, (async () => {
+            const response = await fetch(address, { cache: "no-store" });
+            if (!response.ok) throw new Error(address);
+            const lines = (await response.text()).split("\n").map((line) => line.trim().split(" ")).filter((words) => words.length > 1);
+            const version = lines.find((words) => words[0] === "version")?.[1] ?? "";
+            const files = [];
+            for (const [system, sha256, url] of lines.filter((words) => words.length === 3 && words[0] !== "source")) {
+                const path = new URL(url, location.href).pathname.replace(/^\//, "");
+                let size = 0;
+                try { size = Number((await fetch(path, { method: "HEAD", cache: "no-store" })).headers.get("Content-Length")) || 0; } catch { }
+                files.push({ system, sha256, path, size });
+            }
+            return { version, files };
+        })().catch((error) => { latestCache.delete(address); throw error; }));
+    }
+    return latestCache.get(address);
+}
+
+async function fillDownloads(box, address, title) {
+    box.replaceChildren(createElement("span", "download-empty", t("downloads.loading")));
+    try {
+        const { version, files } = await readLatest(address);
+        if (!files.length) throw new Error(address);
+        box.replaceChildren(...files.map((file) => {
+            const row = createElement("div", "download-row");
+            const hash = createElement("span", "download-hash selectable", file.sha256);
+            hash.title = `${t("downloads.checksum")}: ${file.sha256}`;
+            const link = Object.assign(createElement("a", "button", t("downloads.download")), { href: file.path, download: file.path.split("/").pop() });
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                downloadFile({ id: `file-${file.path}`, label: `${title} (${i18n.data.downloadSystems[file.system] ?? file.system})`, url: file.path, filename: file.path.split("/").pop() });
+            });
+            row.append(createElement("span", "download-system", i18n.data.downloadSystems[file.system] ?? file.system), createElement("span", "download-version", `v${version}`), createElement("span", "download-size", file.size ? components.formatSize(file.size) : ""), hash, link);
+            return row;
+        }));
+    } catch {
+        box.replaceChildren(createElement("span", "download-empty", t("downloads.notPublished")));
+    }
+}
+
 function renderPage() {
     const box = document.getElementById("page");
     const content = i18n.data.pages[state.page];
@@ -293,6 +336,11 @@ function renderPage() {
     if (content.updated) parts.push(createElement("span", "page-updated", t("page.updated", { date: i18n.date(content.updated, { dateStyle: "long" }) })));
     for (const section of content.sections) {
         parts.push(createElement("span", "page-heading", pickText(section.heading)), createElement("span", "page-text selectable", pickText(section.text)));
+        if (section.latest) {
+            const list = createElement("div", "download-list");
+            parts.push(list);
+            fillDownloads(list, section.latest, pickText(section.heading));
+        }
         if (section.links) {
             const links = createElement("div", "page-links");
             links.append(...section.links.map(({ label, url }) => Object.assign(createElement("a", "page-link", label), { href: url, target: "_blank", rel: "noopener noreferrer" })));
@@ -374,12 +422,25 @@ async function nativeItems(project) {
     }
     const failed = (error) => popups.toast(t("nativeFailed", { message: String(error) }), { kind: "error" });
     const install = async () => {
-        popups.toast(t("nativeInstalling"));
+        const open = async () => {
+            try {
+                await desktop.call("native_open", { id: project.native });
+            } catch (error) {
+                failed(error);
+            }
+        };
+        startTransfer(project.native, { kind: "native", project, cancel: () => desktop.call("native_cancel", { id: project.native }).catch(() => { }) });
         try {
             const result = await desktop.call("native_install", { id: project.native });
+            transfer(project.native, { state: "done", version: result.version, changed: result.changed, cancel: null, open });
             popups.toast(t(result.changed ? "nativeInstalled" : "nativeCurrent", { version: result.version }));
         } catch (error) {
-            failed(error);
+            const message = String(error);
+            if (message === "Cancelled") transfer(project.native, { state: "cancelled", cancel: null });
+            else {
+                transfer(project.native, { state: "failed", message, cancel: null });
+                failed(error);
+            }
         }
     };
     const open = async () => {
@@ -783,6 +844,142 @@ document.addEventListener("dragend", () => { clearDropTargets(); stopWaiting(); 
 document.addEventListener("drop", () => { clearDropTargets(); stopWaiting(); });
 
 account.bind(document.getElementById("account-button"));
+
+const downloadsButton = document.getElementById("downloads-button");
+const transfers = new Map();
+let panel = null;
+
+function transfer(id, fields) {
+    transfers.set(id, { ...transfers.get(id), ...fields });
+    refreshTransfers();
+}
+function startTransfer(id, fields) {
+    transfers.delete(id);
+    transfer(id, { id, at: Date.now(), state: "working", stage: "resolving", received: 0, total: 0, version: "", message: "", changed: false, cancel: null, open: null, ...fields });
+    openDownloads(true);
+}
+function statusOf(entry) {
+    if (entry.state === "working") {
+        if (entry.stage === "downloading") {
+            const received = components.formatSize(entry.received);
+            return entry.total ? t("downloads.stage.downloading", { received, total: components.formatSize(entry.total), percent: i18n.number(Math.min(1, entry.received / entry.total), { style: "percent", maximumFractionDigits: 0 }) }) : t("downloads.stage.downloadingUnknown", { received });
+        }
+        return t(`downloads.stage.${entry.stage}`);
+    }
+    if (entry.state === "done") return entry.kind === "native" ? t(entry.changed ? "downloads.done" : "downloads.current", { version: entry.version }) : t("downloads.saved");
+    if (entry.state === "failed") return t("downloads.failed", { message: entry.message });
+    return t("downloads.cancelled");
+}
+function makeTransfer(entry) {
+    const row = createElement("div", `transfer ${entry.state}`);
+    const icon = createElement("div", "transfer-icon");
+    if (entry.project) setIcon(icon, entry.project); else icon.append(createGlyph("download"));
+    const body = createElement("div", "transfer-body");
+    body.append(entry.project ? createNameElement(pickText(entry.project.name), entry.project.highlight && pickText(entry.project.highlight)) : createElement("span", "transfer-name", entry.label), createElement("span", "transfer-status", statusOf(entry)));
+    if (entry.state === "working") {
+        const bar = createElement("div", "progress");
+        const fill = createElement("div", entry.stage === "downloading" && entry.total ? "progress-fill" : "progress-fill unknown");
+        if (entry.stage === "downloading" && entry.total) fill.style.width = `${Math.min(100, (entry.received / entry.total) * 100)}%`;
+        bar.append(fill);
+        body.append(bar);
+    }
+    const actions = createElement("div", "transfer-actions");
+    if (entry.state === "working" && entry.cancel && entry.stage !== "installing") {
+        const cancel = createButton("", t("downloads.cancel"));
+        cancel.addEventListener("click", () => entry.cancel());
+        actions.append(cancel);
+    }
+    if (entry.state === "done" && entry.open) {
+        const open = createButton("", t("downloads.open"));
+        open.addEventListener("click", () => entry.open());
+        actions.append(open);
+    }
+    if (entry.state !== "working") {
+        const remove = createElement("button", "square");
+        remove.type = "button";
+        remove.title = t("downloads.remove");
+        remove.setAttribute("aria-label", t("downloads.remove"));
+        remove.append(createGlyph("close"));
+        remove.addEventListener("click", () => { transfers.delete(entry.id); refreshTransfers(); });
+        actions.append(remove);
+    }
+    row.append(icon, body, actions);
+    return row;
+}
+function renderTransfers(box) {
+    const rows = [...transfers.values()].sort((a, b) => b.at - a.at).map(makeTransfer);
+    if (!rows.length) rows.push(createElement("span", "download-empty", t("downloads.empty")));
+    const all = createButton("downloads-all", t("downloads.all"));
+    all.addEventListener("click", () => { panel?.close(); openPage("downloads"); });
+    box.replaceChildren(...rows, all);
+}
+function refreshTransfers() {
+    if (panel?.box.isConnected) renderTransfers(panel.box);
+    downloadsButton.classList.toggle("busy", [...transfers.values()].some((entry) => entry.state === "working"));
+}
+function openDownloads(keepOpen = false) {
+    if (panel?.box.isConnected) {
+        if (!keepOpen) panel.close();
+        return;
+    }
+    const box = createElement("div", "downloads-panel");
+    renderTransfers(box);
+    const handle = components.popover({ anchor: downloadsButton, content: box, align: "end" });
+    panel = handle ? { box, close: () => handle.close() } : null;
+}
+downloadsButton.addEventListener("click", () => openDownloads());
+
+downloadsButton.hidden = !desktop.available;
+
+async function downloadFile({ id, label, url, filename, warning }) {
+    if (!desktop.available) {
+        Object.assign(document.createElement("a"), { href: url, download: filename }).click();
+        if (warning) popups.toast(t(warning), { kind: "info", duration: 12000 });
+        return;
+    }
+    const controller = new AbortController();
+    startTransfer(id, { kind: "file", label, stage: "downloading", cancel: () => controller.abort() });
+    try {
+        const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error(t("desktop.unavailable"));
+        const total = Number(response.headers.get("Content-Length")) || 0;
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        transfer(id, { total });
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            transfer(id, { received });
+        }
+        const file = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob(chunks)), download: filename });
+        file.click();
+        setTimeout(() => URL.revokeObjectURL(file.href), 10000);
+        transfer(id, { state: "done", cancel: null });
+        if (warning) popups.toast(t(warning), { kind: "info", duration: 12000 });
+    } catch (error) {
+        transfer(id, error.name === "AbortError" ? { state: "cancelled", cancel: null } : { state: "failed", message: error.message, cancel: null });
+    }
+}
+
+if (desktop.available) {
+    desktop.listen("native-progress", (progress) => {
+        if (transfers.get(progress.id)?.state === "working") transfer(progress.id, { stage: progress.stage, received: progress.received, total: progress.total });
+    }).catch(() => { });
+}
+
+const desktopButton = document.getElementById("desktop-button");
+desktopButton.hidden = desktop.available || matchMedia("(pointer: coarse)").matches;
+function downloadDesktop(item) {
+    return downloadFile({ id: `file-${item.id}`, label: `${t("desktop.name")} (${item.name})`, url: item.url, filename: item.file, warning: item.warning });
+}
+desktopButton.addEventListener("click", () => {
+    const { downloads } = i18n.data.desktop;
+    if (downloads.length === 1) return downloadDesktop(downloads[0]);
+    components.menu({ anchor: desktopButton, items: downloads.map((item) => ({ label: item.name, icon: "download", onSelect: () => downloadDesktop(item) })) });
+});
 
 document.getElementById("publisher-filter").addEventListener("change", (event) => {
     state.publisher = event.target.value;

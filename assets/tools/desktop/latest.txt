@@ -1,0 +1,3 @@
+version 0.2.0
+windows-x64 0875322258180d63276f1cbc54a924cf84f4a50176991d5b9bee82625ff444a9 https://kancamu.site/assets/tools/desktop/bin/Kancamu-windows-x64-setup.exe
+source windows-x64 0a1aad572074532a4842adf5116301fd0e11747b0e4ed967bcce09eb1bb04c18

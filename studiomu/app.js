@@ -1,6 +1,7 @@
 import { AutoModel, AutoProcessor, RawImage, pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 import { i18n, popups, account, settings, storage, urlState, transfer, autocomplete, components } from "../assets/js/shared.js";
 import appData from "./data.js";
+import { bmpBlob, icoBlob, pdfBlob, wavBlob, mp3Blob, codedAudio, gifBlob } from "./convert.js";
 
 env.allowLocalModels = false;
 
@@ -11,18 +12,23 @@ const { extensionOf, formatSize } = components;
 const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
-  "views", "model-select", "frame-rate-select", "format-select", "colour-input", "stop-button", "zip-button", "download-label", "drop-zone", "choose-button", "drive-button", "file-input", "result-area", "background-switch", "another-button", "save-button", "download-button",
+  "quality-field", "compress-size-field", "run-label", "sidebar", "sidebar-nav", "menu-button", "model-bar", "compress-bar", "quality-range", "quality-value", "compress-format-select", "compress-size-label", "compress-size-select", "compress-fps-field", "compress-fps-select", "compress-button", "original-title", "result-title", "model-select", "frame-rate-select", "format-select", "colour-input", "stop-button", "zip-button", "download-label", "drop-zone", "choose-button", "drive-button", "file-input", "result-area", "background-switch", "another-button", "save-button", "download-button",
   "original-image", "result-image", "status",
   "account-button", 
   "drive-dialog", "drive-close-button", "drive-search", "drive-list", "drive-message"
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { models, backgrounds, downloadSuffix, saveFolder, media, mimeTypes, video, upscale: upscaling, settings: { defaults } } = i18n.data;
-const preferences = settings.get("picmu", defaults);
+const { models, tools, backgrounds, downloadSuffix, saveFolder, media, mimeTypes, video, upscale: upscaling, compress: compression, convert: convertion, settings: { defaults } } = i18n.data;
+const preferences = settings.get("studiomu", defaults);
 const fromUrl = (name, fallback) => urlState.get(name) || fallback;
-const TOOLS = ["cutout", "upscale"];
+const TOOLS = tools.map((tool) => tool.id);
 const modelFor = (tool, id) => models.find((model) => model.tool === tool && model.id === id) || models.find((model) => model.tool === tool);
-const MEDIA_TYPES = new Set([...media.image, ...media.video]);
+const mediaTypes = () => new Set([...media.image, ...media.video, ...(state.tool === "convert" ? media.audio : [])]);
+const kindOf = (file) => {
+  const extension = extensionOf(file.name);
+  for (const kind of ["image", "video", "audio"]) if (file.type.startsWith(`${kind}/`) || media[kind].includes(extension)) return kind;
+  return "";
+};
 
 const state = {
   tool: TOOLS.includes(fromUrl("tool", preferences.tool)) ? fromUrl("tool", preferences.tool) : TOOLS[0],
@@ -47,7 +53,18 @@ const state = {
   background: backgrounds.includes(fromUrl("background", preferences.background)) ? fromUrl("background", preferences.background) : backgrounds[0],
   customColour: preferences.customColour,
   format: fromUrl("format", preferences.format),
+  options: {
+    image: { quality: Number(preferences.imageQuality), format: preferences.imageFormat, side: preferences.imageSide },
+    video: { quality: Number(preferences.videoQuality), format: preferences.videoFormat, resolution: preferences.videoResolution, fps: Number(preferences.videoFps) },
+    audio: { quality: Number(preferences.audioQuality) },
+  },
+  convertFormat: { image: preferences.convertImageFormat, animation: preferences.convertAnimationFormat, video: preferences.convertVideoFormat, audio: preferences.convertAudioFormat },
+  category: "",
+  packed: null,
+  run: 0,
+  videoFormats: null,
 };
+let compressTimer = 0;
 
 const say = components.status(els.status);
 let working = null;
@@ -141,32 +158,51 @@ async function upscaleImage(model, engine, source, onPart) {
 
 const upscaledSize = (width, height, model) => [width * model.scale, height * model.scale];
 
-const hasResult = () => (state.kind === "video" ? state.frames.length > 0 : !!state.cutout);
+const hasResult = () => (packing() ? !!state.packed : state.kind === "video" ? state.frames.length > 0 : !!state.cutout);
 const idle = () => say(tr(`status.idle.${state.tool}`));
+const compressing = () => state.tool === "compress";
 const suffix = () => downloadSuffix[state.tool];
+const saveTo = () => state.packed?.folder ?? saveFolder;
 const fills = () => state.tool === "cutout" && state.background !== "transparent";
 function setReady(ready) {
   for (const button of [els.downloadButton, els.saveButton, els.zipButton]) button.disabled = !ready;
 }
 function renderMode() {
   const isVideo = state.kind === "video" && !els.resultArea.classList.contains("hidden");
-  els.downloadLabel.textContent = tr(isVideo ? "download.video" : "download");
-  els.zipButton.classList.toggle("hidden", !isVideo);
-  els.formatSelect.classList.toggle("hidden", !isVideo);
+  const open = !els.resultArea.classList.contains("hidden");
+  els.downloadLabel.textContent = tr(packing() ? "download.file" : isVideo ? "download.video" : "download");
+  els.zipButton.classList.toggle("hidden", !isVideo || packing());
+  els.formatSelect.classList.toggle("hidden", !isVideo || packing());
   els.backgroundSwitch.classList.toggle("hidden", state.tool !== "cutout");
+  els.modelBar.classList.toggle("hidden", packing());
+  els.compressBar.classList.toggle("hidden", !packing());
+  els.fileInput.accept = converting() ? "image/*,video/*,audio/*" : "image/*,video/*";
+  els.runLabel.textContent = tr(converting() ? "convert.run" : "compress.run");
+  els.compressButton.classList.toggle("hidden", !(packing() && !live() && open));
+  if (packing()) buildOptions();
+  showSizes();
   chooseBackground(state.background);
 }
+
+function showSizes() {
+  const sized = packing() && state.file;
+  els.originalTitle.textContent = sized ? tr("original.size", { size: formatSize(state.file.size) }) : tr("original");
+  els.resultTitle.textContent = sized && state.packed ? tr("result.size", { size: formatSize(state.packed.blob.size), percent: percentOf(state.packed.blob.size / state.file.size - 1) }) : tr("result");
+}
+const percentOf = (ratio) => i18n.number(ratio, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
 
 async function handleFile(file) {
   if (state.busy || !file) return;
   if (state.broken) return popups.toast(tr("error.reload"), { kind: "error" });
-  const kind = file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : "";
-  if (!kind) return popups.toast(tr("error.notImage"), { kind: "error" });
+  const kind = kindOf(file);
+  if (!kind || (kind === "audio" && state.tool !== "convert")) return popups.toast(tr("error.notImage"), { kind: "error" });
+  const animated = kind === "image" && (file.type === "image/gif" || extensionOf(file.name) === "gif") && !!window.ImageDecoder;
   state.busy = true;
   clearImages();
-  Object.assign(state, { file, kind, name: file.name.replace(/\.[^.]+$/, "") || kind, original: URL.createObjectURL(file) });
+  Object.assign(state, { file, kind, category: animated ? "animation" : kind, name: file.name.replace(/\.[^.]+$/, "") || kind, original: URL.createObjectURL(file) });
   els.originalImage.setAttribute("aria-label", file.name);
   if (kind === "image") els.originalImage.style.setProperty("--image", `url("${state.original}")`);
+  else if (kind === "audio") els.originalImage.replaceChildren(Object.assign(document.createElement("audio"), { src: state.original, controls: true }));
   else els.originalImage.replaceChildren(Object.assign(document.createElement("video"), { src: state.original, controls: true, muted: true, loop: true, playsInline: true }));
   els.dropZone.classList.add("hidden");
   els.resultArea.classList.remove("hidden");
@@ -174,7 +210,11 @@ async function handleFile(file) {
   renderMode();
   const started = performance.now();
   try {
-    if (kind === "image") await processImage(file, started); else await processVideo(started);
+    if (packing()) {
+      if (compressing() && kind === "image" && file.type === "image/gif") throw new Error(tr("error.gifCompress"));
+      if (live()) await liveResult();
+      else await prepareJob();
+    } else if (kind === "image") await processImage(file, started); else await processVideo(started);
   } catch (error) {
     console.error(error);
     state.broken = /OrtRun|ShaderModule|storage buffers|WebGPU|GPU/i.test(String(error.message)) && error.code !== "noGpu" && error.code !== "stopped";
@@ -313,7 +353,9 @@ function clearImages() {
   state.playId++;
   for (const frame of state.frames) frame.close();
   for (const url of [state.original, state.cutoutUrl]) if (url) URL.revokeObjectURL(url);
-  Object.assign(state, { original: "", cutout: null, cutoutUrl: "", frames: [], sound: undefined });
+  if (state.packed) URL.revokeObjectURL(state.packed.url);
+  Object.assign(state, { original: "", cutout: null, cutoutUrl: "", frames: [], sound: undefined, packed: null });
+  state.run++;
   els.originalImage.style.removeProperty("--image");
   els.resultImage.style.removeProperty("--image");
   els.originalImage.replaceChildren();
@@ -333,26 +375,33 @@ function startOver() {
 els.stopButton.addEventListener("click", () => { state.stop = true; });
 
 const savePreferences = () => {
-  settings.set("picmu", { tool: state.tool, model: state.chosen.cutout.id, upscaleModel: state.chosen.upscale.id, fps: state.fps, format: state.format, background: state.background, customColour: state.customColour });
+  const { image, video: clip } = state.options;
+  settings.set("studiomu", { tool: state.tool, model: state.chosen.cutout.id, upscaleModel: state.chosen.upscale.id, fps: state.fps, format: state.format, background: state.background, customColour: state.customColour, imageQuality: image.quality, imageFormat: image.format, imageSide: image.side, videoQuality: clip.quality, videoFormat: clip.format, videoResolution: clip.resolution, videoFps: clip.fps, audioQuality: state.options.audio.quality, convertImageFormat: state.convertFormat.image, convertAnimationFormat: state.convertFormat.animation, convertVideoFormat: state.convertFormat.video, convertAudioFormat: state.convertFormat.audio });
   urlState.set({ tool: state.tool, model: state.chosen.cutout.id, upscaleModel: state.chosen.upscale.id, fps: state.fps, format: state.format, background: state.background });
 };
-settings.onChange("picmu", defaults, (changed) => {
-  const before = state.model.id;
+settings.onChange("studiomu", defaults, (changed) => {
+  const before = state.model?.id;
   state.chosen = { cutout: modelFor("cutout", changed.model), upscale: modelFor("upscale", changed.upscaleModel) };
-  const redo = state.model.id !== before || (Number(changed.fps) !== state.fps && state.kind === "video");
+  const redo = (state.model?.id !== before && !compressing()) || (Number(changed.fps) !== state.fps && state.kind === "video");
   state.fps = Number(changed.fps);
   state.format = changed.format;
   state.customColour = changed.customColour;
   applyColour(); chooseBackground(changed.background);
-  buildModels(); buildFps(); buildFormats();
+  state.options = {
+    image: { quality: Number(changed.imageQuality), format: changed.imageFormat, side: changed.imageSide },
+    video: { quality: Number(changed.videoQuality), format: changed.videoFormat, resolution: changed.videoResolution, fps: Number(changed.videoFps) },
+    audio: { quality: Number(changed.audioQuality) },
+  };
+  state.convertFormat = { image: changed.convertImageFormat, animation: changed.convertAnimationFormat, video: changed.convertVideoFormat, audio: changed.convertAudioFormat };
+  buildModels(); buildFps(); buildFormats(); if (packing()) { buildOptions(); recompress(); }
   if (redo && state.file && !state.busy) handleFile(state.file);
 });
 
-settings.listen("picmu", (message) => { if (message.type === "modelDeleted") state.engines.clear(); });
+settings.listen("studiomu", (message) => { if (message.type === "modelDeleted") state.engines.clear(); });
 
 function buildModels() {
   els.modelSelect.replaceChildren(...models.filter((model) => model.tool === state.tool).map((model) => Object.assign(document.createElement("option"), { value: model.id, textContent: `${model.name} — ${i18n.pick(model.hint)}` })));
-  els.modelSelect.value = state.model.id;
+  els.modelSelect.value = state.model?.id ?? "";
 }
 els.modelSelect.addEventListener("change", () => {
   state.chosen[state.tool] = modelFor(state.tool, els.modelSelect.value);
@@ -362,20 +411,26 @@ els.modelSelect.addEventListener("change", () => {
   else if (state.busy) els.modelSelect.value = state.model.id;
 });
 
-function renderTabs() {
-  const buttons = TOOLS.map((tool) => Object.assign(document.createElement("button"), { type: "button", textContent: tr(`tab.${tool}`) }));
-  buttons.forEach((button, index) => button.setAttribute("value", TOOLS[index]));
-  const tabs = components.make("tabs", { value: state.tool }, buttons);
-  tabs.addEventListener("change", (event) => {
-    if (state.busy || (state.broken && state.file)) { tabs.value = state.tool; return; }
-    state.tool = event.detail.value;
-    savePreferences();
-    buildModels();
-    renderMode();
-    if (state.file) handleFile(state.file);
-    else idle();
-  });
-  els.views.replaceChildren(tabs);
+const menu = components.drawer({ sidebar: els.sidebar, button: els.menuButton });
+function chooseTool(tool) {
+  menu.set(false);
+  if (state.busy || (state.broken && state.file) || tool === state.tool) return;
+  state.tool = tool;
+  savePreferences();
+  buildModels();
+  renderSidebar();
+  renderMode();
+  if (state.file) handleFile(state.file);
+  else idle();
+}
+function renderSidebar() {
+  els.sidebarNav.replaceChildren(...tools.map((tool) => {
+    const button = components.element("button", `sidebar-item${tool.id === state.tool ? " on" : ""}`);
+    button.type = "button";
+    button.append(components.icon(tool.icon), components.element("span", "sidebar-item-title", tr(`tool.${tool.id}`)));
+    button.addEventListener("click", () => chooseTool(tool.id));
+    return button;
+  }));
 }
 
 function buildFps() {
@@ -493,60 +548,14 @@ async function recordedVideo(format) {
   return new Blob(chunks, { type: mimeType.split(";")[0] });
 }
 
-function lzw(indices) {
-  const out = [];
-  let bits = 0, count = 0, size = 9, next = 258;
-  const emit = (code) => { bits |= code << count; count += size; while (count >= 8) { out.push(bits & 255); bits >>>= 8; count -= 8; } };
-  let dictionary = new Map();
-  emit(256);
-  let prefix = indices[0];
-  for (let i = 1; i < indices.length; i++) {
-    const key = (prefix << 8) | indices[i];
-    const found = dictionary.get(key);
-    if (found !== undefined) { prefix = found; continue; }
-    emit(prefix);
-    if (next === 4096) { emit(256); dictionary = new Map(); size = 9; next = 258; }
-    else { if (next >= 1 << size) size++; dictionary.set(key, next++); }
-    prefix = indices[i];
-  }
-  emit(prefix);
-  emit(257);
-  if (count > 0) out.push(bits & 255);
-  return out;
-}
-async function gifVideo() {
-  const { levels, alphaThreshold } = video.gif;
+const gifVideo = () => {
   const { width, height } = state.frames[0];
-  const transparent = levels.red * levels.green * levels.blue;
-  const bytes = [];
-  const word = (value) => bytes.push(value & 255, value >> 8);
-  bytes.push(...[..."GIF89a"].map((letter) => letter.charCodeAt(0)));
-  word(width); word(height); bytes.push(0xf7, 0, 0);
-  for (let i = 0; i < 256; i++) {
-    const red = Math.floor(i / (levels.green * levels.blue)), green = Math.floor(i / levels.blue) % levels.green, blue = i % levels.blue;
-    bytes.push(i < transparent ? Math.round((red * 255) / (levels.red - 1)) : 0, i < transparent ? Math.round((green * 255) / (levels.green - 1)) : 0, i < transparent ? Math.round((blue * 255) / (levels.blue - 1)) : 0);
-  }
-  bytes.push(0x21, 0xff, 11, ...[..."NETSCAPE2.0"].map((letter) => letter.charCodeAt(0)), 3, 1, 0, 0, 0);
-  const delay = Math.round(100 / state.framesPerSecond);
-  for (let f = 0; f < state.frames.length; f++) {
-    const pixels = paint(state.frames[f], width, height).getContext("2d").getImageData(0, 0, width, height).data;
-    const indices = new Uint8Array(width * height);
-    for (let p = 0; p < indices.length; p++) {
-      const o = p * 4;
-      indices[p] = pixels[o + 3] < alphaThreshold ? transparent
-        : Math.round((pixels[o] * (levels.red - 1)) / 255) * levels.green * levels.blue + Math.round((pixels[o + 1] * (levels.green - 1)) / 255) * levels.blue + Math.round((pixels[o + 2] * (levels.blue - 1)) / 255);
-    }
-    bytes.push(0x21, 0xf9, 4, 0x09, delay & 255, delay >> 8, transparent, 0);
-    bytes.push(0x2c); word(0); word(0); word(width); word(height); bytes.push(0, 8);
-    const data = lzw(indices);
-    for (let i = 0; i < data.length; i += 255) { const block = data.slice(i, i + 255); bytes.push(block.length, ...block); }
-    bytes.push(0);
-    work(tr("status.encodingGif", { done: f + 1, total: state.frames.length }), ((f + 1) / state.frames.length));
-    await new Promise((resolve) => setTimeout(resolve));
-  }
-  bytes.push(0x3b);
-  return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
-}
+  return gifBlob({
+    width, height, delay: Math.round(100 / state.framesPerSecond), total: state.frames.length, levels: video.gif.levels, alphaThreshold: video.gif.alphaThreshold,
+    frame: async (f) => paint(state.frames[f], width, height).getContext("2d").getImageData(0, 0, width, height).data,
+    onFrame: (done) => work(tr("status.encodingGif", { done, total: state.frames.length }), done / state.frames.length),
+  });
+};
 
 const CRC_TABLE = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc32 = (bytes) => { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -582,11 +591,450 @@ async function framesZip() {
   return makeZip(files);
 }
 
+const report = (error) => popups.toast(tr("error.failed", { message: error.message || error }), { kind: "error" });
+const even = (value) => Math.max(2, Math.round(value / 2) * 2);
+const cap = (value, limit) => (limit ? Math.min(value, limit) : value);
+const spec = compression.video;
+const converting = () => state.tool === "convert";
+const packing = () => compressing() || converting();
+const live = () => !!state.file && state.category === "image";
+const kindOptions = () => (state.kind === "video" ? "video" : "image");
+const imported = new Map();
+const load = (url) => {
+  if (!imported.has(url)) imported.set(url, import(url));
+  return imported.get(url);
+};
+
+async function loadVideoFormats() {
+  if (state.videoFormats || !window.VideoEncoder) return;
+  const probe = { width: 1280, height: 720, bitrate: 2000000, framerate: 30 };
+  const found = [];
+  for (const format of spec.formats) {
+    const config = { ...probe, codec: format.levels[0][1], ...(format.codec === "avc" ? { avc: { format: "avc" } } : {}) };
+    try { if ((await VideoEncoder.isConfigSupported(config)).supported) found.push(format); } catch { }
+  }
+  state.videoFormats = found.length ? found : spec.formats;
+}
+
+function formatList() {
+  if (compressing()) {
+    const kind = kindOptions();
+    const list = kind === "video" ? state.videoFormats ?? spec.formats : compression.image.formats;
+    return list.map((format) => ({ ...format, family: kind, lossy: format.lossy ?? true }));
+  }
+  const own = extensionOf(state.file?.name ?? "");
+  const list = (convertion.targets[state.category] ?? convertion.targets.image)
+    .map((id) => ({ ...convertion.formats[id], id }))
+    .filter((format) => format.encoder !== "video" || !state.videoFormats || state.videoFormats.some((item) => item.id === format.id))
+    .filter((format) => format.extension !== own && !(format.id === "jpeg" && own === "jpeg"));
+  return list.map((format) => ({ ...format, family: format.family === "auto" ? (state.category === "image" ? "image" : "video") : format.family }));
+}
+function activeFormat() {
+  const list = formatList();
+  const wanted = compressing() ? state.options[kindOptions()].format : state.convertFormat[state.category];
+  return list.find((format) => format.id === wanted) ?? list[0];
+}
+
+function buildOptions() {
+  const formats = formatList();
+  const format = activeFormat();
+  const family = format.family;
+  const chosen = state.options[family];
+  if (compressing()) state.options[kindOptions()].format = format.id;
+  else state.convertFormat[state.category] = format.id;
+  els.compressFormatSelect.replaceChildren(...formats.map((item) => Object.assign(document.createElement("option"), { value: item.id, textContent: item.name })));
+  els.compressFormatSelect.value = format.id;
+  els.qualityField.classList.toggle("hidden", !format.lossy);
+  els.qualityRange.value = chosen.quality;
+  els.qualityValue.textContent = i18n.number(chosen.quality);
+  const sized = family !== "audio";
+  els.compressSizeField.classList.toggle("hidden", !sized);
+  if (sized) {
+    const sizes = family === "video" ? spec.resolutions : compression.image.sides;
+    const prefix = family === "video" ? "compress.resolution." : "compress.side.";
+    els.compressSizeLabel.textContent = tr(family === "video" ? "compress.resolution" : "compress.size");
+    els.compressSizeSelect.replaceChildren(...sizes.map((size) => Object.assign(document.createElement("option"), { value: size, textContent: tr(prefix + size) })));
+    els.compressSizeSelect.value = family === "video" ? chosen.resolution : chosen.side;
+  }
+  els.compressFpsField.classList.toggle("hidden", !(family === "video" && state.category !== "animation"));
+  els.compressFpsSelect.replaceChildren(...spec.fpsOptions.map((value) => Object.assign(document.createElement("option"), { value, textContent: i18n.number(value) })));
+  els.compressFpsSelect.value = state.options.video.fps;
+}
+
+let liveTimer = 0;
+function changedOptions() {
+  savePreferences();
+  recompress();
+}
+function recompress() {
+  clearTimeout(liveTimer);
+  if (!packing() || !live() || state.busy) return;
+  liveTimer = setTimeout(() => liveResult().catch(report), compression.delay);
+}
+els.qualityRange.addEventListener("input", () => {
+  const chosen = state.options[activeFormat().family];
+  chosen.quality = Number(els.qualityRange.value);
+  els.qualityValue.textContent = i18n.number(chosen.quality);
+  changedOptions();
+});
+els.compressFormatSelect.addEventListener("change", () => {
+  if (compressing()) state.options[kindOptions()].format = els.compressFormatSelect.value;
+  else state.convertFormat[state.category] = els.compressFormatSelect.value;
+  buildOptions();
+  changedOptions();
+});
+els.compressSizeSelect.addEventListener("change", () => {
+  const family = activeFormat().family;
+  state.options[family][family === "video" ? "resolution" : "side"] = els.compressSizeSelect.value;
+  changedOptions();
+});
+els.compressFpsSelect.addEventListener("change", () => {
+  state.options.video.fps = Number(els.compressFpsSelect.value);
+  changedOptions();
+});
+
+function showResult(blob, format) {
+  if (state.packed) URL.revokeObjectURL(state.packed.url);
+  state.packed = { blob, extension: format.extension, folder: format.folder, url: URL.createObjectURL(blob) };
+  showSizes();
+  setReady(true);
+  const { url } = state.packed;
+  els.resultImage.style.removeProperty("--image");
+  if (blob.type.startsWith("image/")) {
+    els.resultImage.replaceChildren();
+    els.resultImage.style.setProperty("--image", `url("${url}")`);
+  } else if (blob.type.startsWith("video/")) els.resultImage.replaceChildren(Object.assign(document.createElement("video"), { src: url, controls: true, loop: true, playsInline: true }));
+  else if (blob.type.startsWith("audio/")) els.resultImage.replaceChildren(Object.assign(document.createElement("audio"), { src: url, controls: true }));
+  else els.resultImage.replaceChildren(Object.assign(document.createElement("span"), { className: "pane-hint", textContent: tr("convert.ready", { name: `${state.name}.${format.extension}`, size: formatSize(blob.size) }) }));
+  els.resultImage.setAttribute("aria-label", tr("result"));
+  const from = formatSize(state.file.size), to = formatSize(blob.size);
+  if (converting()) say(tr("status.converted", { format: format.name, from, to }));
+  else if (blob.size >= state.file.size) say(tr("status.compressedBigger", { from, to }));
+  else say(tr("status.compressed", { percent: i18n.number(1 - blob.size / state.file.size, { style: "percent", maximumFractionDigits: 0 }), from, to }));
+}
+
+async function openStill() {
+  if (state.category === "video") {
+    const reader = await openVideo();
+    await seek(reader, 0);
+    return { source: reader, width: reader.videoWidth, height: reader.videoHeight, close: () => { reader.removeAttribute("src"); reader.load(); } };
+  }
+  if (state.category === "animation") {
+    const decoder = new ImageDecoder({ data: await state.file.arrayBuffer(), type: state.file.type || "image/gif" });
+    const { image } = await decoder.decode({ frameIndex: 0 });
+    const bitmap = await createImageBitmap(image);
+    image.close();
+    decoder.close();
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+  }
+  try {
+    const bitmap = await createImageBitmap(state.file);
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+  } catch {
+    const image = await new Promise((resolve, reject) => Object.assign(new Image(), { onload() { resolve(this); }, onerror: () => reject(new Error(tr("error.noImage"))), src: state.original }));
+    return { source: image, width: image.naturalWidth || 1024, height: image.naturalHeight || 1024, close() { } };
+  }
+}
+
+const canvasBlob = (canvas, type, quality) => new Promise((resolve, reject) => canvas.toBlob((blob) => (blob && blob.type === type ? resolve(blob) : reject(new Error(tr("error.noEncoder")))), type, quality));
+const bytesOf = async (blob) => new Uint8Array(await blob.arrayBuffer());
+
+async function encodeStill(format, canvas, quality) {
+  const { width, height } = canvas;
+  switch (format.encoder) {
+    case "canvas": return canvasBlob(canvas, format.type, format.lossy ? quality / 100 : undefined);
+    case "gif": return gifBlob({ width, height, delay: 10, total: 1, levels: video.gif.levels, alphaThreshold: video.gif.alphaThreshold, frame: async () => canvas.getContext("2d").getImageData(0, 0, width, height).data, onFrame() { } });
+    case "bmp": return bmpBlob(canvas);
+    case "ico": return icoBlob(await bytesOf(await canvasBlob(canvas, "image/png")), width, height);
+    case "pdf": return pdfBlob(await bytesOf(await canvasBlob(canvas, "image/jpeg", quality / 100)), width, height);
+  }
+  throw new Error(tr("error.noEncoder"));
+}
+
+async function stillBlob(format) {
+  const chosen = state.options.image;
+  const picture = await openStill();
+  try {
+    const longest = Math.max(picture.width, picture.height);
+    const scale = Math.min(1, cap(Number(chosen.side) || longest, format.maxSide) / longest);
+    const canvas = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(picture.width * scale)), height: Math.max(1, Math.round(picture.height * scale)) });
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    if (format.opaque) { context.fillStyle = colourOf("white"); context.fillRect(0, 0, canvas.width, canvas.height); }
+    context.drawImage(picture.source, 0, 0, canvas.width, canvas.height);
+    return await encodeStill(format, canvas, chosen.quality);
+  } finally {
+    picture.close();
+  }
+}
+
+async function liveResult() {
+  const run = ++state.run;
+  const format = activeFormat();
+  const blob = await stillBlob(format);
+  if (run === state.run) showResult(blob, format);
+}
+
+async function openVideo() {
+  const reader = Object.assign(document.createElement("video"), { muted: true, preload: "auto", playsInline: true });
+  reader.src = state.original;
+  await waitFor(reader, "loadeddata");
+  if (!Number.isFinite(reader.duration)) {
+    const found = waitFor(reader, "durationchange");
+    reader.currentTime = 1e101;
+    await found;
+  }
+  return reader;
+}
+
+async function prepareJob() {
+  await loadVideoFormats();
+  buildOptions();
+  const text = tr(converting() ? "convert.waiting" : "compress.waiting");
+  els.resultImage.replaceChildren(Object.assign(document.createElement("span"), { className: "pane-hint", textContent: text }));
+  setReady(false);
+  say(text);
+}
+
+async function decodeAudio() {
+  if (!window.AudioContext || state.file.size > spec.maxAudioBytes) throw new Error(tr("error.noAudio"));
+  const context = new AudioContext({ sampleRate: spec.audioSampleRate });
+  try {
+    return await context.decodeAudioData(await state.file.arrayBuffer());
+  } catch {
+    throw new Error(tr("error.noAudio"));
+  } finally {
+    context.close();
+  }
+}
+
+async function audioFor(format) {
+  if (!window.AudioEncoder || !window.AudioData) return null;
+  const buffer = await decodeAudio().catch(() => null);
+  if (!buffer) return null;
+  const channels = Math.min(spec.audioChannels, buffer.numberOfChannels);
+  for (const codec of format.audio) {
+    const config = { codec, sampleRate: buffer.sampleRate, numberOfChannels: channels, bitrate: spec.audioBitrate };
+    try { if ((await AudioEncoder.isConfigSupported(config)).supported) return { buffer, channels, config, name: codec === "opus" ? "opus" : "aac" }; } catch { }
+  }
+  popups.toast(tr("warning.noAudio"), { kind: "warning" });
+  return null;
+}
+
+async function encodeVideo({ format, width, height, fps, total, duration, withAudio, drawFrame, timestampOf, durationOf }) {
+  if (!window.VideoEncoder || !window.VideoFrame) throw new Error(tr("error.noWebCodecs"));
+  if (total > spec.maxFrames) throw new Error(tr("error.tooLong"));
+  const chosen = state.options.video;
+  const scale = Math.min(1, (Number(chosen.resolution) || Math.min(width, height)) / Math.min(width, height));
+  const outWidth = even(width * scale), outHeight = even(height * scale);
+  const bitsPerPixel = spec.minBitsPerPixel * (spec.maxBitsPerPixel / spec.minBitsPerPixel) ** (chosen.quality / 100);
+  const config = { codec: (format.levels.find(([pixels]) => outWidth * outHeight <= pixels) ?? format.levels.at(-1))[1], width: outWidth, height: outHeight, bitrate: Math.round(outWidth * outHeight * fps * bitsPerPixel), framerate: fps, ...(format.codec === "avc" ? { avc: { format: "avc" } } : {}) };
+  if (!(await VideoEncoder.isConfigSupported(config)).supported) throw new Error(tr("error.noEncoder"));
+  work(tr("status.compressingAudio"));
+  const audio = withAudio ? await audioFor(format) : null;
+  const library = await load(spec.muxers[format.muxer]);
+  const target = new library.ArrayBufferTarget();
+  const muxer = new library.Muxer({
+    target,
+    video: { codec: format.codec, width: outWidth, height: outHeight, frameRate: fps },
+    ...(audio ? { audio: { codec: format.muxer === "mp4" ? audio.name : "A_OPUS", numberOfChannels: audio.channels, sampleRate: spec.audioSampleRate } } : {}),
+    ...(format.muxer === "mp4" ? { fastStart: "in-memory" } : {}),
+  });
+  let failure = null;
+  let encoder = null, audioEncoder = null;
+  try {
+    encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (error) => { failure = error; } });
+    encoder.configure(config);
+    if (audio) {
+      audioEncoder = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: (error) => { failure = error; } });
+      audioEncoder.configure(audio.config);
+    }
+    let cursor = 0;
+    const feedAudio = (until) => {
+      if (!audio) return;
+      const rate = spec.audioSampleRate;
+      const limit = Math.min(audio.buffer.length, Math.round(Math.min(until, duration ?? until) * rate));
+      while (cursor < limit) {
+        const frames = Math.min(Math.round(rate * spec.audioChunkSeconds), limit - cursor);
+        const data = new Float32Array(frames * audio.channels);
+        for (let channel = 0; channel < audio.channels; channel++) data.set(audio.buffer.getChannelData(Math.min(channel, audio.buffer.numberOfChannels - 1)).subarray(cursor, cursor + frames), channel * frames);
+        const piece = new AudioData({ format: "f32-planar", sampleRate: rate, numberOfFrames: frames, numberOfChannels: audio.channels, timestamp: Math.round((cursor * 1e6) / rate), data });
+        audioEncoder.encode(piece);
+        piece.close();
+        cursor += frames;
+      }
+    };
+    const canvas = Object.assign(document.createElement("canvas"), { width: outWidth, height: outHeight });
+    const context = canvas.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    const keyEvery = Math.max(1, Math.round(fps * spec.keyFrameSeconds));
+    for (let i = 0; i < total; i++) {
+      if (state.stop) throw Object.assign(new Error("stopped"), { code: "stopped" });
+      if (failure) throw failure;
+      await drawFrame(i, context, outWidth, outHeight);
+      const frame = new VideoFrame(canvas, { timestamp: timestampOf(i), duration: durationOf(i) });
+      encoder.encode(frame, { keyFrame: i % keyEvery === 0 });
+      frame.close();
+      while (encoder.encodeQueueSize > spec.queue) await new Promise((resolve) => encoder.addEventListener("dequeue", resolve, { once: true }));
+      feedAudio((timestampOf(i) + durationOf(i)) / 1e6);
+      work(tr("status.compressing", { done: i + 1, total }), (i + 1) / total);
+    }
+    feedAudio(Infinity);
+    await encoder.flush();
+    if (audioEncoder) await audioEncoder.flush();
+    if (failure) throw failure;
+    muxer.finalize();
+    return new Blob([target.buffer], { type: format.muxer === "mp4" ? "video/mp4" : "video/webm" });
+  } finally {
+    for (const coder of [encoder, audioEncoder]) if (coder && coder.state !== "closed") coder.close();
+  }
+}
+
+async function transcode(format) {
+  const reader = await openVideo();
+  try {
+    const { videoWidth: width, videoHeight: height, duration } = reader;
+    if (!width || !height || !duration) throw new Error(tr("error.noVideo"));
+    const fps = state.options.video.fps;
+    return await encodeVideo({
+      format: spec.formats.find((item) => item.id === format.id), width, height, fps, total: Math.max(1, Math.floor(duration * fps)), duration, withAudio: true,
+      drawFrame: async (i, context, w, h) => {
+        await seek(reader, Math.max(0, Math.min(i / fps, duration - 0.001)));
+        context.drawImage(reader, 0, 0, w, h);
+      },
+      timestampOf: (i) => Math.round((i * 1e6) / fps),
+      durationOf: () => Math.round(1e6 / fps),
+    });
+  } finally {
+    reader.removeAttribute("src");
+    reader.load();
+  }
+}
+
+async function animationVideo(format) {
+  const decoder = new ImageDecoder({ data: await state.file.arrayBuffer(), type: state.file.type || "image/gif" });
+  try {
+    await decoder.tracks.ready;
+    const total = decoder.tracks.selectedTrack.frameCount;
+    const first = await decoder.decode({ frameIndex: 0 });
+    const { displayWidth: width, displayHeight: height } = first.image;
+    first.image.close();
+    const times = [];
+    let clock = 0;
+    return await encodeVideo({
+      format: spec.formats.find((item) => item.id === format.id), width, height, fps: spec.animationFps, total, withAudio: false,
+      drawFrame: async (i, context, w, h) => {
+        const { image } = await decoder.decode({ frameIndex: i });
+        const length = image.duration || spec.animationDelay;
+        times[i] = { start: clock, length };
+        clock += length;
+        context.fillStyle = colourOf("white");
+        context.fillRect(0, 0, w, h);
+        context.drawImage(image, 0, 0, w, h);
+        image.close();
+      },
+      timestampOf: (i) => times[i].start,
+      durationOf: (i) => times[i].length,
+    });
+  } finally {
+    decoder.close();
+  }
+}
+
+async function animatedGif(format) {
+  const reader = await openVideo();
+  try {
+    const { videoWidth: width, videoHeight: height, duration } = reader;
+    if (!width || !height || !duration) throw new Error(tr("error.noVideo"));
+    const fps = cap(state.options.video.fps, format.maxFps);
+    const total = Math.min(Math.max(1, Math.floor(duration * fps)), format.maxFrames);
+    const shortest = Math.min(width, height);
+    const scale = Math.min(1, cap(Number(state.options.video.resolution) || shortest, format.maxSide) / shortest);
+    const outWidth = Math.max(1, Math.round(width * scale)), outHeight = Math.max(1, Math.round(height * scale));
+    const canvas = Object.assign(document.createElement("canvas"), { width: outWidth, height: outHeight });
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.imageSmoothingQuality = "high";
+    return await gifBlob({
+      width: outWidth, height: outHeight, delay: Math.round(100 / fps), total, levels: video.gif.levels, alphaThreshold: video.gif.alphaThreshold,
+      frame: async (i) => {
+        if (state.stop) throw Object.assign(new Error("stopped"), { code: "stopped" });
+        await seek(reader, Math.max(0, Math.min(i / fps, duration - 0.001)));
+        context.drawImage(reader, 0, 0, outWidth, outHeight);
+        return context.getImageData(0, 0, outWidth, outHeight).data;
+      },
+      onFrame: (done) => work(tr("status.encodingGif", { done, total }), done / total),
+    });
+  } finally {
+    reader.removeAttribute("src");
+    reader.load();
+  }
+}
+
+async function soundBlob(format) {
+  const buffer = await decodeAudio();
+  const channels = Math.min(spec.audioChannels, buffer.numberOfChannels);
+  const onProgress = (fraction) => work(tr("status.convertingAudio", { percent: i18n.number(fraction, { style: "percent", maximumFractionDigits: 0 }) }), fraction);
+  const shouldStop = () => state.stop;
+  if (format.encoder === "wav") return wavBlob(buffer, channels);
+  const kbps = Math.round(format.minKbps + ((format.maxKbps - format.minKbps) * state.options.audio.quality) / 100);
+  if (format.encoder === "mp3") return mp3Blob({ buffer, channels, kbps, library: await load(convertion.libraries.mp3), shouldStop, onProgress });
+  if (!window.AudioEncoder || !window.AudioData) throw new Error(tr("error.noEncoder"));
+  let config = null;
+  const steps = [kbps, ...convertion.bitrateSteps.filter((step) => step < kbps)];
+  for (const codec of format.audio) {
+    for (const step of steps) {
+      const candidate = { codec, sampleRate: buffer.sampleRate, numberOfChannels: channels, bitrate: step * 1000 };
+      try { if ((await AudioEncoder.isConfigSupported(candidate)).supported) { config = candidate; break; } } catch { }
+    }
+    if (config) break;
+  }
+  if (!config) throw new Error(tr("error.noEncoder"));
+  return codedAudio({ buffer, channels, config, library: await load(spec.muxers[format.muxer]), muxer: format.muxer, codec: format.muxer === "mp4" ? (config.codec === "opus" ? "opus" : "aac") : "A_OPUS", shouldStop, onProgress });
+}
+
+function convertBlob(format) {
+  switch (format.encoder) {
+    case "video": return state.category === "animation" ? animationVideo(format) : transcode(format);
+    case "gif": return state.category === "image" ? stillBlob(format) : animatedGif(format);
+    case "wav":
+    case "mp3":
+    case "audio": return soundBlob(format);
+    default: return stillBlob(format);
+  }
+}
+
+async function runJob() {
+  if (state.busy || !state.file) return;
+  state.busy = true;
+  state.stop = false;
+  const started = performance.now();
+  els.stopButton.classList.remove("hidden");
+  els.compressButton.disabled = true;
+  setReady(false);
+  const format = activeFormat();
+  try {
+    const blob = await (compressing() ? transcode(format) : convertBlob(format));
+    showResult(blob, format);
+    popups.toast(tr("status.compressedVideo", { seconds: seconds(started) }));
+  } catch (error) {
+    if (error.code === "stopped") popups.toast(tr("status.stopped"), { kind: "warning" });
+    else { console.error(error); report(error); }
+  } finally {
+    rest();
+    els.stopButton.classList.add("hidden");
+    els.compressButton.disabled = false;
+    state.busy = false;
+  }
+}
+els.compressButton.addEventListener("click", runJob);
+
 async function making(job) {
   state.busy = true;
   try { return await job(); } finally { state.busy = false; rest(); }
 }
-const resultFile = () => (state.kind === "video"
+const resultFile = () => (packing()
+  ? Promise.resolve({ blob: state.packed.blob, extension: state.packed.extension })
+  : state.kind === "video"
   ? making(async () => ({ blob: await videoBlob(formatOf()), extension: formatOf().extension }))
   : resultBlob().then((blob) => ({ blob, extension: "png" })));
 
@@ -630,7 +1078,7 @@ async function chooseFromDrive() {
   els.driveSearch.focus();
   try {
     const { files } = await storage.tree(store);
-    driveImages = files.filter((file) => MEDIA_TYPES.has(extensionOf(file.path))).map((file) => {
+    driveImages = files.filter((file) => mediaTypes().has(extensionOf(file.path))).map((file) => {
       const parts = file.path.split("/");
       const name = parts.pop();
       return { path: file.path, name, folder: parts.join("/"), size: file.size };
@@ -680,14 +1128,14 @@ autocomplete.attach(els.driveSearch, { suggestions: () => driveImages.map((image
 
 els.saveButton.addEventListener("click", async () => {
   if (!hasResult() || state.busy) return;
-  const extension = state.kind === "video" ? formatOf().extension : "png";
+  const extension = packing() ? state.packed.extension : state.kind === "video" ? formatOf().extension : "png";
   let store;
   try { store = await openDrive(); } catch (error) { return popups.toast(tr("save.failed", { message: error.message }), { kind: "error" }); }
   if (!store) return;
-  let suggestion = `${saveFolder}/${state.name}${suffix()}`;
+  let suggestion = `${saveTo()}/${state.name}${suffix()}`;
   try {
-    const taken = new Set((await storage.list(store, saveFolder)).map((file) => file.name));
-    for (let n = 2; taken.has(`${suggestion.split("/").pop()}.${extension}`); n++) suggestion = `${saveFolder}/${state.name}${suffix()}-${n}`;
+    const taken = new Set((await storage.list(store, saveTo())).map((file) => file.name));
+    for (let n = 2; taken.has(`${suggestion.split("/").pop()}.${extension}`); n++) suggestion = `${saveTo()}/${state.name}${suffix()}-${n}`;
   } catch { }
   const answer = await popups.ask({ text: tr("save.prompt"), value: `${suggestion}.${extension}`, ok: tr("drive.save") });
   if (answer === null) return;
@@ -699,7 +1147,7 @@ els.saveButton.addEventListener("click", async () => {
     const exists = (await storage.list(store, folder)).some((file) => file.name === path.split("/").pop());
     if (exists && !(await popups.ask({ text: tr("save.exists", { path }), ok: tr("save.replace") }))) return;
     const { blob } = await resultFile();
-    await storage.writeBinary(store, path, new Uint8Array(await blob.arrayBuffer()), `Picmu: save ${path}`);
+    await storage.writeBinary(store, path, new Uint8Array(await blob.arrayBuffer()), `Studiomu: save ${path}`);
     popups.toast(tr("save.saved", { path }));
   } catch (error) {
     popups.toast(tr("save.failed", { message: error.message }), { kind: "error" });
@@ -717,19 +1165,19 @@ document.addEventListener("drop", async (event) => {
   event.preventDefault();
   els.dropZone.classList.remove("over");
   const files = await transfer.take(event);
-  const file = files.find((candidate) => /^(image|video)\//.test(candidate.type)) || files[0];
+  const file = files.find((candidate) => /^(image|video|audio)\//.test(candidate.type)) || files[0];
   if (file && !state.busy) { if (!els.dropZone.classList.contains("hidden")) handleFile(file); else { startOver(); handleFile(file); } }
 });
 document.addEventListener("paste", (event) => {
-  const file = [...(event.clipboardData?.files || [])].find((candidate) => /^(image|video)\//.test(candidate.type));
+  const file = [...(event.clipboardData?.files || [])].find((candidate) => /^(image|video|audio)\//.test(candidate.type));
   if (!file || state.busy) return;
   if (!els.dropZone.classList.contains("hidden")) handleFile(file); else { startOver(); handleFile(file); }
 });
 
 account.bind(els.accountButton);
-i18n.onChange(() => { renderTabs(); buildBackgrounds(); buildModels(); buildFps(); buildFormats(); renderMode(); if (!state.busy && !hasResult()) idle(); });
+i18n.onChange(() => { renderSidebar(); buildBackgrounds(); buildModels(); buildFps(); buildFormats(); renderMode(); if (!state.busy && !hasResult()) idle(); });
 
-renderTabs();
+renderSidebar();
 buildBackgrounds();
 buildModels();
 buildFps();

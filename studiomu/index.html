@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studiomu — Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.</title>
+<meta name="description" content="Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Studiomu">
+<meta property="og:description" content="Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.">
+<meta property="og:url" content="https://kancamu.site/studiomu/">
+<meta property="og:image" content="https://kancamu.site/studiomu/preview.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Studiomu: Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/studiomu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Studiomu","url":"https://kancamu.site/studiomu/","description":"Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/studiomu/preview.png","isPartOf":{"@id":"https://kancamu.site/#website"},"publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Studiomu</h1>
+  <p>Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+
+<kit-header id="header" menu data-i18n-menu-label="tools.label"></kit-header>
+<kit-sidebar id="sidebar"></kit-sidebar>
+<div id="main" class="main">
+
+  <div id="model-bar" class="model-bar">
+    <label class="model-field model-field-main">
+      <span class="model-label" data-i18n="model.label"></span>
+      <select id="model-select" data-i18n-label="model.label"></select>
+    </label>
+    <label class="model-field">
+      <span class="model-label" data-i18n="video.fpsShort"></span>
+      <select id="frame-rate-select" data-i18n-label="video.fps"></select>
+    </label>
+  </div>
+
+  <div id="compress-bar" class="model-bar hidden">
+    <label id="quality-field" class="model-field model-field-main">
+      <span class="model-label" data-i18n="compress.quality"></span>
+      <input id="quality-range" type="range" min="1" max="100" step="1" data-i18n-label="compress.quality">
+      <span id="quality-value" class="quality-value"></span>
+    </label>
+    <label class="model-field">
+      <span class="model-label" data-i18n="compress.format"></span>
+      <select id="compress-format-select" data-i18n-label="compress.format"></select>
+    </label>
+    <label id="compress-size-field" class="model-field">
+      <span id="compress-size-label" class="model-label"></span>
+      <select id="compress-size-select" data-i18n-label="compress.size"></select>
+    </label>
+    <label id="compress-fps-field" class="model-field hidden">
+      <span class="model-label" data-i18n="video.fpsShort"></span>
+      <select id="compress-fps-select" data-i18n-label="video.fps"></select>
+    </label>
+  </div>
+
+  <div id="workspace" class="workspace">
+    <div id="drop-zone" class="drop-zone">
+      <div class="drop-illustration"><span class="icon icon-image"></span></div>
+      <span class="drop-title" data-i18n="drop.title"></span>
+      <span class="drop-text" data-i18n="drop.text"></span>
+      <div class="drop-actions">
+        <button id="choose-button" class="primary" type="button"><span class="icon icon-upload"></span><span data-i18n="choose"></span></button>
+        <button id="drive-button" type="button"><span class="icon icon-hard-drive"></span><span data-i18n="drive.choose"></span></button>
+      </div>
+      <input id="file-input" type="file" accept="image/*,video/*" hidden>
+    </div>
+
+    <div id="result-area" class="result-area hidden">
+      <div class="result-toolbar">
+        <div id="background-switch" class="segmented-control" role="group" data-i18n-label="background.label"></div>
+        <input id="colour-input" class="visually-hidden" type="color" data-i18n-label="background.custom">
+        <div class="spacer"></div>
+        <button id="stop-button" class="hidden" type="button"><span class="icon icon-close"></span><span data-i18n="stop"></span></button>
+        <button id="compress-button" class="primary hidden" type="button"><span class="icon icon-archive"></span><span id="run-label"></span></button>
+        <button id="another-button" type="button"><span class="icon icon-refresh"></span><span data-i18n="another"></span></button>
+        <button id="save-button" type="button" disabled><span class="icon icon-hard-drive"></span><span data-i18n="drive.save"></span></button>
+        <select id="format-select" class="hidden" data-i18n-label="format.label"></select>
+        <button id="zip-button" class="hidden" type="button" disabled><span class="icon icon-download"></span><span data-i18n="download.frames"></span></button>
+        <button id="download-button" class="primary" type="button" disabled><span class="icon icon-download"></span><span id="download-label"></span></button>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <span id="original-title" class="pane-title" data-i18n="original"></span>
+          <div id="original-image" class="image" role="img"></div>
+        </div>
+        <div class="pane">
+          <span id="result-title" class="pane-title" data-i18n="result"></span>
+          <div id="result-image" class="image transparent" role="img"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<dialog id="drive-dialog" class="drive-dialog">
+  <div class="drive-bar">
+    <span class="drive-title" data-i18n="drive.title"></span>
+    <button id="drive-close-button" class="square" type="button" data-i18n-title="close" data-i18n-label="close"><span class="icon icon-close"></span></button>
+  </div>
+  <kit-search input-id="drive-search" data-i18n-placeholder="drive.search" data-i18n-label="drive.searchLabel"></kit-search>
+  <div id="drive-list" class="drive-list"></div>
+  <span id="drive-message" class="drive-message hidden"></span>
+</dialog>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>

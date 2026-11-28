@@ -1,4 +1,4 @@
-const COMMANDS: &[&str] = &["native_status", "native_install", "native_open", "native_remove"];
+const COMMANDS: &[&str] = &["native_status", "native_install", "native_cancel", "native_open", "native_remove"];
 
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(COMMANDS);

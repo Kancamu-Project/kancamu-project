@@ -10,9 +10,22 @@ mod version;
 use std::sync::Mutex;
 
 use serde::Serialize;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 static BUSY: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
+static CANCELLED: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
+
+#[derive(Clone, Serialize)]
+struct Progress {
+    id: &'static str,
+    stage: &'static str,
+    received: u64,
+    total: u64,
+}
+
+fn cancelled(id: &'static str) -> bool {
+    CANCELLED.lock().map(|list| list.contains(&id)).unwrap_or(false)
+}
 
 #[derive(Serialize)]
 struct Installation {
@@ -29,6 +42,9 @@ impl Turn {
             return Err("This app is already being changed".to_string());
         }
         busy.push(id);
+        if let Ok(mut list) = CANCELLED.lock() {
+            list.retain(|item| *item != id);
+        }
         Ok(Self(id))
     }
 }
@@ -37,6 +53,9 @@ impl Drop for Turn {
     fn drop(&mut self) {
         if let Ok(mut busy) = BUSY.lock() {
             busy.retain(|id| *id != self.0);
+        }
+        if let Ok(mut list) = CANCELLED.lock() {
+            list.retain(|id| *id != self.0);
         }
     }
 }
@@ -57,12 +76,17 @@ fn native_status(id: String) -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
-async fn native_install(id: String) -> Result<Installation, String> {
+async fn native_install(handle: tauri::AppHandle, id: String) -> Result<Installation, String> {
     supported()?;
     let app = app_of(&id)?;
     let turn = Turn::take(app.id)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _turn = turn;
+        let progress = |stage: &'static str, received: u64, total: u64| {
+            let _ = handle.emit("native-progress", Progress { id: app.id, stage, received, total });
+        };
+        let stopped = || cancelled(app.id);
+        progress("resolving", 0, 0);
         let release = github::fetch_latest(&github::agent(), app.repo)?;
         let mut state = store::load_state();
         let previous = state.installed.get(app.id).cloned();
@@ -71,7 +95,7 @@ async fn native_install(id: String) -> Result<Installation, String> {
                 return Ok(Installation { version: old.version.clone(), changed: false });
             }
         }
-        let installed = install::install(app, &release, previous.as_ref())?;
+        let installed = install::install(app, &release, previous.as_ref(), &install::Hooks { progress: &progress, cancelled: &stopped })?;
         let result = Installation { version: installed.version.clone(), changed: true };
         state.installed.insert(app.id.to_string(), installed);
         store::save_state(&state)?;
@@ -79,6 +103,16 @@ async fn native_install(id: String) -> Result<Installation, String> {
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+fn native_cancel(id: String) -> Result<(), String> {
+    let app = app_of(&id)?;
+    let working = BUSY.lock().map_err(|error| error.to_string())?.contains(&app.id);
+    if working {
+        CANCELLED.lock().map_err(|error| error.to_string())?.push(app.id);
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -114,7 +148,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![native_status, native_install, native_open, native_remove])
+        .invoke_handler(tauri::generate_handler![native_status, native_install, native_cancel, native_open, native_remove])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }

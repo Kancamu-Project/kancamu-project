@@ -250,6 +250,121 @@ export default {
       "en-US": "Support",
       "zh-CN": "支持",
       "ar-SA": "ادعمنا"
+    },
+    "desktop.get": {
+      "en-US": "Get the desktop app",
+      "zh-CN": "获取桌面应用",
+      "ar-SA": "تنزيل تطبيق سطح المكتب"
+    },
+    "desktop.unavailable": {
+      "en-US": "The desktop app is not published yet. Try again later.",
+      "zh-CN": "桌面应用尚未发布，请稍后再试。",
+      "ar-SA": "لم يُنشر تطبيق سطح المكتب بعد. حاول لاحقًا."
+    },
+    "desktop.windowsWarning": {
+      "en-US": "The download started. Windows may warn you because the app is not signed yet: choose More info, then Run anyway.",
+      "zh-CN": "已开始下载。由于应用尚未签名，Windows 可能会发出警告：请选择“更多信息”，然后选择“仍要运行”。",
+      "ar-SA": "بدأ التنزيل. قد يحذّرك Windows لأن التطبيق غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
+    },
+    "downloads.title": {
+      "en-US": "Downloads",
+      "zh-CN": "下载",
+      "ar-SA": "التنزيلات"
+    },
+    "downloads.loading": {
+      "en-US": "Loading…",
+      "zh-CN": "正在加载…",
+      "ar-SA": "جارٍ التحميل…"
+    },
+    "downloads.notPublished": {
+      "en-US": "Not published yet.",
+      "zh-CN": "尚未发布。",
+      "ar-SA": "لم يُنشر بعد."
+    },
+    "downloads.download": {
+      "en-US": "Download",
+      "zh-CN": "下载",
+      "ar-SA": "تنزيل"
+    },
+    "downloads.checksum": {
+      "en-US": "SHA-256",
+      "zh-CN": "SHA-256",
+      "ar-SA": "SHA-256"
+    },
+    "desktop.name": {
+      "en-US": "Kancamu for desktop",
+      "zh-CN": "Kancamu 桌面版",
+      "ar-SA": "Kancamu لسطح المكتب"
+    },
+    "downloads.empty": {
+      "en-US": "No downloads yet. When you install an app or download a file, it shows up here.",
+      "zh-CN": "还没有下载。安装应用或下载文件时，会显示在这里。",
+      "ar-SA": "لا توجد تنزيلات بعد. عند تثبيت تطبيق أو تنزيل ملف سيظهر هنا."
+    },
+    "downloads.all": {
+      "en-US": "All downloads",
+      "zh-CN": "所有下载",
+      "ar-SA": "كل التنزيلات"
+    },
+    "downloads.cancel": {
+      "en-US": "Cancel",
+      "zh-CN": "取消",
+      "ar-SA": "إلغاء"
+    },
+    "downloads.remove": {
+      "en-US": "Remove from the list",
+      "zh-CN": "从列表中移除",
+      "ar-SA": "إزالة من القائمة"
+    },
+    "downloads.stage.resolving": {
+      "en-US": "Looking for the latest version…",
+      "zh-CN": "正在查找最新版本…",
+      "ar-SA": "جارٍ البحث عن أحدث إصدار…"
+    },
+    "downloads.stage.downloading": {
+      "en-US": "Downloading… {received} of {total} ({percent})",
+      "zh-CN": "正在下载… {received} / {total}（{percent}）",
+      "ar-SA": "جارٍ التنزيل… {received} من {total} ({percent})"
+    },
+    "downloads.stage.downloadingUnknown": {
+      "en-US": "Downloading… {received}",
+      "zh-CN": "正在下载… {received}",
+      "ar-SA": "جارٍ التنزيل… {received}"
+    },
+    "downloads.stage.installing": {
+      "en-US": "Installing…",
+      "zh-CN": "正在安装…",
+      "ar-SA": "جارٍ التثبيت…"
+    },
+    "downloads.done": {
+      "en-US": "Installed version {version}",
+      "zh-CN": "已安装 {version} 版",
+      "ar-SA": "تم تثبيت الإصدار {version}"
+    },
+    "downloads.current": {
+      "en-US": "Already up to date (version {version})",
+      "zh-CN": "已是最新（{version} 版）",
+      "ar-SA": "محدَّث بالفعل (الإصدار {version})"
+    },
+    "downloads.saved": {
+      "en-US": "Downloaded. Look in the Downloads folder of your computer.",
+      "zh-CN": "已下载。请在电脑的“下载”文件夹中查看。",
+      "ar-SA": "تم التنزيل. ابحث في مجلد التنزيلات في حاسوبك."
+    },
+    "downloads.failed": {
+      "en-US": "Did not work: {message}",
+      "zh-CN": "未成功：{message}",
+      "ar-SA": "لم ينجح: {message}"
+    },
+    "downloads.cancelled": {
+      "en-US": "Cancelled",
+      "zh-CN": "已取消",
+      "ar-SA": "تم الإلغاء"
+    },
+    "downloads.open": {
+      "en-US": "Open",
+      "zh-CN": "打开",
+      "ar-SA": "فتح"
     }
   },
   "categoryColors": {
@@ -515,21 +630,21 @@ export default {
       "alternatives": []
     },
     {
-      "id": "picmu",
+      "id": "studiomu",
       "name": {
-        "en-US": "Pic{highlight}"
+        "en-US": "Studio{highlight}"
       },
       "description": {
-        "en-US": "Remove the background of an image or a video, or upscale it, right in your browser.",
-        "zh-CN": "直接在浏览器中移除图片或视频的背景，或将其放大。",
-        "ar-SA": "أزل خلفية صورة أو فيديو، أو كبّرها، مباشرة في متصفحك."
+        "en-US": "Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.",
+        "zh-CN": "直接在浏览器中移除背景、放大、压缩和转换图片、视频和音频。",
+        "ar-SA": "أزل الخلفيات وكبّر واضغط وحوّل الصور والفيديو والصوت مباشرة في متصفحك."
       },
       "highlight": {
         "en-US": "{highlight}"
       },
       "publisher": "{brand}",
-      "url": "picmu/",
-      "icon": "picmu/favicon.png",
+      "url": "studiomu/",
+      "icon": "studiomu/favicon.png",
       "color": "#ef2142",
       "categories": [
         "official",
@@ -540,6 +655,8 @@ export default {
       "alternatives": [
         "remove.bg",
         "Upscayl",
+        "TinyPNG",
+        "HandBrake",
         "Topaz Photo AI"
       ]
     },
@@ -1280,6 +1397,48 @@ export default {
           }
         }
       ]
+    },
+    "downloads": {
+      "sections": [
+        {
+          "heading": {
+            "en-US": "Kancamu for desktop",
+            "zh-CN": "Kancamu 桌面版",
+            "ar-SA": "Kancamu لسطح المكتب"
+          },
+          "text": {
+            "en-US": "The website in a window of its own. It can also install the native ArtCraft apps. Windows may warn about it because the program is not signed yet: choose More info, then Run anyway.",
+            "zh-CN": "在独立窗口中打开的网站，还可以安装原生的 ArtCraft 应用。由于程序尚未签名，Windows 可能会发出警告：请选择“更多信息”，然后选择“仍要运行”。",
+            "ar-SA": "الموقع في نافذة خاصة به، ويمكنه أيضًا تثبيت تطبيقات ArtCraft الأصلية. قد يحذّرك Windows لأن البرنامج غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
+          },
+          "latest": "assets/tools/desktop/latest.txt"
+        },
+        {
+          "heading": {
+            "en-US": "muAI helper",
+            "zh-CN": "muAI 助手",
+            "ar-SA": "مساعد muAI"
+          },
+          "text": {
+            "en-US": "A small program that lets muAI work with the files of one folder of your PC. muAI installs it for you with one command; the files are here too, with their checksums.",
+            "zh-CN": "一个小程序，让 muAI 可以处理你电脑上某个文件夹里的文件。muAI 会用一条命令为你安装；文件也在这里，附带校验值。",
+            "ar-SA": "برنامج صغير يتيح لـ muAI العمل مع ملفات مجلد واحد في حاسوبك. يثبّته muAI لك بأمر واحد، والملفات هنا أيضًا مع قيم التحقق الخاصة بها."
+          },
+          "latest": "assets/tools/muai-helper/latest.txt"
+        },
+        {
+          "heading": {
+            "en-US": "Check a download",
+            "zh-CN": "核对下载的文件",
+            "ar-SA": "التحقق من ملف منزَّل"
+          },
+          "text": {
+            "en-US": "Each file has a SHA-256. Check yours with Get-FileHash (Windows) or sha256sum (Linux and macOS): the result must be the same as the one shown here.",
+            "zh-CN": "每个文件都有 SHA-256。可用 Get-FileHash（Windows）或 sha256sum（Linux 和 macOS）核对：结果必须与这里显示的一致。",
+            "ar-SA": "لكل ملف قيمة SHA-256. تحقق من ملفك باستخدام Get-FileHash (Windows) أو sha256sum (Linux وmacOS): يجب أن تطابق النتيجة القيمة المعروضة هنا."
+          }
+        }
+      ]
     }
   },
   "support": {
@@ -1325,7 +1484,7 @@ export default {
         16,
         16
       ],
-      "picmu": [
+      "studiomu": [
         32,
         16,
         16
@@ -1426,5 +1585,24 @@ export default {
         48
       ]
     }
+  },
+  "desktop": {
+    "downloads": [
+      {
+        "id": "windows-x64",
+        "name": "Windows (x64)",
+        "url": "assets/tools/desktop/bin/Kancamu-windows-x64-setup.exe",
+        "file": "Kancamu-windows-x64-setup.exe",
+        "warning": "desktop.windowsWarning"
+      }
+    ]
+  },
+  "downloadSystems": {
+    "windows-x64": "Windows (x64)",
+    "windows-arm64": "Windows (ARM64)",
+    "linux-x64": "Linux (x64)",
+    "linux-arm64": "Linux (ARM64)",
+    "macos-x64": "macOS (Intel)",
+    "macos-arm64": "macOS (Apple silicon)"
   }
 };

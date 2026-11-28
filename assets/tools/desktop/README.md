@@ -12,22 +12,16 @@ cargo run
 cargo build --release
 ```
 
-The program is `target/release/desktop.exe`. Windows needs `icons/icon.ico` to build it: it is the favicon of the site made bigger, pixel by pixel.
+The website talks to the app with five commands (`native_status`, `native_install`, `native_cancel`, `native_open`, `native_remove`) and listens to one event, `native-progress`; `capabilities/site.json` allows exactly these, and only from the addresses of the site. `native_install` gives the progress while it downloads and can be cancelled until it installs.
 
-## The automatic build
+The program is `target/release/desktop.exe`. The installer of Windows (NSIS, per user, no administrator) is made with `cargo install tauri-cli --version "^2" --locked` once and then `cargo tauri build --bundles nsis`; it is `target/release/bundle/nsis/Kancamu_<version>_x64-setup.exe`, and `prepare.mjs` does this and copies it to `bin/Kancamu-windows-x64-setup.exe`. Windows needs `icons/icon.ico` to build it: it is the favicon of the site made bigger, pixel by pixel.
 
-`.github/workflows/desktop-release.yml` builds and tests the app on GitHub:
+## The program and latest.txt
 
-- on every push to main that changes this folder or the workflow, it tests and builds (nothing is published);
-- when a tag `desktop-v<version>` is pushed, or by hand (the tab Actions, "Run workflow"), it also publishes: the program goes to `bin/` on main, with its SHA-256 and its address in `latest.txt`, and kancamu.site serves them. There is no GitHub release, like muai-helper.
+There is no workflow: `node assets/tools/prepare.mjs` (step `desktop`) runs the tests, builds the program for the system it runs on, copies it to `bin/`, and writes its SHA-256 and its address in `latest.txt`; the program, `latest.txt`, and `.gitattributes` are then committed with the rest, and kancamu.site serves them. It keeps a fingerprint of everything that makes the program (`src/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `tauri.conf.json`, `capabilities/`, `permissions/`, `icons/`) in the lines `source` of `latest.txt`, so a program that did not change is not built and not committed again (each program is about 9 MB in the history). `--force` builds it again.
 
-To make a release, raise `version` in `Cargo.toml` and in `tauri.conf.json` (the build stops if they differ, or if the tag is another version), push, and then:
+To make a new version, raise `version` in `Cargo.toml` and in `tauri.conf.json` (the step stops if they differ), and run it.
 
-```
-git tag desktop-v0.2.0
-git push origin desktop-v0.2.0
-```
+`latest.txt` has the line `version <version>`, one line per system: `<system> <sha256> <address>`, and the lines `source <system> <fingerprint>`. Check a download with `Get-FileHash` (Windows) or `sha256sum` against it.
 
-`latest.txt` has the line `version <version>` and one line per system: `<system> <sha256> <address>`. Check a download with `Get-FileHash` (Windows) or `sha256sum` against it.
-
-For now the program is made for Windows x64 only, because installing native apps works on Windows only. Another system is one more line in `matrix` of the workflow.
+For now the program is made for Windows x64 only, because installing native apps works on Windows only and the program is built on the computer that runs the script. A program for another system is made by running the script on that system (it adds its line to `latest.txt`) and by adding it to `desktop.downloads` in `data.js`.

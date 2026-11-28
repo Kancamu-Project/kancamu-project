@@ -2,6 +2,7 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 
@@ -13,7 +14,12 @@ use crate::store::{self, Installed};
 const MAX_DOWNLOAD: u64 = 2 * 1024 * 1024 * 1024;
 const MAX_FILE: u64 = 4 * 1024 * 1024 * 1024;
 
-pub fn install(app: &App, release: &Release, previous: Option<&Installed>) -> Result<Installed, String> {
+pub struct Hooks<'a> {
+    pub progress: &'a dyn Fn(&'static str, u64, u64),
+    pub cancelled: &'a dyn Fn() -> bool,
+}
+
+pub fn install(app: &App, release: &Release, previous: Option<&Installed>, hooks: &Hooks) -> Result<Installed, String> {
     if !platform::can_install() {
         return Err("Installing native apps works on Windows only for now".to_string());
     }
@@ -24,7 +30,9 @@ pub fn install(app: &App, release: &Release, previous: Option<&Installed>) -> Re
     let cache = store::data_dir().join("downloads");
     fs::create_dir_all(&cache).map_err(|error| error.to_string())?;
     let file = cache.join(safe_file_name(&asset.name));
-    download(&crate::github::agent(), &asset.url, &file, hash)?;
+    (hooks.progress)("downloading", 0, 0);
+    download(&crate::github::agent(), &asset.url, &file, hash, hooks)?;
+    (hooks.progress)("installing", 0, 0);
 
     let installed = match kind {
         Kind::Portable => install_portable(app, &version, &file)?,
@@ -68,14 +76,14 @@ fn safe_file_name(name: &str) -> String {
     name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '_' }).collect()
 }
 
-fn download(agent: &ureq::Agent, url: &str, destination: &Path, expected: &str) -> Result<(), String> {
+fn download(agent: &ureq::Agent, url: &str, destination: &Path, expected: &str, hooks: &Hooks) -> Result<(), String> {
     let response = agent.get(url).call().map_err(|error| error.to_string())?;
     let total = response.header("Content-Length").and_then(|value| value.parse::<u64>().ok()).unwrap_or(0);
     if total > MAX_DOWNLOAD {
         return Err("The download is larger than allowed".to_string());
     }
     let partial = destination.with_extension("part");
-    match copy_checked(response.into_reader(), &partial, expected) {
+    match copy_checked(response.into_reader(), &partial, expected, total, hooks) {
         Ok(()) => fs::rename(&partial, destination).map_err(|error| error.to_string()),
         Err(error) => {
             let _ = fs::remove_file(&partial);
@@ -84,13 +92,17 @@ fn download(agent: &ureq::Agent, url: &str, destination: &Path, expected: &str) 
     }
 }
 
-fn copy_checked(reader: impl Read, partial: &Path, expected: &str) -> Result<(), String> {
+fn copy_checked(reader: impl Read, partial: &Path, expected: &str, total: u64, hooks: &Hooks) -> Result<(), String> {
     let mut reader = reader.take(MAX_DOWNLOAD + 1);
     let mut file = File::create(partial).map_err(|error| error.to_string())?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 64 * 1024];
     let mut done = 0u64;
+    let mut last: Option<Instant> = None;
     loop {
+        if (hooks.cancelled)() {
+            return Err("Cancelled".to_string());
+        }
         let count = reader.read(&mut buffer).map_err(|error| error.to_string())?;
         if count == 0 {
             break;
@@ -101,7 +113,12 @@ fn copy_checked(reader: impl Read, partial: &Path, expected: &str) -> Result<(),
         }
         hasher.update(&buffer[..count]);
         file.write_all(&buffer[..count]).map_err(|error| error.to_string())?;
+        if last.is_none_or(|at| at.elapsed() >= Duration::from_millis(100)) {
+            (hooks.progress)("downloading", done, total);
+            last = Some(Instant::now());
+        }
     }
+    (hooks.progress)("downloading", done, total.max(done));
     file.flush().map_err(|error| error.to_string())?;
     let actual = hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect::<String>();
     if actual.eq_ignore_ascii_case(expected) { Ok(()) } else { Err("The checksum does not match, the file was discarded".to_string()) }
@@ -205,6 +222,14 @@ fn path_text(path: &Path) -> String {
 mod tests {
     use super::*;
 
+    fn quiet() -> Hooks<'static> {
+        Hooks { progress: &|_, _, _| {}, cancelled: &|| false }
+    }
+
+    fn sha256_text(data: &[u8]) -> String {
+        Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
     fn temporary(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("desktop-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -217,8 +242,38 @@ mod tests {
         let dir = temporary("hash");
         let partial = dir.join("a.part");
         let good = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-        assert!(copy_checked(&b"abc"[..], &partial, good).is_ok());
-        assert!(copy_checked(&b"abd"[..], &partial, good).is_err());
+        assert!(copy_checked(&b"abc"[..], &partial, good, 3, &quiet()).is_ok());
+        assert!(copy_checked(&b"abd"[..], &partial, good, 3, &quiet()).is_err());
+    }
+
+    #[test]
+    fn the_progress_grows_and_ends_with_the_whole_size() {
+        let dir = temporary("progress");
+        let partial = dir.join("p.part");
+        let data = vec![7u8; 300_000];
+        let hash = sha256_text(&data);
+        let seen = std::cell::RefCell::new(Vec::new());
+        let progress = |stage: &'static str, received: u64, total: u64| seen.borrow_mut().push((stage, received, total));
+        let never = || false;
+        copy_checked(&data[..], &partial, &hash, data.len() as u64, &Hooks { progress: &progress, cancelled: &never }).unwrap();
+        let seen = seen.borrow();
+        assert!(seen.windows(2).all(|pair| pair[0].1 <= pair[1].1));
+        assert_eq!(seen.last().copied(), Some(("downloading", 300_000, 300_000)));
+    }
+
+    #[test]
+    fn a_cancelled_download_stops_with_cancelled() {
+        let dir = temporary("cancel");
+        let partial = dir.join("c.part");
+        let data = vec![1u8; 300_000];
+        let calls = std::cell::Cell::new(0);
+        let cancelled = || {
+            calls.set(calls.get() + 1);
+            calls.get() > 2
+        };
+        let none = |_: &'static str, _: u64, _: u64| {};
+        let result = copy_checked(&data[..], &partial, "00", data.len() as u64, &Hooks { progress: &none, cancelled: &cancelled });
+        assert_eq!(result, Err("Cancelled".to_string()));
     }
 
     #[test]

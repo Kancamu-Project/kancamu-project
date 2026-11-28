@@ -198,8 +198,31 @@ export const cleanup = {
     "muai.model",
     "muai.sideWidth",
     "murmbg.settings",
-    "muai.autoload"
+    "muai.autoload",
+    "picmu.settings"
   ],
   "databases": [],
   "caches": []
+};
+
+export const offline = {
+  "cache": "kancamu-offline-1",
+  "worker": "sw.js",
+  "hosts": [
+    "https://cdn.jsdelivr.net"
+  ],
+  "skip": [
+    "/assets/tools/desktop/bin/",
+    "/latest.txt"
+  ],
+  "shell": [
+    "./",
+    "app.js",
+    "layout.css",
+    "data.js",
+    "assets/js/shared.js",
+    "assets/data/data.js",
+    "assets/icons/icons.js",
+    "assets/css/shared.css"
+  ]
 };

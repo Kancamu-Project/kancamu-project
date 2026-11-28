@@ -24,6 +24,7 @@ These have the license of their makers, which is not ours to change.
 - `assets/images/splash.webp`: made from images by others, credited on the splash screen (the author and Civitai). The license of each image is the one its author chose and is not checked yet, so these images are not offered under any license here.
 - `assets/fonts/`: Inter (Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter) and JetBrains Mono (Copyright 2020 The JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 (https://openfontlicense.org). The text of the license is not in this repository yet.
 - `assets/icons/icons.js`: the SVG icons. Their source is not written down yet. The icons `home`, `message`, `bookmark`, `share`, `bell`, and `at` have the shapes of the icons house, message-circle, bookmark, share-2, bell, and at-sign of Lucide (ISC license, https://lucide.dev).
+- `studiomu/`: loads, when a video is compressed, mp4-muxer and webm-muxer (Copyright Vanilagy, MIT license) from jsDelivr; it loads Transformers.js (Hugging Face, Apache-2.0) and the models for the removal of the background and the upscaling in the same way. When audio is converted to MP3 it loads @breezystack/lamejs (a build of lamejs, LGPL-3.0, which is based on LAME), unchanged, from jsDelivr. Nothing of them is kept in this repository.
 
 ## Not done yet
 

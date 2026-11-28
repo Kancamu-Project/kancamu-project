@@ -1,4 +1,4 @@
-import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, kit as kitData, popup as popupTexts } from "../data/data.js";
+import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
 import { icons } from "../icons/icons.js";
 
 export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage, desktop;
@@ -2127,5 +2127,20 @@ desktop = {
         return typeof window.__TAURI__?.core?.invoke === "function";
     },
     call: (command, args) => window.__TAURI__.core.invoke(command, args),
+    listen: (name, handler) => window.__TAURI__.event.listen(name, (event) => handler(event.payload)),
 };
+}
+
+{
+if ("serviceWorker" in navigator && window.isSecureContext) {
+    addEventListener("load", async () => {
+        try {
+            const worker = new URL(`../../${offlineData.worker}`, import.meta.url);
+            const registration = await navigator.serviceWorker.register(worker, { type: "module", scope: new URL("./", worker).href });
+            await navigator.serviceWorker.ready;
+            const urls = performance.getEntriesByType("resource").map((entry) => entry.name).concat(location.href);
+            (registration.active ?? navigator.serviceWorker.controller)?.postMessage({ urls });
+        } catch {}
+    });
+}
 }
