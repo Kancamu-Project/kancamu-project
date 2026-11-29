@@ -133,23 +133,23 @@ step("previews", "the preview cards: the apps that changed, the website, and the
 
 const desktop = at("assets/tools/desktop");
 const system = () => `${{ win32: "windows", darwin: "macos" }[process.platform] ?? "linux"}-${process.arch === "arm64" ? "arm64" : "x64"}`;
-const sourcesOfDesktop = () => {
+const sourcesOf = (folder, folders, names) => {
   const files = [];
-  const walk = (folder) => {
-    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-      const full = path.join(folder, entry.name);
+  const walk = (directory) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(full);
       else files.push(full);
     }
   };
-  for (const folder of ["src", "capabilities", "permissions", "icons"]) if (fs.existsSync(path.join(desktop, folder))) walk(path.join(desktop, folder));
-  for (const file of ["Cargo.toml", "Cargo.lock", "build.rs", "tauri.conf.json"]) files.push(path.join(desktop, file));
+  for (const name of folders) if (fs.existsSync(path.join(folder, name))) walk(path.join(folder, name));
+  for (const name of names) files.push(path.join(folder, name));
   const hash = crypto.createHash("sha256");
-  for (const file of files.map(slash).sort()) hash.update(file.slice(slash(desktop).length)).update(fs.readFileSync(file));
+  for (const item of files.map(slash).sort()) hash.update(item.slice(slash(folder).length)).update(fs.readFileSync(item));
   return hash.digest("hex");
 };
-const readLatest = () => {
-  const file = path.join(desktop, "latest.txt");
+const readLatest = (folder) => {
+  const file = path.join(folder, "latest.txt");
   const table = { version: "", systems: new Map(), sources: new Map() };
   if (!fs.existsSync(file)) return table;
   for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
@@ -159,6 +159,21 @@ const readLatest = () => {
     else table.systems.set(first, line);
   }
   return table;
+};
+const writeLatest = (folder, version, latest, key, name, digest, source) => {
+  const systems = new Map(latest.version === version ? latest.systems : []);
+  const sources = new Map(latest.version === version ? latest.sources : []);
+  if (latest.version && latest.version !== version) console.log(`  version ${latest.version} became ${version}: the programs of the other systems are not kept`);
+  systems.set(key, `${key} ${digest} https://kancamu.site/assets/tools/${path.basename(folder)}/bin/${name}`);
+  sources.set(key, source);
+  const lines = [`version ${version}`, ...[...systems.keys()].sort().map((item) => systems.get(item)), ...[...sources.keys()].sort().map((item) => `source ${item} ${sources.get(item)}`)];
+  fs.writeFileSync(path.join(folder, "latest.txt"), `${lines.join("\n")}\n`);
+  const attributes = path.join(folder, ".gitattributes");
+  if (!fs.existsSync(attributes)) fs.writeFileSync(attributes, "latest.txt text eol=lf\nbin/* binary\n");
+};
+const cargoToolchain = () => {
+  const toolchains = spawnSync("rustup", ["toolchain", "list"], { encoding: "utf8" }).stdout ?? "";
+  return process.platform === "win32" && toolchains.includes("stable-x86_64-pc-windows-msvc") ? ["+stable-x86_64-pc-windows-msvc"] : [];
 };
 
 step("desktop", "the desktop app: the program, its checksum, and latest.txt", async () => {
@@ -170,12 +185,11 @@ step("desktop", "the desktop app: the program, its checksum, and latest.txt", as
   const installer = process.platform === "win32";
   const name = installer ? `Kancamu-${key}-setup.exe` : `desktop-${key}${extension}`;
   const target = path.join(desktop, "bin", name);
-  const latest = readLatest();
-  const source = sourcesOfDesktop();
+  const latest = readLatest(desktop);
+  const source = sourcesOf(desktop, ["src", "capabilities", "permissions", "icons"], ["Cargo.toml", "Cargo.lock", "build.rs", "tauri.conf.json"]);
   if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) return console.log(`  nothing changed in the app since version ${crate}: the program is kept`);
 
-  const toolchains = spawnSync("rustup", ["toolchain", "list"], { encoding: "utf8" }).stdout ?? "";
-  const cargo = process.platform === "win32" && toolchains.includes("stable-x86_64-pc-windows-msvc") ? ["+stable-x86_64-pc-windows-msvc"] : [];
+  const cargo = cargoToolchain();
   run("cargo", [...cargo, "test", "--locked"], { cwd: desktop });
   if (installer) run("cargo", [...cargo, "tauri", "build", "--bundles", "nsis"], { cwd: desktop });
   else run("cargo", [...cargo, "build", "--release", "--locked"], { cwd: desktop });
@@ -185,15 +199,30 @@ step("desktop", "the desktop app: the program, its checksum, and latest.txt", as
   fs.copyFileSync(built, target);
   const digest = sha256(fs.readFileSync(target));
 
-  const systems = new Map(latest.version === crate ? latest.systems : []);
-  const sources = new Map(latest.version === crate ? latest.sources : []);
-  if (latest.version && latest.version !== crate) console.log(`  version ${latest.version} became ${crate}: the programs of the other systems are not kept`);
-  systems.set(key, `${key} ${digest} https://kancamu.site/assets/tools/desktop/bin/${name}`);
-  sources.set(key, source);
-  const lines = [`version ${crate}`, ...[...systems.keys()].sort().map((item) => systems.get(item)), ...[...sources.keys()].sort().map((item) => `source ${item} ${sources.get(item)}`)];
-  fs.writeFileSync(path.join(desktop, "latest.txt"), `${lines.join("\n")}\n`);
-  const attributes = path.join(desktop, ".gitattributes");
-  if (!fs.existsSync(attributes)) fs.writeFileSync(attributes, "latest.txt text eol=lf\nbin/* binary\n");
+  writeLatest(desktop, crate, latest, key, name, digest, source);
+  console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
+});
+
+const mu = at("assets/tools/mu");
+step("mu", "the command line mu: the program, its checksum, and latest.txt", async () => {
+  const crate = /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(mu, "Cargo.toml"), "utf8"))[1];
+  const key = system();
+  const extension = process.platform === "win32" ? ".exe" : "";
+  const name = `mu-${key}${extension}`;
+  const target = path.join(mu, "bin", name);
+  const latest = readLatest(mu);
+  const source = sourcesOf(mu, ["src"], ["Cargo.toml", "Cargo.lock"]);
+  if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) return console.log(`  nothing changed in mu since version ${crate}: the program is kept`);
+
+  const cargo = cargoToolchain();
+  run("cargo", [...cargo, "test", "--locked"], { cwd: mu });
+  run("cargo", [...cargo, "build", "--release", "--locked"], { cwd: mu });
+  const built = path.join(mu, "target", "release", `mu${extension}`);
+  if (!fs.existsSync(built)) throw new Error(`the program is not at ${built}`);
+  fs.mkdirSync(path.join(mu, "bin"), { recursive: true });
+  fs.copyFileSync(built, target);
+  const digest = sha256(fs.readFileSync(target));
+  writeLatest(mu, crate, latest, key, name, digest, source);
   console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
 });
 
@@ -209,7 +238,7 @@ const chosen = steps.filter((item) => (!only.length || only.includes(item.name))
 if (flag("help") || flag("list")) {
   console.log("node assets/tools/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
   for (const item of steps) console.log(`  ${item.name.padEnd(9)} ${item.title}`);
-  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build the desktop app again even if nothing in it changed");
+  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build the desktop app and mu again even if nothing in them changed");
   process.exit(0);
 }
 
