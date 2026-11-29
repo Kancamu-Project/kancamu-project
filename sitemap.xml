@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://kancamu.site/</loc></url>
   <url><loc>https://kancamu.site/muos/</loc></url>
   <url><loc>https://kancamu.site/drivemu/</loc></url>
   <url><loc>https://kancamu.site/gallemu/</loc></url>
@@ -17,5 +18,4 @@
   <url><loc>https://kancamu.site/assetmu/</loc></url>
   <url><loc>https://kancamu.site/kitmu/</loc></url>
   <url><loc>https://kancamu.site/muai/</loc></url>
-  <url><loc>https://kancamu.site/</loc></url>
 </urlset>

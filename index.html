@@ -10,7 +10,7 @@
     <meta property="og:title" content="Kancamu">
     <meta property="og:description" content="Apps and tools, in one place.">
     <meta property="og:url" content="https://kancamu.site/">
-    <meta property="og:image" content="https://kancamu.site/preview.png?v=6">
+    <meta property="og:image" content="https://kancamu.site/preview.png?v=7">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -18,8 +18,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <!-- seo -->
     <link rel="canonical" href="https://kancamu.site/">
-    <link rel="preload" as="image" href="assets/images/splash.webp" fetchpriority="high">
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kancamu.site/#brand","name":"Kancamu","url":"https://kancamu.site/","logo":"https://kancamu.site/favicon.png"},{"@type":"WebSite","@id":"https://kancamu.site/#website","url":"https://kancamu.site/","name":"Kancamu","description":"Apps and tools, in one place.","publisher":{"@id":"https://kancamu.site/#brand"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kancamu","url":"https://kancamu.site/","description":"Apps and tools, in one place.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
     <!-- /seo -->
     <link rel="icon" href="favicon.png" type="image/png">
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,47 +33,25 @@
     <noscript>
       <h1>Kancamu</h1>
       <p>Apps and tools, in one place.</p>
-      <ul>
-        <li><a href="muos/">muOS</a>: Web-Based Operating System.</li>
-        <li><a href="drivemu/">Drivemu</a>: Simple file storage for everyone.</li>
-        <li><a href="gallemu/">Gallemu</a>: Your images and videos, in one gallery.</li>
-        <li><a href="spotimu/">Spotimu</a>: Your music, played from your own Drive.</li>
-        <li><a href="guyonmu/">Guyonmu</a>: Short posts, replies, and friends, in one place.</li>
-        <li><a href="lingomu/">Lingomu</a>: Learn a language with short lessons, a little every day.</li>
-        <li><a href="mujs/">muJS</a>: Learn JavaScript by writing code and running it.</li>
-        <li><a href="studiomu/">Studiomu</a>: Remove backgrounds, upscale, compress, and convert images, videos, and audio, right in your browser.</li>
-        <li><a href="transmu/">Transmu</a>: Translate text with AI, right in your browser.</li>
-        <li><a href="speechmu/">Speechmu</a>: Turn speech into text and text into speech with AI, right in your browser.</li>
-        <li><a href="hashmu/">Hashmu</a>: Hash a text or a file, encrypt, make passwords, and encode, right in your browser.</li>
-        <li><a href="searchmu/">Searchmu</a>: Advanced search of Google, with the results beside the fields.</li>
-        <li><a href="homu/">Homu</a>: A start page for your browser, with a search box and your bookmarks.</li>
-        <li><a href="youmu/">Youmu</a>: Your sign-in, your profile, and the settings of every app.</li>
-        <li><a href="assetmu/">Assetmu</a>: Every colour, icon, font, and size of the apps, in one place.</li>
-        <li><a href="kitmu/">Kitmu</a>: The UI kit of the apps: templates, helpers, and popups to copy.</li>
-        <li><a href="muai/">muAI</a>: AI models running directly in your browser.</li>
-      </ul>
+      <p><a href="./">Kancamu</a></p>
       <p>This page needs JavaScript.</p>
     </noscript>
     <!-- /seo-body -->
     <div id="header" class="header">
+        <button id="brand-button" type="button" data-i18n-title="home"></button>
         <div id="tabs-area">
             <div id="tabs"></div>
         </div>
-        <div class="header-tools">
-            <button id="downloads-button" data-i18n-title="downloads.title" data-i18n-label="downloads.title">
-                <div class="glyph list"></div>
-            </button>
-            <button id="desktop-button" hidden data-i18n-title="desktop.get" data-i18n-label="desktop.get">
-                <div class="glyph download"></div>
-            </button>
-            <select id="language" class="language" data-i18n-title="language"></select>
-            <button id="theme-button" data-i18n-title="theme">
-                <div class="glyph theme"></div>
-            </button>
-            <button id="account-button" class="account" data-i18n-title="account">
-                <div class="glyph user"></div>
-            </button>
-        </div>
+        <button id="downloads-button" data-i18n-title="downloads.title" data-i18n-label="downloads.title">
+            <div class="glyph list"></div>
+        </button>
+        <select id="language" class="language" data-i18n-title="language"></select>
+        <button id="theme-button" data-i18n-title="theme">
+            <div class="glyph theme"></div>
+        </button>
+        <button id="account-button" class="account" data-i18n-title="account">
+            <div class="glyph user"></div>
+        </button>
     </div>
     <div id="main" class="main">
     <div id="viewer" hidden></div>
@@ -101,7 +78,10 @@
                 </button>
             </div>
         </div>
-        <div id="category-filter"></div>
+        <div id="tag-filter"></div>
+        <span id="pinned-title" class="list-title" hidden data-i18n="pin.title"></span>
+        <div id="pinned-list" hidden></div>
+        <span id="projects-title" class="list-title" hidden data-i18n="pin.all"></span>
         <div id="project-list"></div>
     </div>
     <div id="page" class="page" hidden></div>

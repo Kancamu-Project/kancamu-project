@@ -72,13 +72,220 @@ const effects = () => {
             layers.set(name, layer);
         }
         if (!layer.isConnected) document.body.append(layer);
+        if (name === "crosshair" && !framed && layer.showPopover && !layer.matches(":popover-open")) {
+            layer.popover = "manual";
+            try {
+                layer.showPopover();
+            } catch {}
+        }
         layer.classList.toggle("moving", moving);
         if (Number.isFinite(Number(amount))) layer.style.setProperty("--effect-amount", String(Math.min(100, Math.max(0, Number(amount)))));
     };
     set("monochrome", saved.monochrome, saved.monochromeAmount);
     set("noise", saved.noise, saved.noiseAmount, saved.noiseMotion === true);
+    let own = {};
+    try {
+        own = JSON.parse(localStorage.getItem("appearance.settings")) || {};
+    } catch {}
+    pointer.on = own.crosshair === true;
+    set("crosshair", pointer.on);
+    layers.get("crosshair")?.classList.add("away");
+};
+const framed = window.parent !== window;
+const pointer = { on: false, x: 0, y: 0, hot: false, down: false, downAt: 0, clicking: null, placed: false, frame: 0, last: 0, path: [], keys: new Set() };
+const CLICKABLE = 'a[href], button:not(:disabled), select, input:not(:disabled), textarea, summary, label[for], [role="button"], [role="tab"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])';
+const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+const KEYS = { KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right", KeyE: "click" };
+const SPEED = 480;
+const HOLD = 200;
+const PATH_POINTS = 60;
+const PATH_GAP = 3;
+const PATH_LIFE = 800;
+const PATH_WIDTH = 4;
+const pick = (x, y) => {
+    let element = document.elementFromPoint(x, y);
+    while (element?.tagName === "IFRAME") {
+        try {
+            const box = element.getBoundingClientRect();
+            const inner = element.contentDocument?.elementFromPoint(x - box.left, y - box.top);
+            if (!inner) break;
+            x -= box.left;
+            y -= box.top;
+            element = inner;
+        } catch {
+            break;
+        }
+    }
+    return { element, x, y };
+};
+const hotAt = (x, y) => !!pick(x, y).element?.closest?.(CLICKABLE);
+const emit = ({ element, x, y }, down) => {
+    const view = element.ownerDocument.defaultView;
+    const init = { bubbles: true, cancelable: true, composed: true, view, clientX: x, clientY: y, button: 0, buttons: down ? 1 : 0, detail: 1 };
+    element.dispatchEvent(new view.PointerEvent(down ? "pointerdown" : "pointerup", { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }));
+    element.dispatchEvent(new view.MouseEvent(down ? "mousedown" : "mouseup", init));
+    return view;
+};
+const pressButton = () => {
+    if (pointer.clicking) return;
+    const hit = pick(pointer.x, pointer.y);
+    if (!hit.element) return;
+    pointer.clicking = hit;
+    emit(hit, true);
+    hit.element.focus?.();
+};
+const releaseButton = () => {
+    const hit = pointer.clicking;
+    if (!hit) return;
+    pointer.clicking = null;
+    const view = emit(hit, false);
+    hit.element.dispatchEvent(new view.MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view, clientX: hit.x, clientY: hit.y, button: 0, buttons: 0, detail: 1 }));
+};
+const record = (now) => {
+    if (!pointer.down || now - pointer.downAt < HOLD || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const last = pointer.path[0];
+    if (last && Math.hypot(pointer.x - last.x, pointer.y - last.y) < PATH_GAP) return;
+    pointer.path.unshift({ x: pointer.x, y: pointer.y, at: now });
+    pointer.path.length = Math.min(pointer.path.length, PATH_POINTS);
+};
+const tick = (now) => {
+    const layer = layers.get("crosshair");
+    if (!layer) {
+        pointer.frame = 0;
+        return;
+    }
+    const seconds = Math.min(0.05, (now - pointer.last) / 1000);
+    pointer.last = now;
+    const dx = (pointer.keys.has("right") ? 1 : 0) - (pointer.keys.has("left") ? 1 : 0);
+    const dy = (pointer.keys.has("down") ? 1 : 0) - (pointer.keys.has("up") ? 1 : 0);
+    if (dx || dy) {
+        const length = Math.hypot(dx, dy);
+        pointer.x = Math.min(window.innerWidth - 1, Math.max(0, pointer.x + (dx / length) * SPEED * seconds));
+        pointer.y = Math.min(window.innerHeight - 1, Math.max(0, pointer.y + (dy / length) * SPEED * seconds));
+        pointer.hot = hotAt(pointer.x, pointer.y);
+        record(now);
+    }
+    layer.classList.remove("away");
+    layer.style.setProperty("--x", String((pointer.x / window.innerWidth) * 100));
+    layer.style.setProperty("--y", String((pointer.y / window.innerHeight) * 100));
+    layer.dataset.position = `${Math.round(pointer.x)}, ${Math.round(pointer.y)}`;
+    layer.classList.toggle("near-right", pointer.x > window.innerWidth * 0.85);
+    layer.classList.toggle("near-top", pointer.y < window.innerHeight * 0.08);
+    layer.classList.toggle("hot", pointer.hot);
+    pointer.path = pointer.path.filter((point) => now - point.at < PATH_LIFE);
+    if (!pointer.path.length) layer.style.removeProperty("--trail");
+    else {
+        const color = getComputedStyle(layer).color;
+        const points = [{ x: pointer.x, y: pointer.y, at: now }, ...pointer.path];
+        const lines = points.slice(1).map((point, index) => {
+            const strength = 1 - (now - point.at) / PATH_LIFE;
+            return `<line x1='${points[index].x}' y1='${points[index].y}' x2='${point.x}' y2='${point.y}' stroke='${color}' stroke-opacity='${Math.sqrt(strength).toFixed(2)}' stroke-width='${(PATH_WIDTH * (0.3 + 0.7 * strength)).toFixed(2)}' stroke-linecap='round'/>`;
+        });
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${window.innerWidth}' height='${window.innerHeight}'>${lines.join("")}</svg>`;
+        layer.style.setProperty("--trail", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+    }
+    pointer.frame = pointer.keys.size || pointer.path.length ? requestAnimationFrame(tick) : 0;
+};
+const start = () => {
+    if (pointer.frame) return;
+    pointer.last = performance.now();
+    pointer.frame = requestAnimationFrame(tick);
+};
+const place = (x, y, hot, down) => {
+    if (!layers.get("crosshair")) return;
+    pointer.x = x;
+    pointer.y = y;
+    pointer.hot = hot;
+    if (down && !pointer.down) {
+        pointer.downAt = performance.now();
+        pointer.path = [];
+    }
+    pointer.down = down;
+    pointer.placed = true;
+    record(performance.now());
+    start();
+};
+const press = (direction, on) => {
+    if (!layers.get("crosshair")) return;
+    if (direction === "click") {
+        if (!on) return releaseButton();
+        if (!pointer.placed) {
+            pointer.x = window.innerWidth / 2;
+            pointer.y = window.innerHeight / 2;
+            pointer.placed = true;
+        }
+        pressButton();
+        start();
+        return;
+    }
+    if (!on) return void pointer.keys.delete(direction);
+    if (!pointer.placed) {
+        pointer.x = window.innerWidth / 2;
+        pointer.y = window.innerHeight / 2;
+        pointer.placed = true;
+    }
+    pointer.keys.add(direction);
+    start();
+};
+const release = () => {
+    pointer.keys.clear();
+    pointer.clicking = null;
+    pointer.down = false;
+};
+const raise = () => {
+    const layer = layers.get("crosshair");
+    if (!layer || framed || !layer.matches(":popover-open")) return;
+    layer.hidePopover();
+    layer.showPopover();
+};
+new MutationObserver((changes) => {
+    if (changes.some((change) => change.type === "attributes" || [...change.addedNodes].some((node) => node.nodeName === "DIALOG"))) raise();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["open"], childList: true, subtree: true });
+document.addEventListener("toggle", (event) => {
+    if (event.newState === "open" && event.target !== layers.get("crosshair")) raise();
+}, true);
+const leave = () => {
+    pointer.path = [];
+    pointer.down = false;
+    layers.get("crosshair")?.style.removeProperty("--trail");
+    layers.get("crosshair")?.classList.add("away");
 };
 effects();
+const follow = (event) => {
+    if (!pointer.on) return;
+    const hot = !!event.target.closest?.(CLICKABLE);
+    const down = (event.buttons & 1) === 1;
+    if (framed) window.parent.postMessage({ type: "effect:pointer", x: event.clientX, y: event.clientY, hot, down }, location.origin);
+    else place(event.clientX, event.clientY, hot, down);
+};
+for (const type of ["pointermove", "pointerdown", "pointerup", "pointercancel"]) document.addEventListener(type, follow, { passive: true, capture: true });
+const steer = (event, on) => {
+    const direction = KEYS[event.code];
+    if (!pointer.on || !direction || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.(EDITABLE)) return;
+    if (framed) window.parent.postMessage({ type: "effect:key", direction, on }, location.origin);
+    else press(direction, on);
+};
+document.addEventListener("keydown", (event) => steer(event, true), true);
+document.addEventListener("keyup", (event) => steer(event, false), true);
+window.addEventListener("blur", () => {
+    if (!pointer.on) return;
+    if (framed) window.parent.postMessage({ type: "effect:key", release: true }, location.origin);
+    else release();
+});
+document.documentElement.addEventListener("pointerleave", () => {
+    if (!pointer.on) return;
+    if (framed) window.parent.postMessage({ type: "effect:pointer", away: true }, location.origin);
+    else leave();
+});
+window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || framed || !["effect:pointer", "effect:key"].includes(event.data?.type)) return;
+    const frame = [...document.querySelectorAll("iframe")].find((candidate) => candidate.contentWindow === event.source);
+    if (!frame) return;
+    if (event.data.type === "effect:key") return event.data.release ? release() : press(event.data.direction, event.data.on === true);
+    if (event.data.away) return leave();
+    const box = frame.getBoundingClientRect();
+    place(box.left + event.data.x, box.top + event.data.y, event.data.hot === true, event.data.down === true);
+});
 window.addEventListener("storage", (event) => {
     if (event.key === "appearance.settings" || event.key === null) effects();
 });

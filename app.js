@@ -1,12 +1,14 @@
-import { i18n, popups, account, settings, autocomplete, components, desktop } from "./assets/js/shared.js";
+import { i18n, popups, account, settings, storage, autocomplete, components, desktop } from "./assets/js/shared.js";
 import appData from "./data.js";
 
+const PINS = "pins";
+const PIN_FILE = "pins.json";
 const state = {
+    pins: [],
     iconSprite: null,
-    home: null,
-    categories: {},
+    tags: {},
     projects: [],
-    category: "all",
+    tag: "all",
     publisher: "all",
     alternative: "all",
     sort: "asc",
@@ -21,14 +23,14 @@ const state = {
 function saveFilters() {
     const params = new URLSearchParams();
     if (state.query) params.set("q", state.query);
-    if (state.category !== "all") params.set("category", state.category);
+    if (state.tag !== "all") params.set("tag", state.tag);
     if (state.publisher !== "all") params.set("publisher", state.publisher);
     if (state.alternative !== "all") params.set("alternative", state.alternative);
     if (state.sort !== "asc") params.set("sort", state.sort);
     if (state.view !== "grid") params.set("view", state.view);
     if (state.tabs.length) params.set("tabs", state.tabs.join(","));
     if (state.page) params.set("page", state.page);
-    if (state.active !== state.home) params.set("tab", state.active);
+    if (state.active) params.set("tab", state.active);
     for (const id of state.tabs) if (state.frames[id]) params.set(`s.${id}`, state.frames[id]);
     const search = params.toString();
     history.replaceState(null, "", location.pathname + (search ? `?${search}` : "") + location.hash);
@@ -37,8 +39,8 @@ function saveFilters() {
 
 function restoreFilters() {
     const params = new URLSearchParams(location.search);
-    const category = params.get("category");
-    if (category && state.categories[category]) state.category = category;
+    const tag = params.get("tag");
+    if (tag && state.tags[tag]) state.tag = tag;
     state.publisher = params.get("publisher") || "all";
     state.alternative = params.get("alternative") || "all";
     if (["asc", "desc"].includes(params.get("sort"))) state.sort = params.get("sort");
@@ -46,17 +48,81 @@ function restoreFilters() {
     if (["grid", "list"].includes(params.get("view"))) state.view = params.get("view");
 
     const known = state.projects.map((project) => project.id);
-    state.tabs = [...new Set((params.get("tabs") || "").split(","))].filter(
-        (id) => known.includes(id) && id !== state.home
-    );
+    state.tabs = [...new Set((params.get("tabs") || "").split(","))].filter((id) => known.includes(id));
     for (const id of state.tabs) if (params.get(`s.${id}`)) state.frames[id] = params.get(`s.${id}`);
     state.page = Object.keys(i18n.data.pages).includes(params.get("page")) ? params.get("page") : "";
     const active = params.get("tab");
-    state.active = allTabs().includes(active) ? active : state.home;
+    state.active = state.tabs.includes(active) ? active : null;
 }
 
-function allTabs() {
-    return [state.home, ...state.tabs];
+function goHome() {
+    state.active = null;
+    state.page = "";
+    saveFilters();
+    renderTabs();
+    syncViewer();
+    renderPage();
+}
+
+function setBrand(site) {
+    const button = document.getElementById("brand-button");
+    button.style.setProperty("--color", projectColor(site));
+    const icon = createElement("div", "app-icon");
+    icon.style.backgroundImage = `url(${JSON.stringify(site.icon)})`;
+    button.replaceChildren(icon, createNameElement(pickText(site.name), site.highlight && pickText(site.highlight)));
+    button.addEventListener("click", goHome);
+}
+
+const pinSync = { store: null, token: "", timer: 0 };
+
+async function openPinStore() {
+    const signedIn = account.get();
+    if (!signedIn) return null;
+    if (!pinSync.store || pinSync.token !== signedIn.token) {
+        pinSync.store = await storage.connect(i18n.data.storageFolder);
+        pinSync.token = signedIn.token;
+    }
+    return pinSync.store;
+}
+
+function savePins(ids, updated) {
+    state.pins = ids;
+    settings.set(PINS, { ids, updated });
+}
+
+function uploadPins() {
+    clearTimeout(pinSync.timer);
+    if (!account.get()) return;
+    pinSync.timer = setTimeout(async () => {
+        try {
+            const store = await openPinStore();
+            if (store) await storage.writeFile(store, PIN_FILE, JSON.stringify({ ids: state.pins, updated: settings.get(PINS, { updated: 0 }).updated }), "Kancamu: save pins");
+        } catch (error) {
+            popups.toast(t("pin.syncFailed", { message: error.message }), { kind: "error" });
+        }
+    }, 1500);
+}
+
+async function downloadPins() {
+    try {
+        const store = await openPinStore();
+        if (!store) return;
+        const text = await storage.readFile(store, PIN_FILE);
+        const remote = text ? JSON.parse(text) : null;
+        const local = settings.get(PINS, { updated: 0 });
+        if (remote && remote.updated > local.updated) {
+            savePins(remote.ids, remote.updated);
+            renderProjects();
+        } else if (local.updated > (remote?.updated || 0)) uploadPins();
+    } catch (error) {
+        popups.toast(t("pin.syncFailed", { message: error.message }), { kind: "error" });
+    }
+}
+
+function togglePin(id) {
+    savePins(state.pins.includes(id) ? state.pins.filter((item) => item !== id) : [...state.pins, id], Date.now());
+    renderProjects();
+    uploadPins();
 }
 
 function findProject(id) {
@@ -64,7 +130,7 @@ function findProject(id) {
 }
 
 function openTab(id) {
-    if (!allTabs().includes(id)) state.tabs.push(id);
+    if (!state.tabs.includes(id)) state.tabs.push(id);
     selectTab(id);
 }
 
@@ -79,7 +145,7 @@ function closeTab(id) {
     const index = state.tabs.indexOf(id);
     if (index === -1) return;
     state.tabs.splice(index, 1);
-    if (state.active === id) state.active = allTabs()[index];
+    if (state.active === id) state.active = state.tabs[index - 1] ?? null;
     saveFilters();
     renderTabs();
     syncViewer();
@@ -89,10 +155,9 @@ function renderTabs() {
     const tabs = document.getElementById("tabs");
 
     tabs.replaceChildren(
-        ...allTabs().map(findProject).filter(Boolean).map((project) => {
+        ...state.tabs.map(findProject).filter(Boolean).map((project) => {
             const tab = createElement("div", "tab");
             tab.dataset.id = project.id;
-            tab.classList.toggle("home", project.id === state.home);
             tab.style.setProperty("--color", projectColor(project));
             tab.classList.toggle("active", state.active === project.id);
 
@@ -109,19 +174,14 @@ function renderTabs() {
                 if (event.button === 1) closeTab(project.id);
             });
 
-            tab.appendChild(select);
-            if (state.tabs.includes(project.id)) {
-                const close = createElement("button", "close");
-                close.title = t("close");
-                close.appendChild(createGlyph("close"));
-                close.addEventListener("click", () => closeTab(project.id));
-                tab.appendChild(close);
-            }
+            const close = createElement("button", "close");
+            close.title = t("close");
+            close.appendChild(createGlyph("close"));
+            close.addEventListener("click", () => closeTab(project.id));
+            tab.append(select, close);
             return tab;
         })
     );
-    const home = tabs.querySelector(".tab.home");
-    tabs.parentElement.style.setProperty("--home-width", `${home ? home.offsetWidth : 0}px`);
     tabs.querySelector(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     updateTabFade();
 }
@@ -132,7 +192,7 @@ function tabsOf(strip) {
 }
 document.getElementById("tabs").addEventListener("pointerdown", (event) => {
     const tab = event.target.closest(".tab");
-    if (!tab || tab.classList.contains("home") || event.button !== 0 || event.target.closest(".close")) return;
+    if (!tab || event.button !== 0 || event.target.closest(".close")) return;
     const strip = event.currentTarget;
     tab.style.transform = "";
     drag = { tab, strip, startX: event.clientX, initialLeft: tab.getBoundingClientRect().left, active: false, pointer: event.pointerId };
@@ -165,14 +225,13 @@ document.addEventListener("pointermove", (event) => {
         const nextBox = next?.getBoundingClientRect();
         const previousBox = previous?.getBoundingClientRect();
         if (next && direction * (center - (nextBox.left + nextBox.width / 2)) > 0) strip.insertBefore(tab, next.nextElementSibling);
-        else if (previous && !previous.classList.contains("home") && direction * (center - (previousBox.left + previousBox.width / 2)) < 0) strip.insertBefore(tab, previous);
+        else if (previous && direction * (center - (previousBox.left + previousBox.width / 2)) < 0) strip.insertBefore(tab, previous);
         else break;
         place();
     }
     const area = strip.getBoundingClientRect();
-    const homeWidth = strip.querySelector(".tab.home")?.offsetWidth || 0;
     if (event.clientX > area.right - 32) strip.scrollLeft += 12;
-    else if (event.clientX < area.left + homeWidth + 32) strip.scrollLeft -= 12;
+    else if (event.clientX < area.left + 32) strip.scrollLeft -= 12;
 });
 function endDrag(event) {
     if (!drag || event.pointerId !== drag.pointer) return;
@@ -184,7 +243,7 @@ function endDrag(event) {
     try { tab.releasePointerCapture(event.pointerId); } catch { }
     justDragged = true;
     setTimeout(() => { justDragged = false; }, 0);
-    state.tabs = tabsOf(strip).map((item) => item.dataset.id).filter((id) => id !== state.home);
+    state.tabs = tabsOf(strip).map((item) => item.dataset.id);
     saveFilters();
     renderTabs();
 }
@@ -219,7 +278,7 @@ function warm(id) {
         return;
     }
     const project = findProject(id);
-    if (!project || allTabs().includes(id)) return;
+    if (!project || state.tabs.includes(id)) return;
     if (warmFrames.size >= WARM_LIMIT) cool(warmFrames.keys().next().value);
     const frame = makeFrame(project);
     frame.hidden = true;
@@ -237,7 +296,7 @@ function coolLater(id) {
 
 function syncViewer() {
     const viewer = document.getElementById("viewer");
-    const onHome = state.active === state.home;
+    const onHome = !state.active;
     viewer.hidden = onHome;
     document.getElementById("home").hidden = !onHome || !!state.page;
     document.getElementById("page").hidden = !onHome || !state.page;
@@ -311,7 +370,7 @@ async function fillDownloads(box, address, title) {
             const row = createElement("div", "download-row");
             const hash = createElement("span", "download-hash selectable", file.sha256);
             hash.title = `${t("downloads.checksum")}: ${file.sha256}`;
-            const link = Object.assign(createElement("a", "button", t("downloads.download")), { href: file.path, download: file.path.split("/").pop() });
+            const link = Object.assign(createElement("a", "page-link", t("downloads.download")), { href: file.path, download: file.path.split("/").pop() });
             link.addEventListener("click", (event) => {
                 event.preventDefault();
                 downloadFile({ id: `file-${file.path}`, label: `${title} (${i18n.data.downloadSystems[file.system] ?? file.system})`, url: file.path, filename: file.path.split("/").pop() });
@@ -324,37 +383,80 @@ async function fillDownloads(box, address, title) {
     }
 }
 
+async function fillHero(box, address, project) {
+    try {
+        const { version, files } = await readLatest(address);
+        const file = files[0];
+        if (!file) throw new Error(address);
+        const system = i18n.data.downloadSystems[file.system] ?? file.system;
+        const button = createButton("primary landing-button", t("downloads.getFor", { system }));
+        button.addEventListener("click", () => downloadFile({ id: `file-${file.path}`, label: `${pickText(project.name)} (${system})`, url: file.path, filename: file.path.split("/").pop() }));
+        box.replaceChildren(button, createElement("span", "landing-meta", [`v${version}`, system, file.size ? components.formatSize(file.size) : ""].filter(Boolean).join(" · ")));
+    } catch {
+        box.replaceChildren(createElement("span", "download-empty", t("downloads.notPublished")));
+    }
+}
+
+function sectionNodes(section) {
+    const nodes = [createElement("span", "page-heading", pickText(section.heading)), createElement("span", "page-text selectable", pickText(section.text))];
+    if (section.latest) {
+        const list = createElement("div", "download-list");
+        nodes.push(list);
+        fillDownloads(list, section.latest, pickText(section.heading));
+    }
+    if (section.links) {
+        const links = createElement("div", "page-links");
+        links.append(...section.links.map(({ label, url }) => Object.assign(createElement("a", "page-link", label), { href: url, target: "_blank", rel: "noopener noreferrer" })));
+        nodes.push(links);
+    }
+    return nodes;
+}
+
+function createLanding(landing) {
+    const project = findProject(landing.project);
+    const icon = createElement("div", "landing-icon");
+    setIcon(icon, project);
+    const action = createElement("div", "landing-action");
+    action.append(createElement("span", "download-empty", t("downloads.loading")));
+    fillHero(action, landing.files.latest, project);
+    const hero = createElement("div", "landing-hero");
+    const name = createNameElement(pickText(project.name), project.highlight && pickText(project.highlight));
+    name.classList.add("landing-name");
+    hero.append(icon, name, createElement("span", "landing-lead", pickText(project.description)), action);
+    const features = createElement("div", "landing-features");
+    features.append(...landing.features.map((feature) => {
+        const card = createElement("div", "landing-feature");
+        card.append(createElement("span", "icon icon-" + feature.icon), createElement("span", "landing-feature-title", pickText(feature.title)), createElement("span", "landing-feature-text", pickText(feature.text)));
+        return card;
+    }));
+    const files = createElement("div", "landing-section");
+    files.append(...sectionNodes(landing.files));
+    return [hero, features, files];
+}
+
 function renderPage() {
     const box = document.getElementById("page");
     const content = i18n.data.pages[state.page];
     if (!content) return box.replaceChildren();
-    const back = createElement("button", "page-back");
-    back.type = "button";
-    back.append(createElement("span", "", t("page.back")));
-    back.addEventListener("click", () => openPage(""));
-    const parts = [back, createElement("span", "page-title", t(`${state.page}.title`))];
-    if (content.updated) parts.push(createElement("span", "page-updated", t("page.updated", { date: i18n.date(content.updated, { dateStyle: "long" }) })));
-    for (const section of content.sections) {
-        parts.push(createElement("span", "page-heading", pickText(section.heading)), createElement("span", "page-text selectable", pickText(section.text)));
-        if (section.latest) {
-            const list = createElement("div", "download-list");
-            parts.push(list);
-            fillDownloads(list, section.latest, pickText(section.heading));
-        }
-        if (section.links) {
-            const links = createElement("div", "page-links");
-            links.append(...section.links.map(({ label, url }) => Object.assign(createElement("a", "page-link", label), { href: url, target: "_blank", rel: "noopener noreferrer" })));
-            parts.push(links);
-        }
-    }
-    box.replaceChildren(...parts);
+    const body = createElement("div", content.landing ? "landing" : "document");
+    const head = createElement("div", "document-head");
+    if (!content.landing) head.append(createElement("span", "page-title", t(`${state.page}.title`)));
+    if (content.updated) head.append(createElement("span", "page-updated", t("page.updated", { date: i18n.date(content.updated, { dateStyle: "long" }) })));
+    const sections = content.sections.map((section) => {
+        const wrap = createElement("div", content.landing ? "landing-section" : "document-section");
+        wrap.append(...sectionNodes(section));
+        return wrap;
+    });
+    if (content.landing) body.append(...createLanding(content.landing), ...sections);
+    else body.append(head, ...sections);
+    box.replaceChildren(body);
 }
 document.getElementById("about-button").addEventListener("click", () => openPage("about"));
 document.getElementById("terms-button").addEventListener("click", () => openPage("terms"));
 
 function syncControls() {
     document.getElementById("reset-button").hidden =
-        !state.query && state.category === "all" && state.publisher === "all" && state.alternative === "all";
+        !state.query && state.tag === "all" && state.publisher === "all" && state.alternative === "all";
     document.getElementById("project-search").value = state.query;
     document.getElementById("sort-order").value = state.sort;
     document.querySelectorAll("#view-toggle button").forEach((button) =>
@@ -370,7 +472,7 @@ function renderAll() {
     renderTabs();
     renderPublisherSelect();
     renderAlternativeSelect();
-    renderCategoryFilter();
+    renderTagFilter();
     renderProjects();
     renderPage();
 }
@@ -459,11 +561,11 @@ async function nativeItems(project) {
             failed(error);
         }
     };
-    if (installed === null) return [{ label: t("nativeInstall"), onSelect: install }];
+    if (installed === null) return [{ label: t("nativeInstall"), icon: "download", onSelect: install }];
     return [
-        { label: t("nativeUpdate"), onSelect: install },
-        { label: t("nativeOpen"), onSelect: open },
-        { label: t("nativeRemove"), onSelect: remove },
+        { label: t("nativeUpdate"), icon: "refresh", onSelect: install },
+        { label: t("nativeOpen"), icon: "play", onSelect: open },
+        { label: t("nativeRemove"), icon: "trash", onSelect: remove },
     ];
 }
 
@@ -475,6 +577,7 @@ async function showMenu(anchor, project) {
         items: [
             {
                 label: t("copyLink"),
+                icon: "copy",
                 async onSelect() {
                     try {
                         await navigator.clipboard.writeText(new URL(project.url, location.href).href);
@@ -484,8 +587,9 @@ async function showMenu(anchor, project) {
                     }
                 },
             },
-            { label: t("openNew"), onSelect: () => window.open(project.url, "_blank", "noopener") },
-            ...(project.source ? [{ label: t("viewSource"), onSelect: () => window.open(project.source, "_blank", "noopener") }] : []),
+            { label: t(state.pins.includes(project.id) ? "pin.remove" : "pin.add"), icon: "pin", onSelect: () => togglePin(project.id) },
+            { label: t("openNew"), icon: "external", onSelect: () => window.open(project.url, "_blank", "noopener") },
+            ...(project.source ? [{ label: t("viewSource"), icon: "github", onSelect: () => window.open(project.source, "_blank", "noopener") }] : []),
             ...native,
         ],
     });
@@ -516,9 +620,12 @@ function createProjectCard(project) {
     info.append(icon, text);
 
     const open = createButton("project-open-button", t("open"));
-    open.addEventListener("click", () => openTab(project.id));
-    for (const type of ["pointerenter", "focus"]) open.addEventListener(type, () => warm(project.id));
-    for (const type of ["pointerleave", "blur"]) open.addEventListener(type, () => coolLater(project.id));
+    if (project.page) open.addEventListener("click", () => openPage(project.page));
+    else {
+        open.addEventListener("click", () => openTab(project.id));
+        for (const type of ["pointerenter", "focus"]) open.addEventListener(type, () => warm(project.id));
+        for (const type of ["pointerleave", "blur"]) open.addEventListener(type, () => coolLater(project.id));
+    }
 
     const more = createElement("button", "project-more-button");
     more.title = t("more");
@@ -531,14 +638,14 @@ function createProjectCard(project) {
     const actions = createElement("div", "project-actions");
     actions.append(open, more);
 
-    const categories = createElement("div", "project-categories");
-    categories.append(
-        ...(project.categories || []).map((key) =>
-            categoryTag(key)
+    const tags = createElement("div", "project-tags");
+    tags.append(
+        ...(project.tags || []).map((key) =>
+            tagChip(key)
         )
     );
 
-    card.append(top, info, categories, actions);
+    card.append(top, info, tags, actions);
     return card;
 }
 
@@ -562,22 +669,22 @@ function createNameElement(name, highlight) {
 }
 
 function tint(element, key) {
-    const color = state.categoryColors[key];
+    const color = state.tagColors[key];
     if (!color) return;
     element.classList.add("tinted");
     element.style.setProperty("--tint", `var(--${color})`);
 }
 
-function categoryTag(key) {
-    const tag = createElement("span", "category", categoryLabel(key));
-    tag.dataset.category = key;
-    tint(tag, key);
-    tag.classList.toggle("active", state.category === key);
-    return tag;
+function tagChip(key) {
+    const chip = createElement("span", "tag", tagLabel(key));
+    chip.dataset.tag = key;
+    tint(chip, key);
+    chip.classList.toggle("active", state.tag === key);
+    return chip;
 }
 
-function categoryLabel(key) {
-    return state.categories[key] ? pickText(state.categories[key]) : key;
+function tagLabel(key) {
+    return state.tags[key] ? pickText(state.tags[key]) : key;
 }
 
 function renderPublisherSelect() {
@@ -612,24 +719,24 @@ function renderAlternativeSelect() {
     select.value = state.alternative;
 }
 
-function renderCategoryFilter() {
-    const filter = document.getElementById("category-filter");
-    const sorted = Object.keys(state.categories).sort((a, b) =>
-        categoryLabel(a).localeCompare(categoryLabel(b), i18n.lang)
+function renderTagFilter() {
+    const filter = document.getElementById("tag-filter");
+    const sorted = Object.keys(state.tags).sort((a, b) =>
+        tagLabel(a).localeCompare(tagLabel(b), i18n.lang)
     );
     const keys = ["all", ...sorted];
     filter.replaceChildren(
         ...keys.map((key) => {
             const button = createButton(
-                key === state.category ? "active" : "",
-                key === "all" ? t("all") : categoryLabel(key)
+                key === state.tag ? "active" : "",
+                key === "all" ? t("all") : tagLabel(key)
             );
-            button.dataset.category = key;
+            button.dataset.tag = key;
             tint(button, key);
             button.addEventListener("click", () => {
-                state.category = key;
+                state.tag = key;
                 saveFilters();
-                renderCategoryFilter();
+                renderTagFilter();
                 renderProjects();
             });
             return button;
@@ -644,8 +751,9 @@ function renderProjects() {
     const query = state.query.trim().toLowerCase();
     const direction = state.sort === "asc" ? 1 : -1;
     const projects = state.projects
+        .filter((project) => project.listed !== false)
         .filter((project) =>
-            state.category === "all" || (project.categories || []).includes(state.category)
+            state.tag === "all" || (project.tags || []).includes(state.tag)
         )
         .filter((project) =>
             state.publisher === "all" || project.publisher === state.publisher
@@ -658,13 +766,21 @@ function renderProjects() {
         )
         .sort((a, b) => direction * pickText(a.name).localeCompare(pickText(b.name)));
 
+    const pinnedBox = document.getElementById("pinned-list");
+    const pinned = projects.filter((project) => state.pins.includes(project.id));
+    const others = projects.filter((project) => !state.pins.includes(project.id));
+    pinnedBox.className = state.view;
+    pinnedBox.hidden = !pinned.length;
+    document.getElementById("pinned-title").hidden = !pinned.length;
+    document.getElementById("projects-title").hidden = !pinned.length || !others.length;
+    list.hidden = !others.length && !!pinned.length;
+    const header = () => (state.view === "list" ? [createListHeader()] : []);
+    pinnedBox.replaceChildren(...header(), ...pinned.map(createProjectCard));
     if (projects.length === 0) {
         list.replaceChildren(components.make("empty", { icon: "search", heading: t("empty") }));
         return;
     }
-    const items = projects.map(createProjectCard);
-    if (state.view === "list") items.unshift(createListHeader());
-    list.replaceChildren(...items);
+    list.replaceChildren(...(pinned.length ? [] : header()), ...others.map(createProjectCard));
 }
 
 function createListHeader() {
@@ -672,7 +788,7 @@ function createListHeader() {
     header.append(
         createElement("span", "", t("project")),
         createElement("span", "publisher", t("publisher")),
-        createElement("span", "category", t("category"))
+        createElement("span", "tag", t("tag"))
     );
     return header;
 }
@@ -738,10 +854,11 @@ async function showSplash({ images, seconds, sprite }) {
 async function loadData() {
     const data = await i18n.load(appData);
 
-    state.home = data.home;
-    state.categories = data.categories;
-    state.categoryColors = data.categoryColors || {};
+    state.tags = data.tags;
+    state.tagColors = data.tagColors || {};
     state.projects = data.projects;
+    setBrand(findProject(data.home));
+    state.pins = settings.get(PINS, { ids: null, updated: 0 }).ids ?? data.projects.filter((project) => project.pinned).map((project) => project.id);
     state.iconSprite = data.iconSprite || null;
     document.getElementById("support-link").href = data.support.url;
     restoreFilters();
@@ -749,6 +866,7 @@ async function loadData() {
     renderAll();
     syncControls();
     syncViewer();
+    downloadPins();
     showSplash(data.splash);
     document.body.classList.add("ready");
 }
@@ -822,7 +940,7 @@ document.getElementById("viewer").addEventListener("load", (event) => { if (even
 const isFile = (event) => ["Files", "text/uri-list"].some((type) => event.dataTransfer.types.includes(type));
 const projectOfTab = (event) => {
     const tab = event.target.closest?.(".tab");
-    return tab && tab.dataset.id !== state.home ? { tab, project: findProject(tab.dataset.id) } : {};
+    return tab ? { tab, project: findProject(tab.dataset.id) } : {};
 };
 const clearDropTargets = () => document.querySelectorAll("#tabs .tab.drop-target").forEach((tab) => tab.classList.remove("drop-target"));
 const tabStrip = document.getElementById("tabs");
@@ -970,17 +1088,6 @@ if (desktop.available) {
     }).catch(() => { });
 }
 
-const desktopButton = document.getElementById("desktop-button");
-desktopButton.hidden = desktop.available || matchMedia("(pointer: coarse)").matches;
-function downloadDesktop(item) {
-    return downloadFile({ id: `file-${item.id}`, label: `${t("desktop.name")} (${item.name})`, url: item.url, filename: item.file, warning: item.warning });
-}
-desktopButton.addEventListener("click", () => {
-    const { downloads } = i18n.data.desktop;
-    if (downloads.length === 1) return downloadDesktop(downloads[0]);
-    components.menu({ anchor: desktopButton, items: downloads.map((item) => ({ label: item.name, icon: "download", onSelect: () => downloadDesktop(item) })) });
-});
-
 document.getElementById("publisher-filter").addEventListener("change", (event) => {
     state.publisher = event.target.value;
     saveFilters();
@@ -1010,14 +1117,14 @@ document.getElementById("project-search").addEventListener("input", (event) => {
 
 document.getElementById("reset-button").addEventListener("click", () => {
     state.query = "";
-    state.category = "all";
+    state.tag = "all";
     state.publisher = "all";
     state.alternative = "all";
     saveFilters();
     document.getElementById("project-search").value = "";
     document.getElementById("publisher-filter").value = "all";
     document.getElementById("alternative-filter").value = "all";
-    renderCategoryFilter();
+    renderTagFilter();
     renderProjects();
 });
 
@@ -1032,4 +1139,5 @@ document.querySelectorAll("#view-toggle button").forEach((button) => {
     });
 });
 
+account.onChange(downloadPins);
 load();

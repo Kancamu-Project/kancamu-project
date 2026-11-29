@@ -12,7 +12,7 @@ const chrome = process.env.CHROME || "C:/Program Files/Google/Chrome/Application
 const data = (await import(pathToFileURL(path.join(root, "data.js")).href)).default;
 const only = process.argv[2];
 
-const projects = data.projects.filter((project) => project.publisher === "{brand}" && (!only || project.id === only));
+const projects = data.projects.filter((project) => project.publisher === "{brand}" && !project.page && (!only || project.id === only));
 if (!projects.length) throw new Error(only ? `no app with the id ${only}` : "no apps");
 
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
@@ -25,7 +25,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
 try {
   for (const project of projects) {
-    const output = path.join(root, project.id === data.home ? "" : project.url.replace(/\/$/, ""), "preview.png");
+    const output = path.join(root, project.url.replace(/^\.\/?|\/$/g, ""), "preview.png");
     await promisify(execFile)(chrome, ["--headless=new", "--disable-gpu", `--user-data-dir=${path.join(work, "profile")}`, "--window-size=1200,630", "--hide-scrollbars", "--force-device-scale-factor=1", "--virtual-time-budget=5000", `--screenshot=${output}`, `http://127.0.0.1:${server.address().port}/assetmu/?preview=${project.id}`], { timeout: 60000 });
     console.log(`${path.relative(root, output).replace(/\\/g, "/")}: ${(fs.statSync(output).size / 1024).toFixed(0)} KB`);
   }

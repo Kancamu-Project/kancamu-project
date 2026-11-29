@@ -6,16 +6,16 @@ Plain HTML, CSS, and JavaScript. No framework, no build step, no special server.
 
 ## Features
 
-- A directory of projects in a grid or a list, with search, category, alternative (a project that replaces another product) and publisher filters, and A-Z or Z-A order.
+- A directory of projects in a grid or a list (a project with `listed: false` is not in it, such as Kancamu itself: it is the brand area at the left of the header, a button that closes the open tab and the open page and goes back to this directory, and `home` in `data.js` is its id; its entry stays in `projects` because the preview card, the sprite of the icons, and the search engines read it), with a list of pinned projects above it (the menu of a card has Pin and Unpin; the pins are kept in this browser, in `pins.settings`), with search, tag, alternative (a project that replaces another product) and publisher filters, and A-Z or Z-A order.
 - Tabs: a project opens inside the page, and you can copy its link or open it in a new window.
 - The filters are kept in the URL, so a filtered view can be shared.
 - Every app keeps what is on its screen (the folder, the tab, the search, the language, the lesson, the chat) in its address, so a reload shows the same. In a tab of the directory, the address of the directory keeps it for the app.
 - Dark and light themes. The chosen theme and language are remembered by the browser. A change in one app is followed live by all the others, muOS included.
 - Three languages: English, 简体中文, and العربية (right to left).
-- Two pages, About and Terms and conditions, and a link to support Kancamu (Saweria, the address is in data.js, "support"), with their buttons in the footer of the main website. Their texts are in the main data.js ("pages"), in the three languages, and the page that is open is in the address (?page=terms).
+- Two pages, About and Terms and conditions, and a link to support Kancamu (Saweria, the address is in data.js, "support"), with their buttons in the footer of the main website. Their texts are in the main data.js ("pages"), in the three languages, and the page that is open is in the address (?page=terms). A page without `landing` is drawn as a document: a title, the date of the last change when it has `updated`, and the sections numbered 01, 02, and so on, each with its heading, its text, and its links as buttons; one column on a narrow screen.
 - Every app has Open Graph tags and its own preview image, so a link to it looks right where it is shared.
 - A splash screen: when the main website opens, a layer with the logo, the name, and three images (they slide every few seconds, in order) shows until a click or a key; it can be turned off in the Appearance page of the account app.
-- Effects, set in the Appearance page of the account app and shared by every app (except muOS and ArtCraft): today a noise (a fine grain over the page, with an amount and an option to make it move) and a monochrome (the colour taken out, with an amount). An effect is only a layer over the page: a div of its own in the body, which takes no click and changes no element of the page (no style or attribute on any other element), and the noise stays still when the device asks for less motion.
+- Effects, set in the Appearance page of the account app and shared by every app (except muOS and ArtCraft): today a noise (a fine grain over the page, with an amount and an option to make it move) a monochrome (the colour taken out, with an amount), and a crosshair (a horizontal and a vertical dashed line that follow the mouse, and a trail that is a line along the path of the mouse while the left button is held for a moment (a click leaves none; it fades away), the keys W, A, S, and D to move the crosshair, and the key E to click with it, a white dot in place of the cursor (a little bigger over what can be clicked), with the coordinates of the pointer next to them, off by default). An effect is only a layer over the page: a div of its own in the body, which takes no click and changes no element of the page (no style or attribute on any other element), and the noise stays still when the device asks for less motion.
 
 ## Projects
 
@@ -50,7 +50,7 @@ Offline: `sw.js` is a service worker (registered by `assets/js/shared.js`, only 
 index.html       Page skeleton
 layout.css       Layout and styles specific to this page
 app.js        Logic: list rendering, filters, tabs, language, theme
-data.js        All data: projects, categories, languages, and interface text
+data.js        All data: projects, tags, languages, and interface text
 assets/          Shared assets, in folders
   css/           The styles
     shared.css       One file, in parts: style (fonts, colour tokens, reset, input and select), components (icons, buttons, the search box, the alert, the card, the chat parts and the rest, shown in Kitmu), and page (the header, the footer, the main, and the sidebar with its drawer, only for a body with the class page)
@@ -94,7 +94,7 @@ Styles are split in two. `assets/css/shared.css` is loaded by every app except m
 Colours have two layers in `assets/css/shared.css`. The first is a palette of six colours named after the colour itself: `--black` and `--white` for backgrounds and text, and `--red`, `--yellow`, `--blue`, and `--green` for highlights; there is no gray in the palette. The second is roles (`--bg`, `--bg-1`, `--border`, `--fg`, `--danger`, `--ok`, ...), which are derived from the palette with `color-mix` and change between the dark and light theme. Each theme has two grays, mixes of white and black: `--neutral` for secondary text, and `--neutral-soft` for lines and the second background. Components use role names, or colour names for colours that never change.
 
 In `data.js`, a project's highlight colour (`"color"`) is a palette name such as `"blue"` for projects made here. Projects from other publishers (ArtCraft, TraceDraw) may keep their own colour as hex, for example `"#a78bfa"`.
-A category can have a colour in `categoryColors` of `data.js` (a palette name, such as `"blue"`): its filter button and its tags take it, and no CSS names a category.
+A tag can have a colour in `tagColors` of `data.js` (a palette name, such as `"blue"`): its filter button and its tags take it, and no CSS names a tag.
 
 Every app has four basic files: `index.html`, `layout.css`, `app.js`, and `data.js`. The main site, Drivemu, and muAI each keep them in their own folder. They all load `assets/css/shared.css` and `assets/js/shared.js` before their own files, and `data.js` is the data of the app (`export default {...}`, which `app.js` imports).
 
@@ -113,8 +113,8 @@ cargo run
 
 On Windows it needs Rust with the MSVC toolchain (`rustup toolchain install stable-x86_64-pc-windows-msvc`) and the C++ build tools of Visual Studio; the window uses WebView2, which Windows 11 has. Installing native apps works on Windows only for now (the other systems answer that it is not supported).
 
-- The list of downloads: the button with the list icon in the header opens the page Downloads (`?page=downloads`, one of the `pages` of `data.js`). A section of a page that has `latest` (the address of a `latest.txt`) shows the files of that file: the system (`downloadSystems`), the version, the size, the SHA-256, and a Download link. Today it lists the desktop app and the muAI helper, and says "Not published yet" when a `latest.txt` cannot be read.
-- The download: the button with the arrow in the header of the website (`desktop` in `data.js` lists the files, one per system; with one file the button downloads it, with more it opens a menu). It is hidden in the desktop app itself and on a device whose main pointer is a finger. When the file is not published yet (there is no `bin/` on main until the workflow publishes), the button says so. Windows warns about a program that is not signed, so the button says what to choose.
+- The list of downloads: the button with the list icon in the header opens the page Downloads (`?page=downloads`, one of the `pages` of `data.js`). A section of a page that has `latest` (the address of a `latest.txt`) shows the files of that file: the system (`downloadSystems`), the version, the size, the SHA-256, and a Download link. Today the page Downloads is only about Kancamu Desktop (the muAI helper is installed by muAI with its own command and is not listed), and it says "Not published yet" when a `latest.txt` cannot be read.
+- The download: the card Kancamu Desktop in the list of projects (it has `page: "downloads"` and `pinned: true`): its Open button opens the page Downloads, a landing page whose button downloads the first file of the `latest.txt` of the desktop app. In the browser the file is saved by the browser itself; in the desktop app it goes through the list of downloads. When the file is not published yet, the page says so. Windows warns about a program that is not signed, so the page says what to choose.
 - How the website knows: `desktop.available` (assets/js/shared.js, part desktop) is true when the window gives the page the global of Tauri. It is a test of what exists, never of the name of a browser, and it is false in every ordinary browser.
 - What the website may ask: five commands (`native_status`, `native_install`, `native_cancel`, `native_open`, `native_remove`), and to listen to the events of the app, and only from the addresses in `assets/tools/desktop/capabilities/site.json` (https://kancamu.site and http://localhost:5173). From any other address the app answers that the command is not allowed.
 - What a command takes: the id of an app (`"native": "deckcraft"` in the data.js of the main website), never an address. The app looks the id up in its own list (`catalog.rs`), so the page cannot make it download anything else.
@@ -201,7 +201,7 @@ Everything in the list comes from `data.js`. Add one object to `projects`:
   "url": "example/",
   "icon": "example/favicon.png",
   "color": "blue",
-  "categories": ["tools"],
+  "tags": ["tools"],
   "alternatives": ["Microsoft Word", "Google Docs"]
 }
 ```
@@ -210,10 +210,12 @@ Everything in the list comes from `data.js`. Add one object to `projects`:
 - `name` and `description` are written per language. A missing language falls back to `en-US`.
 - `highlight` is the part of the name shown in bold on the card, for example `mu` in "muOS".
 - `color` is a palette name (`red`, `yellow`, `blue`, or `green`), or a hex value for a project from another publisher.
-- `categories` must use keys that exist under `categories` in `data.js`: `ai`, `tools`, `productivity`, `system`, `office`, `design`, `video`, `creative`, `directory`, `storage`.
+- `tags` must use keys that exist under `tags` in `data.js`: `ai`, `tools`, `productivity`, `system`, `office`, `design`, `video`, `creative`, `directory`, `storage`.
 - `source` (only for a project of another maker) is the address of its source on GitHub: it is the "Source on GitHub" item in the menu of the three dots of its card. The projects of Kancamu have none.
 - `alternatives` lists the products the project is an alternative to (one or more, product names are not translated; `[]` for none). The directory has a filter for them, and the search also finds them.
-- New interface text and new category names are written in all three languages.
+- A page of `pages` in `data.js` that has `landing` (`project`: the id of a project whose icon, name, and description make the top of the page, and `features`: cards with an `icon`, a `title`, and a `text`, and `files`: a section with a `latest` whose first file is the one that the button of the top downloads) is drawn as a landing page: the top, the cards, the files, and then the `sections` of the page. Today it is the page Downloads.
+- A project with `page` (the name of a page of `pages` in `data.js`) has no folder of its own: the Open button of its card opens that page, and the tools that make pages, preview cards, and sitemap entries skip it. A project with `pinned: true` is pinned until the user pins or unpins something (after that the pins of the user are kept).
+- New interface text and new tag names are written in all three languages.
 
 ## Hosting
 
@@ -465,9 +467,9 @@ The account (assets/js/shared.js) must be signed in.
 ### assets/tools/seo.mjs
 
 ```
-Makes what a search engine reads in the pages of Kancamu (RULES.md, HTML 10): sitemap.xml, robots.txt, and, in the index.html of the main website and of every app,
-the title, the canonical address, the structured data (JSON-LD), the preload of the image of the splash screen (main website), and a text for the visitors without JavaScript (<noscript>, with the link to the main website and, on the main website, to the apps).
-Everything comes from the main data.js (the name, the description, the categories), so it follows an app that changes or is added. It is safe to run again: its parts are between markers.
+Makes what a search engine reads in the pages of Kancamu (RULES.md, HTML 10): sitemap.xml, robots.txt, and, in the index.html of every project that has a folder (the main website too: its entry in data.js has the url ./),
+the title, the canonical address, the structured data (JSON-LD), and a text for the visitors without JavaScript (<noscript>, with the link to the main website). It is the same for every project: the folder comes from the url of the entry.
+Everything comes from the main data.js (the name, the description, the tags), so it follows an app that changes or is added. It is safe to run again: its parts are between markers.
   node assets/tools/seo.mjs
 It needs Node 20 or newer. The address of the website is in CNAME.
 ```

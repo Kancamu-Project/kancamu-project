@@ -18,10 +18,10 @@ The program is `target/release/desktop.exe`. The installer of Windows (NSIS, per
 
 ## The program and latest.txt
 
-There is no workflow: `node assets/tools/prepare.mjs` (step `desktop`) runs the tests, builds the program for the system it runs on, copies it to `bin/`, and writes its SHA-256 and its address in `latest.txt`; the program, `latest.txt`, and `.gitattributes` are then committed with the rest, and kancamu.site serves them. It keeps a fingerprint of everything that makes the program (`src/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `tauri.conf.json`, `capabilities/`, `permissions/`, `icons/`) in the lines `source` of `latest.txt`, so a program that did not change is not built and not committed again (each program is about 9 MB in the history). `--force` builds it again.
+There is no workflow: `node assets/tools/prepare.mjs` (step `desktop`) runs the tests, builds the installer of Windows (`bin/Kancamu-windows-x64-setup.exe`, about 2 MB), and writes its SHA-256 and its address in `latest.txt`; the installer, `latest.txt`, and `.gitattributes` are then committed with the rest, and kancamu.site serves them. It keeps a fingerprint of everything that makes the program (`src/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `tauri.conf.json`, `capabilities/`, `permissions/`, `icons/`) in the lines `source` of `latest.txt`, so an installer that did not change is not built and not committed again. `--force` builds it again.
 
 To make a new version, raise `version` in `Cargo.toml` and in `tauri.conf.json` (the step stops if they differ), and run it.
 
 `latest.txt` has the line `version <version>`, one line per system: `<system> <sha256> <address>`, and the lines `source <system> <fingerprint>`. Check a download with `Get-FileHash` (Windows) or `sha256sum` against it.
 
-For now the program is made for Windows x64 only, because installing native apps works on Windows only and the program is built on the computer that runs the script. A program for another system is made by running the script on that system (it adds its line to `latest.txt`) and by adding it to `desktop.downloads` in `data.js`.
+For now the program is made for Windows x64 only, because installing native apps works on Windows only and the program is built on the computer that runs the script. A program for another system is made by running the script on that system (it adds its line to `latest.txt`).

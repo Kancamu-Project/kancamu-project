@@ -81,10 +81,10 @@ export default {
       "zh-CN": "项目",
       "ar-SA": "المشروع"
     },
-    "category": {
-      "en-US": "Category",
-      "zh-CN": "分类",
-      "ar-SA": "الفئة"
+    "tag": {
+      "en-US": "Tag",
+      "zh-CN": "标签",
+      "ar-SA": "الوسم"
     },
     "publisher": {
       "en-US": "Publisher",
@@ -176,11 +176,6 @@ export default {
       "zh-CN": "条款与条件",
       "ar-SA": "الشروط والأحكام"
     },
-    "page.back": {
-      "en-US": "Back to the directory",
-      "zh-CN": "返回目录",
-      "ar-SA": "العودة إلى الدليل"
-    },
     "page.updated": {
       "en-US": "Last updated: {date}",
       "zh-CN": "最后更新：{date}",
@@ -216,11 +211,6 @@ export default {
       "zh-CN": "移除原生应用",
       "ar-SA": "إزالة التطبيق الأصلي"
     },
-    "nativeInstalling": {
-      "en-US": "Installing, this can take a while",
-      "zh-CN": "正在安装，可能需要一些时间",
-      "ar-SA": "جارٍ التثبيت، قد يستغرق ذلك بعض الوقت"
-    },
     "nativeInstalled": {
       "en-US": "Installed version {version}",
       "zh-CN": "已安装版本 {version}",
@@ -251,20 +241,10 @@ export default {
       "zh-CN": "支持",
       "ar-SA": "ادعمنا"
     },
-    "desktop.get": {
-      "en-US": "Get the desktop app",
-      "zh-CN": "获取桌面应用",
-      "ar-SA": "تنزيل تطبيق سطح المكتب"
-    },
     "desktop.unavailable": {
       "en-US": "The desktop app is not published yet. Try again later.",
       "zh-CN": "桌面应用尚未发布，请稍后再试。",
       "ar-SA": "لم يُنشر تطبيق سطح المكتب بعد. حاول لاحقًا."
-    },
-    "desktop.windowsWarning": {
-      "en-US": "The download started. Windows may warn you because the app is not signed yet: choose More info, then Run anyway.",
-      "zh-CN": "已开始下载。由于应用尚未签名，Windows 可能会发出警告：请选择“更多信息”，然后选择“仍要运行”。",
-      "ar-SA": "بدأ التنزيل. قد يحذّرك Windows لأن التطبيق غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
     },
     "downloads.title": {
       "en-US": "Downloads",
@@ -290,11 +270,6 @@ export default {
       "en-US": "SHA-256",
       "zh-CN": "SHA-256",
       "ar-SA": "SHA-256"
-    },
-    "desktop.name": {
-      "en-US": "Kancamu for desktop",
-      "zh-CN": "Kancamu 桌面版",
-      "ar-SA": "Kancamu لسطح المكتب"
     },
     "downloads.empty": {
       "en-US": "No downloads yet. When you install an app or download a file, it shows up here.",
@@ -365,14 +340,49 @@ export default {
       "en-US": "Open",
       "zh-CN": "打开",
       "ar-SA": "فتح"
+    },
+    "pin.title": {
+      "en-US": "Pinned",
+      "zh-CN": "已固定",
+      "ar-SA": "المثبّتة"
+    },
+    "pin.all": {
+      "en-US": "All projects",
+      "zh-CN": "全部项目",
+      "ar-SA": "كل المشاريع"
+    },
+    "pin.add": {
+      "en-US": "Pin",
+      "zh-CN": "固定",
+      "ar-SA": "تثبيت"
+    },
+    "pin.remove": {
+      "en-US": "Unpin",
+      "zh-CN": "取消固定",
+      "ar-SA": "إلغاء التثبيت"
+    },
+    "downloads.getFor": {
+      "en-US": "Download for {system}",
+      "zh-CN": "下载 {system} 版",
+      "ar-SA": "تنزيل لنظام {system}"
+    },
+    "home": {
+      "en-US": "Home",
+      "zh-CN": "主页",
+      "ar-SA": "الرئيسية"
+    },
+    "pin.syncFailed": {
+      "en-US": "The pins could not be synced: {message}",
+      "zh-CN": "无法同步固定项：{message}",
+      "ar-SA": "تعذّرت مزامنة العناصر المثبّتة: {message}"
     }
   },
-  "categoryColors": {
+  "tagColors": {
     "official": "yellow",
     "mobile": "blue",
     "education": "green"
   },
-  "categories": {
+  "tags": {
     "ai": {
       "en-US": "AI",
       "zh-CN": "人工智能",
@@ -446,6 +456,32 @@ export default {
   },
   "projects": [
     {
+      "id": "kancamu",
+      "name": {
+        "en-US": "{brand}"
+      },
+      "description": {
+        "en-US": "Apps and tools, in one place.",
+        "zh-CN": "应用和工具，集中在一处。",
+        "ar-SA": "التطبيقات والأدوات في مكان واحد."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "./",
+      "icon": "favicon.png",
+      "color": "#1782db",
+      "tags": [
+        "official",
+        "mobile",
+        "directory",
+        "tools"
+      ],
+      "alternatives": [],
+      "listed": false
+    },
+    {
       "id": "muos",
       "name": {
         "en-US": "{highlight}OS"
@@ -462,7 +498,7 @@ export default {
       "url": "muos/",
       "icon": "muos/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "system",
         "tools"
@@ -486,7 +522,7 @@ export default {
       "url": "drivemu/",
       "icon": "drivemu/favicon.png",
       "color": "#f89520",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "storage",
@@ -514,7 +550,7 @@ export default {
       "url": "gallemu/",
       "icon": "gallemu/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "creative",
@@ -541,7 +577,7 @@ export default {
       "url": "spotimu/",
       "icon": "spotimu/favicon.png",
       "color": "#1cc93d",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "creative",
@@ -568,7 +604,7 @@ export default {
       "url": "guyonmu/",
       "icon": "guyonmu/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "social"
@@ -596,7 +632,7 @@ export default {
       "url": "lingomu/",
       "icon": "lingomu/favicon.png",
       "color": "#1cc93d",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "education"
@@ -622,7 +658,7 @@ export default {
       "url": "mujs/",
       "icon": "mujs/favicon.png",
       "color": "#f89520",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "education"
@@ -646,7 +682,7 @@ export default {
       "url": "studiomu/",
       "icon": "studiomu/favicon.png",
       "color": "#ef2142",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "creative",
@@ -677,7 +713,7 @@ export default {
       "url": "transmu/",
       "icon": "transmu/favicon.png",
       "color": "#ef2142",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "creative",
@@ -705,7 +741,7 @@ export default {
       "url": "speechmu/",
       "icon": "speechmu/favicon.png",
       "color": "#ef2142",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "creative",
@@ -733,7 +769,7 @@ export default {
       "url": "hashmu/",
       "icon": "hashmu/favicon.png",
       "color": "#ef2142",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "tools"
@@ -759,7 +795,7 @@ export default {
       "url": "searchmu/",
       "icon": "searchmu/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "tools"
@@ -785,7 +821,7 @@ export default {
       "url": "homu/",
       "icon": "homu/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "tools"
@@ -812,7 +848,7 @@ export default {
       "url": "youmu/",
       "icon": "youmu/favicon.png",
       "color": "#1cc93d",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "tools"
@@ -836,7 +872,7 @@ export default {
       "url": "assetmu/",
       "icon": "assetmu/favicon.png",
       "color": "#1cc93d",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "design",
@@ -861,7 +897,7 @@ export default {
       "url": "kitmu/",
       "icon": "kitmu/favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "design",
@@ -888,7 +924,7 @@ export default {
       "url": "muai/",
       "icon": "muai/favicon.png",
       "color": "#f89520",
-      "categories": [
+      "tags": [
         "official",
         "mobile",
         "ai",
@@ -897,29 +933,29 @@ export default {
       "alternatives": []
     },
     {
-      "id": "kancamu",
+      "id": "kancamu-desktop",
       "name": {
-        "en-US": "{brand}"
+        "en-US": "{brand} Desktop"
       },
       "description": {
-        "en-US": "Apps and tools, in one place.",
-        "zh-CN": "应用和工具，集中在一处。",
-        "ar-SA": "التطبيقات والأدوات في مكان واحد."
+        "en-US": "Kancamu as a program for your computer, with apps you can install.",
+        "zh-CN": "Kancamu 电脑版程序，可安装其中的应用。",
+        "ar-SA": "Kancamu كبرنامج لحاسوبك، مع تطبيقات يمكنك تثبيتها."
       },
       "highlight": {
         "en-US": "{highlight}"
       },
       "publisher": "{brand}",
-      "url": "./",
+      "url": "./?page=downloads",
       "icon": "favicon.png",
       "color": "#1782db",
-      "categories": [
+      "tags": [
         "official",
-        "mobile",
-        "directory",
         "tools"
       ],
-      "alternatives": []
+      "alternatives": [],
+      "page": "downloads",
+      "pinned": true
     },
     {
       "id": "deckcraft",
@@ -938,7 +974,7 @@ export default {
       "url": "artcraft/deckcraft/",
       "icon": "artcraft/deckcraft/deckcraft-b8fcbb36ecec0385.ico",
       "color": "#f26b1d",
-      "categories": [
+      "tags": [
         "office",
         "design",
         "productivity"
@@ -968,7 +1004,7 @@ export default {
       "url": "artcraft/effectcraft/",
       "icon": "artcraft/effectcraft/icon-256.png",
       "color": "#e0368f",
-      "categories": [
+      "tags": [
         "video",
         "creative"
       ],
@@ -995,7 +1031,7 @@ export default {
       "url": "artcraft/filmcraft/",
       "icon": "artcraft/filmcraft/favicon.png",
       "color": "#8b5cf6",
-      "categories": [
+      "tags": [
         "video",
         "creative"
       ],
@@ -1023,7 +1059,7 @@ export default {
       "url": "artcraft/gridcraft/",
       "icon": "artcraft/gridcraft/gridcraft-45f84b7721cb79a9.ico",
       "color": "#1f9d55",
-      "categories": [
+      "tags": [
         "office",
         "productivity"
       ],
@@ -1051,7 +1087,7 @@ export default {
       "url": "artcraft/photocraft/",
       "icon": "artcraft/photocraft/icon-256.png",
       "color": "#2f7bf5",
-      "categories": [
+      "tags": [
         "design",
         "creative"
       ],
@@ -1078,7 +1114,7 @@ export default {
       "url": "artcraft/vectorcraft/",
       "icon": "artcraft/vectorcraft/icons/256/ai.storyteller.vectorcraft.png",
       "color": "#e8573f",
-      "categories": [
+      "tags": [
         "design",
         "creative"
       ],
@@ -1105,7 +1141,7 @@ export default {
       "url": "artcraft/wordcraft/",
       "icon": "artcraft/wordcraft/wordcraft-fa59e09a3f921e03.ico",
       "color": "#3b5bdb",
-      "categories": [
+      "tags": [
         "office",
         "productivity"
       ],
@@ -1133,7 +1169,7 @@ export default {
       "url": "https://tracedraw.github.io/tracedraw/",
       "icon": "https://tracedraw.github.io/tracedraw/icon-256.png",
       "color": "#60a5fa",
-      "categories": [
+      "tags": [
         "design",
         "creative"
       ],
@@ -1159,7 +1195,7 @@ export default {
       "url": "artcraft/pdfcraft/",
       "icon": "artcraft/pdfcraft/icon-256.png",
       "color": "#b70228",
-      "categories": [
+      "tags": [
         "office",
         "tools"
       ],
@@ -1399,12 +1435,67 @@ export default {
       ]
     },
     "downloads": {
-      "sections": [
-        {
+      "landing": {
+        "project": "kancamu-desktop",
+        "features": [
+          {
+            "icon": "grid",
+            "title": {
+              "en-US": "Its own window",
+              "zh-CN": "独立窗口",
+              "ar-SA": "نافذة خاصة"
+            },
+            "text": {
+              "en-US": "Kancamu with its tabs, in a window of its own, away from the other tabs of your browser.",
+              "zh-CN": "带标签页的 Kancamu 在独立窗口中运行，不与浏览器的其他标签页混在一起。",
+              "ar-SA": "Kancamu بعلامات تبويبه في نافذة خاصة بعيدًا عن بقية علامات المتصفح."
+            }
+          },
+          {
+            "icon": "download",
+            "title": {
+              "en-US": "Installs native apps",
+              "zh-CN": "安装原生应用",
+              "ar-SA": "يثبّت التطبيقات الأصلية"
+            },
+            "text": {
+              "en-US": "Install ArtCraft apps such as EffectCraft with one click, and watch the progress in the list of downloads.",
+              "zh-CN": "一键安装 EffectCraft 等 ArtCraft 应用，并在下载列表中查看进度。",
+              "ar-SA": "ثبّت تطبيقات ArtCraft مثل EffectCraft بنقرة واحدة وتابع التقدم في قائمة التنزيلات."
+            }
+          },
+          {
+            "icon": "hard-drive",
+            "title": {
+              "en-US": "Works offline",
+              "zh-CN": "可离线使用",
+              "ar-SA": "يعمل دون إنترنت"
+            },
+            "text": {
+              "en-US": "After one visit, the apps and tools that need no server open without internet.",
+              "zh-CN": "访问一次后，无需服务器的应用和工具可在没有网络时打开。",
+              "ar-SA": "بعد زيارة واحدة تُفتح التطبيقات والأدوات التي لا تحتاج إلى خادم دون إنترنت."
+            }
+          },
+          {
+            "icon": "github",
+            "title": {
+              "en-US": "Open source",
+              "zh-CN": "开源",
+              "ar-SA": "مفتوح المصدر"
+            },
+            "text": {
+              "en-US": "The code is public, and every file has a SHA-256 that you can check.",
+              "zh-CN": "代码公开，每个文件都有可核对的 SHA-256。",
+              "ar-SA": "الشيفرة علنية ولكل ملف قيمة SHA-256 يمكنك التحقق منها."
+            }
+          }
+        ],
+        "files": {
           "heading": {
-            "en-US": "Kancamu for desktop",
-            "zh-CN": "Kancamu 桌面版",
-            "ar-SA": "Kancamu لسطح المكتب"
+            "en-US": "All files",
+            "zh-CN": "所有文件",
+            "ar-SA": "كل الملفات"
           },
           "text": {
             "en-US": "The website in a window of its own. It can also install the native ArtCraft apps. Windows may warn about it because the program is not signed yet: choose More info, then Run anyway.",
@@ -1412,20 +1503,9 @@ export default {
             "ar-SA": "الموقع في نافذة خاصة به، ويمكنه أيضًا تثبيت تطبيقات ArtCraft الأصلية. قد يحذّرك Windows لأن البرنامج غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
           },
           "latest": "assets/tools/desktop/latest.txt"
-        },
-        {
-          "heading": {
-            "en-US": "muAI helper",
-            "zh-CN": "muAI 助手",
-            "ar-SA": "مساعد muAI"
-          },
-          "text": {
-            "en-US": "A small program that lets muAI work with the files of one folder of your PC. muAI installs it for you with one command; the files are here too, with their checksums.",
-            "zh-CN": "一个小程序，让 muAI 可以处理你电脑上某个文件夹里的文件。muAI 会用一条命令为你安装；文件也在这里，附带校验值。",
-            "ar-SA": "برنامج صغير يتيح لـ muAI العمل مع ملفات مجلد واحد في حاسوبك. يثبّته muAI لك بأمر واحد، والملفات هنا أيضًا مع قيم التحقق الخاصة بها."
-          },
-          "latest": "assets/tools/muai-helper/latest.txt"
-        },
+        }
+      },
+      "sections": [
         {
           "heading": {
             "en-US": "Check a download",
@@ -1449,93 +1529,98 @@ export default {
     "width": 224,
     "height": 144,
     "cells": {
-      "muos": [
+      "kancamu": [
         0,
+        0,
+        16
+      ],
+      "muos": [
+        16,
         0,
         16
       ],
       "drivemu": [
-        16,
+        32,
         0,
         16
       ],
       "gallemu": [
-        32,
+        48,
         0,
         16
       ],
       "spotimu": [
-        48,
+        64,
         0,
         16
       ],
       "guyonmu": [
-        64,
         0,
+        16,
         16
       ],
       "lingomu": [
-        0,
+        16,
         16,
         16
       ],
       "mujs": [
-        16,
+        32,
         16,
         16
       ],
       "studiomu": [
-        32,
+        48,
         16,
         16
       ],
       "transmu": [
-        48,
+        64,
         16,
         16
       ],
       "speechmu": [
-        64,
-        16,
+        0,
+        32,
         16
       ],
       "hashmu": [
-        0,
+        16,
         32,
         16
       ],
       "searchmu": [
-        16,
+        32,
         32,
         16
       ],
       "homu": [
-        32,
+        48,
         32,
         16
       ],
       "youmu": [
-        48,
-        32,
-        16
-      ],
-      "assetmu": [
         64,
         32,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         0,
         48,
         16
       ],
-      "muai": [
+      "kitmu": [
         16,
         48,
         16
       ],
-      "kancamu": [
+      "muai": [
         32,
+        48,
+        16
+      ],
+      "kancamu-desktop": [
+        48,
         48,
         16
       ],
@@ -1586,17 +1671,6 @@ export default {
       ]
     }
   },
-  "desktop": {
-    "downloads": [
-      {
-        "id": "windows-x64",
-        "name": "Windows (x64)",
-        "url": "assets/tools/desktop/bin/Kancamu-windows-x64-setup.exe",
-        "file": "Kancamu-windows-x64-setup.exe",
-        "warning": "desktop.windowsWarning"
-      }
-    ]
-  },
   "downloadSystems": {
     "windows-x64": "Windows (x64)",
     "windows-arm64": "Windows (ARM64)",
@@ -1604,5 +1678,6 @@ export default {
     "linux-arm64": "Linux (ARM64)",
     "macos-x64": "macOS (Intel)",
     "macos-arm64": "macOS (Apple silicon)"
-  }
+  },
+  "storageFolder": "kancamu"
 };

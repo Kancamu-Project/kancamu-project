@@ -125,9 +125,6 @@ a {
     text-decoration: none;
 }
 
-a:hover {
-    text-decoration: underline;
-}
 .autocomplete-list {
     position: fixed;
     z-index: 1000;
@@ -575,12 +572,67 @@ button.account.signed-in > * {
     pointer-events: none;
 }
 .effect-monochrome {
-    z-index: 2147483646;
+    z-index: 2147483645;
     -webkit-backdrop-filter: grayscale(calc(var(--effect-amount, 100) / 100));
     backdrop-filter: grayscale(calc(var(--effect-amount, 100) / 100));
 }
-.effect-noise {
+@property --dot-size {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0rem;
+}
+.effect-crosshair {
     z-index: 2147483647;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: var(--blue);
+    --dash: calc(var(--unit) * 2);
+    --dot-size: calc(var(--unit) * 1);
+    transition: --dot-size 0.15s;
+    background:
+        radial-gradient(circle at calc(var(--vw) * var(--x, 0)) calc(var(--vh) * var(--y, 0)), var(--white) var(--dot-size), var(--black) var(--dot-size), var(--black) calc(var(--dot-size) + var(--border-width)), transparent calc(var(--dot-size) + var(--border-width))),
+        repeating-linear-gradient(to bottom, color-mix(in srgb, var(--fg) 30%, transparent) 0 var(--dash), transparent var(--dash) calc(var(--dash) * 2)) calc(var(--vw) * var(--x, 0)) 0 / var(--border-width) 100% no-repeat,
+        repeating-linear-gradient(to right, color-mix(in srgb, var(--fg) 30%, transparent) 0 var(--dash), transparent var(--dash) calc(var(--dash) * 2)) 0 calc(var(--vh) * var(--y, 0)) / 100% var(--border-width) no-repeat,
+        var(--trail, linear-gradient(transparent, transparent)) 0 0 / 100% 100% no-repeat;
+}
+.effect-crosshair::after {
+    content: attr(data-position);
+    position: absolute;
+    left: calc(var(--vw) * var(--x, 0));
+    top: calc(var(--vh) * var(--y, 0));
+    padding: var(--padding-small);
+    transform: translateY(-100%);
+    color: var(--fg-1);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-extra-small);
+    white-space: nowrap;
+}
+.effect-crosshair.near-right::after {
+    transform: translate(-100%, -100%);
+}
+.effect-crosshair.near-top::after {
+    transform: none;
+}
+.effect-crosshair.near-right.near-top::after {
+    transform: translateX(-100%);
+}
+.effect-crosshair.hot {
+    --dot-size: calc(var(--unit) * 1.5);
+}
+.effect-crosshair.away {
+    display: none;
+}
+:root:has(.effect-crosshair) * {
+    cursor: none !important;
+}
+.effect-noise {
+    z-index: 2147483646;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: calc(var(--unit) * 100);
     mix-blend-mode: overlay;
@@ -684,6 +736,7 @@ select:focus:not(:disabled) {
 .icon-skip-forward { --icon: var(--icon-skip-forward); }
 .icon-share { --icon: var(--icon-share); }
 .icon-sliders { --icon: var(--icon-sliders); }
+.icon-pin { --icon: var(--icon-pin); }
 .icon-star { --icon: var(--icon-star); }
 .icon-stop { --icon: var(--icon-stop); }
 .icon-sun { --icon: var(--icon-sun); }
@@ -1341,6 +1394,10 @@ input.radio:disabled {
 
 .menu-item.danger {
     color: var(--danger);
+}
+
+.menu-item.danger > .icon {
+    color: inherit;
 }
 
 .menu-separator {

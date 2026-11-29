@@ -12,7 +12,7 @@ const { brand } = await import(pathToFileURL(path.join(root, "assets/data/data.j
 const output = path.join(root, process.argv[2] || ".github/social-preview.png");
 
 const fileUrl = (relative) => pathToFileURL(path.join(root, relative)).href;
-const apps = data.projects.filter((project) => project.publisher === "{brand}" && project.id !== data.home).slice(0, 16);
+const apps = data.projects.filter((project) => project.publisher === "{brand}" && !project.page && project.listed !== false).slice(0, 16);
 const tagline = data.ui["splash.tagline"]["en-US"];
 const name = brand.name;
 const before = name.slice(0, name.indexOf(brand.highlight));
@@ -21,31 +21,30 @@ const page = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="${fileUrl("assets/css/shared.css")}">
 <style>
-@font-face { font-family: "Inter"; font-weight: 400; src: url("${fileUrl("assets/fonts/inter-latin-400-normal.woff2")}") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 700; src: url("${fileUrl("assets/fonts/inter-latin-700-normal.woff2")}") format("woff2"); }
-html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; background: #1a1a1b; color: #dadedf; font-family: "Inter", system-ui, sans-serif; }
-.card { position: absolute; inset: 80px; display: flex; align-items: center; justify-content: space-between; gap: 64px; }
-.text { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.title { display: flex; align-items: center; gap: 28px; font-size: 104px; font-weight: 700; line-height: 1; letter-spacing: -3px; }
-.logo { flex: none; width: 112px; height: 112px; image-rendering: pixelated; }
-.highlight { color: #1782db; }
-.tagline { font-size: 44px; line-height: 1.2; color: #8d9091; }
-.facts { display: flex; gap: 16px; align-items: center; font-size: 26px; }
-.chip { padding: 6px 18px; border: 2px solid #373738; border-radius: 6px; font-weight: 700; }
-.site { color: #8d9091; }
-.grid { flex: none; display: grid; grid-template-columns: repeat(4, 64px); gap: 24px; }
-.grid img { width: 64px; height: 64px; image-rendering: pixelated; }
+html, body { width: calc(var(--unit) * 400); height: calc(var(--unit) * 200); margin: 0; overflow: hidden; background: var(--bg); color: var(--fg); }
+.repo-card { position: absolute; inset: calc(var(--height) * 3); display: flex; align-items: center; justify-content: space-between; gap: calc(var(--unit) * 20); }
+.repo-text { display: flex; flex-direction: column; gap: calc(var(--unit) * 9); min-width: 0; }
+.repo-title { display: flex; align-items: center; gap: calc(var(--unit) * 9); font-size: calc(var(--unit) * 32.5); font-weight: 700; line-height: 1; letter-spacing: calc(var(--unit) * -1); }
+.repo-logo { flex: none; width: calc(var(--unit) * 35); height: calc(var(--unit) * 35); image-rendering: pixelated; }
+.repo-highlight { color: var(--blue); }
+.repo-tagline { font-size: calc(var(--unit) * 14); line-height: 1.2; color: var(--fg-1); }
+.repo-facts { display: flex; gap: calc(var(--unit) * 5); align-items: center; font-size: calc(var(--unit) * 8); }
+.repo-chip { padding: calc(var(--unit) * 2) calc(var(--unit) * 5.5); border: var(--border-width-thick) solid var(--border); border-radius: calc(var(--unit) * 2); font-weight: 700; }
+.repo-site { color: var(--fg-1); }
+.repo-grid { flex: none; display: grid; grid-template-columns: repeat(4, calc(var(--unit) * 20)); gap: calc(var(--unit) * 7.5); }
+.repo-grid img { width: calc(var(--unit) * 20); height: calc(var(--unit) * 20); image-rendering: pixelated; }
 </style>
 </head>
 <body>
-<div class="card">
-<div class="text">
-<div class="title"><img class="logo" src="${fileUrl("favicon.png")}" alt=""><span>${before}<span class="highlight">${brand.highlight}</span></span></div>
-<div class="tagline">${tagline}</div>
-<div class="facts"><span class="chip">AGPL-3.0-or-later</span><span class="site">Open source</span></div>
+<div class="repo-card">
+<div class="repo-text">
+<div class="repo-title"><img class="repo-logo" src="${fileUrl("favicon.png")}" alt=""><span>${before}<span class="repo-highlight">${brand.highlight}</span></span></div>
+<div class="repo-tagline">${tagline}</div>
+<div class="repo-facts"><span class="repo-chip">Open source</span><span class="repo-site">AGPL-3.0-or-later</span></div>
 </div>
-<div class="grid">${apps.map((project) => `<img src="${fileUrl(project.icon)}" alt="">`).join("")}</div>
+<div class="repo-grid">${apps.map((project) => `<img src="${fileUrl(project.icon)}" alt="">`).join("")}</div>
 </div>
 </body>
 </html>`;

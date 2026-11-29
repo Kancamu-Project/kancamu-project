@@ -10,36 +10,24 @@ const { brand } = await import(pathToFileURL(path.join(root, "assets/data/data.j
 const fill = (text) => text.replaceAll("{highlight}", brand.highlight).replaceAll("{brand}", brand.name);
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const own = data.projects.filter((project) => project.publisher === "{brand}");
-const folderOf = (project) => (project.id === data.home ? "" : project.url.replace(/^\.\/?|\/$/g, ""));
+const own = data.projects.filter((project) => project.publisher === "{brand}" && !project.page);
+const folderOf = (project) => project.url.replace(/^\.\/?|\/$/g, "");
 const addressOf = (project) => `${site}${folderOf(project)}${folderOf(project) ? "/" : ""}`;
-const categoryOf = (project) => (project.categories.includes("design") ? "DesignApplication" : project.categories.includes("education") ? "EducationalApplication" : project.categories.includes("social") ? "SocialNetworkingApplication" : "UtilitiesApplication");
+const kindOf = (project) => (project.tags.includes("design") ? "DesignApplication" : project.tags.includes("education") ? "EducationalApplication" : project.tags.includes("social") ? "SocialNetworkingApplication" : "UtilitiesApplication");
 
-const organization = { "@type": "Organization", "@id": `${site}#brand`, name: brand.name, url: site, logo: `${site}favicon.png` };
-const jsonLd = (project) => {
-  const description = project.description["en-US"];
-  if (project.id === data.home) {
-    return { "@context": "https://schema.org", "@graph": [organization, { "@type": "WebSite", "@id": `${site}#website`, url: site, name: brand.name, description, publisher: { "@id": organization["@id"] } }] };
-  }
-  return {
-    "@context": "https://schema.org", "@type": "WebApplication", name: fill(project.name["en-US"]), url: addressOf(project), description,
-    applicationCategory: categoryOf(project), operatingSystem: "Any", browserRequirements: "Requires JavaScript", image: `${addressOf(project)}preview.png`,
-    isPartOf: { "@id": `${site}#website` }, publisher: { "@type": "Organization", name: brand.name, url: site },
-  };
-};
 
-const title = (project) => (project.id === data.home ? `${brand.name} — ${project.description["en-US"]}` : `${fill(project.name["en-US"])} — ${project.description["en-US"]}`);
+const jsonLd = (project) => ({
+  "@context": "https://schema.org", "@type": "WebApplication", name: fill(project.name["en-US"]), url: addressOf(project), description: project.description["en-US"],
+  applicationCategory: kindOf(project), operatingSystem: "Any", browserRequirements: "Requires JavaScript", image: `${addressOf(project)}preview.png`,
+  publisher: { "@type": "Organization", name: brand.name, url: site },
+});
+
+const title = (project) => `${fill(project.name["en-US"])} — ${project.description["en-US"]}`;
 
 function noscript(project, indent) {
-  const name = fill(project.name["en-US"]);
-  const lines = [`<h1>${escape(project.id === data.home ? brand.name : name)}</h1>`, `<p>${escape(project.description["en-US"])}</p>`];
-  if (project.id === data.home) {
-    lines.push("<ul>", ...own.filter((item) => item.id !== data.home).map((item) => `<li><a href="${folderOf(item)}/">${escape(fill(item.name["en-US"]))}</a>: ${escape(item.description["en-US"])}</li>`), "</ul>");
-  } else {
-    lines.push(`<p><a href="../">${escape(brand.name)}</a></p>`);
-  }
-  lines.push("<p>This page needs JavaScript.</p>");
-  return `${indent}<noscript>\n${lines.map((line) => `${indent}  ${line.startsWith("<li>") ? "  " : ""}${line}`).join("\n")}\n${indent}</noscript>`;
+  const depth = folderOf(project).split("/").filter(Boolean).length;
+  const lines = [`<h1>${escape(fill(project.name["en-US"]))}</h1>`, `<p>${escape(project.description["en-US"])}</p>`, `<p><a href="${depth ? "../".repeat(depth) : "./"}">${escape(brand.name)}</a></p>`, "<p>This page needs JavaScript.</p>"];
+  return `${indent}<noscript>\n${lines.map((line) => `${indent}  ${line}`).join("\n")}\n${indent}</noscript>`;
 }
 
 for (const project of own) {
@@ -51,8 +39,8 @@ for (const project of own) {
   const twitter = /^([ \t]*)<meta name="twitter:card"[^\n]*\n/m.exec(html);
   if (!twitter) throw new Error(`${file}: no twitter:card tag`);
   const indent = twitter[1];
-  const preload = project.id === data.home && data.splash.sprite ? `${indent}<link rel="preload" as="image" href="${data.splash.sprite.file}" fetchpriority="high">\n` : "";
-  const head = `${indent}<!-- seo -->\n${indent}<link rel="canonical" href="${addressOf(project)}">\n${preload}${indent}<script type="application/ld+json">${JSON.stringify(jsonLd(project))}</script>\n${indent}<!-- /seo -->\n`;
+
+  const head = `${indent}<!-- seo -->\n${indent}<link rel="canonical" href="${addressOf(project)}">\n${indent}<script type="application/ld+json">${JSON.stringify(jsonLd(project))}</script>\n${indent}<!-- /seo -->\n`;
   html = html.replace(twitter[0], () => twitter[0] + head);
   const body = /<body[^>]*>\n/.exec(html);
   if (!body) throw new Error(`${file}: no body tag`);

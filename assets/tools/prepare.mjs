@@ -113,18 +113,18 @@ step("previews", "the preview cards: the apps that changed, the website, and the
   if (!chrome()) return console.log("  Chrome is not found (set CHROME): skipped");
   const data = (await import(`${pathToFileURL(at("data.js")).href}?prepare=${Date.now()}`)).default;
   const touched = changed();
-  const apps = data.projects.filter((project) => project.publisher === "{brand}" && project.id !== data.home && project.url);
+  const apps = data.projects.filter((project) => project.publisher === "{brand}" && !project.page && project.url);
   let made = 0;
   for (const project of apps) {
-    const folder = project.url.replace(new RegExp(String.fromCharCode(47)+"$"), "");
-    const own = touched.some((item) => item.startsWith(`${folder}/`) && !item.endsWith("preview.png"));
+    const folder = project.url.replace(/^\.\/?|\/$/g, "");
+    const inside = (item) => (folder ? item.startsWith(`${folder}/`) : !item.includes("/"));
+    const own = touched.some((item) => inside(item) && !item.endsWith("preview.png"));
     if (!everything && !own && fs.existsSync(at(folder, "preview.png"))) continue;
     node(at("assets/tools/og-cards.mjs"), project.id);
     made++;
-    if (fs.existsSync(at(folder, "index.html"))) raise(`${folder}/index.html`, `${folder}/preview.png`);
+    const join = (name) => [folder, name].filter(Boolean).join("/");
+    if (fs.existsSync(at(join("index.html")))) raise(join("index.html"), join("preview.png"));
   }
-  node(at("assets/tools/og-cards.mjs"), data.home);
-  raise("index.html", "preview.png");
   node(at("assets/tools/repo-card.mjs"));
   console.log(`  ${made} card(s) of apps made again`);
   console.log(`  preview.png (the website): ${status("preview.png")}`);

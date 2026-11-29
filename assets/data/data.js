@@ -6,7 +6,8 @@ export const appearance = {
       "noiseAmount": 30,
       "noiseMotion": false,
       "monochrome": false,
-      "monochromeAmount": 100
+      "monochromeAmount": 100,
+      "crosshair": false
     },
     "fields": [
       {
@@ -48,6 +49,12 @@ export const appearance = {
         "max": 100,
         "step": 5,
         "label": "monochromeAmount.label"
+      },
+      {
+        "id": "crosshair",
+        "type": "checkbox",
+        "label": "crosshair.label",
+        "hint": "crosshair.hint"
       }
     ]
   },
@@ -96,6 +103,16 @@ export const appearance = {
       "en-US": "Monochrome amount",
       "zh-CN": "单色强度",
       "ar-SA": "كمية اللون الأحادي"
+    },
+    "crosshair.label": {
+      "en-US": "Crosshair",
+      "zh-CN": "十字准线",
+      "ar-SA": "خطا التقاطع"
+    },
+    "crosshair.hint": {
+      "en-US": "A horizontal and a vertical line that follow the mouse, just for style. They do not take clicks.",
+      "zh-CN": "一条水平线和一条垂直线跟随鼠标移动，仅作装饰。它们不会拦截点击。",
+      "ar-SA": "خط أفقي وخط عمودي يتبعان الفأرة، للزينة فقط. لا يمنعان النقرات."
     },
     "splash.label": {
       "en-US": "Splash screen",

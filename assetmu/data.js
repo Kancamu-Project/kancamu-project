@@ -210,6 +210,7 @@ export default {
     "skip-forward",
     "share",
     "sliders",
+    "pin",
     "star",
     "stop",
     "sun",
