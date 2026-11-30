@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camu — Take photos and record videos with your camera, right in your browser.</title>
+<meta name="description" content="Take photos and record videos with your camera, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Camu">
+<meta property="og:description" content="Take photos and record videos with your camera, right in your browser.">
+<meta property="og:url" content="https://kancamu.site/camu/">
+<meta property="og:image" content="https://kancamu.site/camu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Camu: Take photos and record videos with your camera, right in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/camu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Camu","url":"https://kancamu.site/camu/","description":"Take photos and record videos with your camera, right in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/camu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Camu</h1>
+  <p>Take photos and record videos with your camera, right in your browser.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header"></kit-header>
+<div id="main" class="main">
+
+  <div id="stage" class="stage">
+    <div id="frame" class="frame">
+      <video id="preview" class="preview" playsinline muted autoplay></video>
+      <div id="grid-lines" class="grid-lines hidden"></div>
+      <div id="flash" class="flash"></div>
+      <div id="countdown" class="countdown hidden"></div>
+    </div>
+    <div id="message" class="message">
+      <span id="message-text" class="message-text"></span>
+      <button id="start-button" class="primary" type="button"><span class="icon icon-camera"></span><span id="start-label"></span></button>
+    </div>
+
+    <div class="top-bar">
+      <select id="camera-select" data-i18n-label="camera.label" data-i18n-title="camera.label"></select>
+      <select id="resolution-select" data-i18n-label="resolution.label" data-i18n-title="resolution.label"></select>
+      <select id="timer-select" data-i18n-label="timer.label" data-i18n-title="timer.label"></select>
+      <label class="check"><input id="mirror-check" class="checkbox" type="checkbox" data-i18n-title="mirror.hint"><span data-i18n="mirror.label"></span></label>
+      <label class="check"><input id="grid-check" class="checkbox" type="checkbox"><span data-i18n="grid.label"></span></label>
+      <label id="microphone-field" class="check"><input id="microphone-check" class="checkbox" type="checkbox" data-i18n-title="microphone.hint"><span data-i18n="microphone.label"></span></label>
+      <div id="recording" class="recording hidden"><span class="icon icon-record"></span><span id="record-time"></span></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="shots" class="shots"></div>
+      <div class="shutter-area">
+        <div id="mode" class="segmented-control" role="group" data-i18n-label="mode.label">
+          <button id="mode-photo" type="button" class="on"><span class="icon icon-image"></span><span data-i18n="mode.photo"></span></button>
+          <button id="mode-video" type="button"><span class="icon icon-video"></span><span data-i18n="mode.video"></span></button>
+        </div>
+        <button id="shutter" class="shutter" type="button" disabled data-i18n-label="shutter.photo"><span id="shutter-icon" class="icon icon-camera"></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>

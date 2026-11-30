@@ -88,9 +88,13 @@ pub fn parse_latest(text: &str, site: &str, key: &str) -> Result<Release, String
 
 fn from_github(agent: &ureq::Agent, repo: &str) -> Result<Release, String> {
     let url = format!("https://api.github.com/repos/{repo}/releases?per_page=15");
-    let response = match agent.get(&url).set("Accept", "application/vnd.github+json").call() {
+    let mut request = agent.get(&url).set("Accept", "application/vnd.github+json");
+    if let Some(token) = std::env::var("GITHUB_TOKEN").or_else(|_| std::env::var("GH_TOKEN")).ok().filter(|token| !token.is_empty()) {
+        request = request.set("Authorization", &format!("Bearer {token}"));
+    }
+    let response = match request.call() {
         Ok(response) => response,
-        Err(ureq::Error::Status(403 | 429, _)) => return Err("GitHub is limiting requests, try again later".to_string()),
+        Err(ureq::Error::Status(403 | 429, response)) => return Err(limited(&response)),
         Err(ureq::Error::Status(404, _)) => return Err("No release published".to_string()),
         Err(error) => return Err(error.to_string()),
     };
@@ -98,6 +102,17 @@ fn from_github(agent: &ureq::Agent, repo: &str) -> Result<Release, String> {
     let mut release = newest(repo, releases).ok_or_else(|| "No release published".to_string())?;
     fill_sums(agent, repo, &mut release);
     Ok(release)
+}
+
+fn limited(response: &ureq::Response) -> String {
+    let wait = response.header("X-RateLimit-Reset").and_then(|value| value.parse::<u64>().ok()).and_then(|reset| {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+        Some(reset.saturating_sub(now).div_ceil(60))
+    });
+    match wait {
+        Some(minutes) => format!("GitHub is limiting requests from this network; try again in {minutes} minutes, or set GITHUB_TOKEN to a token of yours to raise the limit"),
+        None => "GitHub is limiting requests; try again later, or set GITHUB_TOKEN to a token of yours to raise the limit".to_string(),
+    }
 }
 
 fn newest(repo: &str, releases: Vec<ApiRelease>) -> Option<Release> {

@@ -221,7 +221,10 @@ export default {
     "video",
     "volume",
     "warning",
-    "zap"
+    "zap",
+    "camera",
+    "record",
+    "timer"
   ],
   "fonts": [
     {

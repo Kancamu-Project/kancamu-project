@@ -29,6 +29,7 @@
     --vw: 1vw;
     --vh: 1vh;
     --cqw: 1cqw;
+    --cqh: 1cqh;
     --height: 2.4rem;
     --border-radius-small: 0.2rem;
     --border-radius-medium: 0.3rem;
@@ -748,6 +749,9 @@ select:focus:not(:disabled) {
 .icon-volume { --icon: var(--icon-volume); }
 .icon-warning { --icon: var(--icon-warning); }
 .icon-zap { --icon: var(--icon-zap); }
+.icon-camera { --icon: var(--icon-camera); }
+.icon-record { --icon: var(--icon-record); }
+.icon-timer { --icon: var(--icon-timer); }
 button {
     display: flex;
     justify-content: center;

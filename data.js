@@ -753,6 +753,34 @@ export default {
       ]
     },
     {
+      "id": "camu",
+      "name": {
+        "en-US": "Ca{highlight}"
+      },
+      "description": {
+        "en-US": "Take photos and record videos with your camera, right in your browser.",
+        "zh-CN": "直接在浏览器中用摄像头拍照和录像。",
+        "ar-SA": "التقط صورًا وسجّل مقاطع فيديو بكاميرتك، مباشرة في متصفحك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "camu/",
+      "icon": "camu/favicon.png",
+      "color": "#ef2142",
+      "tags": [
+        "official",
+        "mobile",
+        "creative",
+        "video"
+      ],
+      "alternatives": [
+        "Windows Camera",
+        "Photo Booth"
+      ]
+    },
+    {
       "id": "hashmu",
       "name": {
         "en-US": "Hash{highlight}"
@@ -1584,43 +1612,48 @@ export default {
         32,
         16
       ],
-      "hashmu": [
+      "camu": [
         16,
+        32,
+        16
+      ],
+      "hashmu": [
+        32,
         32,
         16
       ],
       "searchmu": [
-        32,
+        48,
         32,
         16
       ],
       "homu": [
-        48,
-        32,
-        16
-      ],
-      "youmu": [
         64,
         32,
         16
       ],
-      "assetmu": [
+      "youmu": [
         0,
         48,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         16,
         48,
         16
       ],
-      "muai": [
+      "kitmu": [
         32,
         48,
         16
       ],
-      "kancamu-desktop": [
+      "muai": [
         48,
+        48,
+        16
+      ],
+      "kancamu-desktop": [
+        64,
         48,
         16
       ],
