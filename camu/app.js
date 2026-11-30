@@ -8,7 +8,7 @@ i18n.selects();
 const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
-  "stage", "frame", "preview", "canvas", "sidebar", "menu-button", "ratio-select", "effects", "gesture-check", "grid-lines", "flash", "countdown", "recording", "record-time", "message", "message-text", "start-button", "start-label",
+  "stage", "frame", "preview", "canvas", "sidebar", "menu-button", "ratio-select", "effect-select", "resolution-actual", "gallery-button", "gesture-check", "grid-lines", "flash", "countdown", "recording", "record-time", "message", "message-text", "start-button", "start-label",
   "mode-photo", "mode-video", "shutter", "shutter-icon", "camera-select", "resolution-select", "timer-select", "mirror-check", "grid-check", "microphone-field", "microphone-check",
   "shots", "status", "account-button"
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
@@ -76,6 +76,8 @@ function drawControls() {
   const values = preferences();
   els.resolutionSelect.replaceChildren(...resolutions.map((item) => Object.assign(document.createElement("option"), { value: item.id, textContent: tr(`resolution.${item.id}`) })));
   els.resolutionSelect.value = String(values.resolution);
+  els.effectSelect.replaceChildren(...effects.map((effect) => Object.assign(document.createElement("option"), { value: effect.id, textContent: tr(`effect.${effect.id}`) })));
+  els.effectSelect.value = String(values.effect);
   els.ratioSelect.replaceChildren(...ratios.map((item) => Object.assign(document.createElement("option"), { value: item.id, textContent: tr(`ratio.${item.id}`) })));
   els.ratioSelect.value = String(values.ratio);
   els.timerSelect.replaceChildren(...timers.map((seconds) => Object.assign(document.createElement("option"), { value: seconds, textContent: tr(`timer.${seconds}`) })));
@@ -87,20 +89,12 @@ function drawControls() {
   els.frame.classList.toggle("mirror", !!values.mirror);
   els.gridLines.classList.toggle("hidden", !values.grid);
   drawCameras();
-  drawEffects();
+  drawActual();
 }
 
-function drawEffects() {
-  els.effects.replaceChildren(...effects.map((effect) => {
-    const button = components.element("button", `sidebar-item${effect.id === preferences().effect ? " on" : ""}`);
-    button.type = "button";
-    button.append(components.icon(effect.icon), components.element("span", "sidebar-item-title", tr(`effect.${effect.id}`)));
-    button.addEventListener("click", () => {
-      menu.set(false);
-      change({ effect: effect.id });
-    });
-    return button;
-  }));
+function drawActual() {
+  const { videoWidth: width, videoHeight: height } = els.preview;
+  els.resolutionActual.textContent = width ? tr("resolution.actual", { size: `${width} × ${height}` }) : "";
 }
 
 async function applyPipeline() {
@@ -197,7 +191,9 @@ async function startCamera() {
   applyPipeline();
 }
 
+els.preview.addEventListener("resize", drawActual);
 els.preview.addEventListener("loadedmetadata", () => {
+  drawActual();
   els.stage.style.setProperty("--ratio", String(ratioOf() || els.preview.videoWidth / els.preview.videoHeight));
 });
 els.startButton.addEventListener("click", startCamera);
@@ -341,32 +337,42 @@ async function saveToDrive(shot) {
   }
 }
 
-function drawShots() {
-  els.shots.replaceChildren(...state.shots.map((shot) => {
-    const media = shot.kind === "photo" ? Object.assign(new Image(), { src: shot.url, alt: shot.name }) : Object.assign(document.createElement("video"), { src: shot.url, preload: "metadata", loop: true });
-    media.className = "shot-media";
-    if (shot.kind === "video") media.addEventListener("click", () => (media.paused ? media.play() : media.pause()));
-    const action = (icon, key, run, danger) => {
-      const button = components.element("button", `ghost square${danger ? " danger" : ""}`);
-      button.type = "button";
-      button.title = tr(key);
-      button.setAttribute("aria-label", tr(key));
-      button.append(components.icon(icon));
-      button.addEventListener("click", run);
-      return button;
-    };
-    const bar = components.element("div", "shot-bar");
-    bar.append(
-      action("download", "shot.download", () => components.download(shot.name, shot.blob, shot.blob.type)),
-      action("upload", "shot.save", () => saveToDrive(shot)),
-      action("trash", "shot.delete", () => removeShot(shot), true)
-    );
-    const card = components.element("div", "shot");
-    card.title = shot.name;
-    card.append(media, bar);
-    return card;
-  }));
+function shotCard(shot, onRemove) {
+  const media = shot.kind === "photo" ? Object.assign(new Image(), { src: shot.url, alt: shot.name }) : Object.assign(document.createElement("video"), { src: shot.url, preload: "metadata", loop: true });
+  media.className = "shot-media";
+  if (shot.kind === "video") media.addEventListener("click", () => (media.paused ? media.play() : media.pause()));
+  const action = (icon, key, run, danger) => {
+    const button = components.element("button", `ghost square${danger ? " danger" : ""}`);
+    button.type = "button";
+    button.title = tr(key);
+    button.setAttribute("aria-label", tr(key));
+    button.append(components.icon(icon));
+    button.addEventListener("click", run);
+    return button;
+  };
+  const bar = components.element("div", "shot-bar");
+  bar.append(
+    action("download", "shot.download", () => components.download(shot.name, shot.blob, shot.blob.type)),
+    action("upload", "shot.save", () => saveToDrive(shot)),
+    action("trash", "shot.delete", () => { removeShot(shot); onRemove?.(card); }, true)
+  );
+  const card = components.element("div", "shot");
+  card.title = shot.name;
+  card.append(media, bar);
+  return card;
 }
+
+function drawShots() {
+  els.galleryButton.disabled = !state.shots.length;
+  els.shots.replaceChildren(...state.shots.map((shot) => shotCard(shot)));
+}
+
+async function openGallery() {
+  const grid = components.element("div", "gallery");
+  grid.append(...state.shots.map((shot) => shotCard(shot, (card) => card.remove())));
+  await popups.sheet({ title: tr("gallery.title"), node: grid, side: "bottom" });
+}
+els.galleryButton.addEventListener("click", openGallery);
 
 function choose(mode) {
   if (state.recording || state.counting) return;
@@ -380,6 +386,7 @@ els.modeVideo.addEventListener("click", () => choose("video"));
 els.cameraSelect.addEventListener("change", () => { keep({ camera: els.cameraSelect.value }); startCamera(); });
 els.resolutionSelect.addEventListener("change", () => { keep({ resolution: els.resolutionSelect.value }); startCamera(); });
 const change = (patch) => { keep(patch); drawControls(); applyPipeline(); };
+els.effectSelect.addEventListener("change", () => { menu.set(false); change({ effect: els.effectSelect.value }); });
 els.ratioSelect.addEventListener("change", () => change({ ratio: els.ratioSelect.value }));
 els.gestureCheck.addEventListener("change", () => change({ gesture: els.gestureCheck.checked }));
 els.timerSelect.addEventListener("change", () => change({ timer: Number(els.timerSelect.value) }));

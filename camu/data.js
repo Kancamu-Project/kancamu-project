@@ -10,6 +10,16 @@ export default {
       "id": "auto"
     },
     {
+      "id": "360",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "480",
+      "width": 640,
+      "height": 480
+    },
+    {
       "id": "720",
       "width": 1280,
       "height": 720
@@ -20,9 +30,19 @@ export default {
       "height": 1080
     },
     {
+      "id": "1440",
+      "width": 2560,
+      "height": 1440
+    },
+    {
       "id": "2160",
       "width": 3840,
       "height": 2160
+    },
+    {
+      "id": "max",
+      "width": 7680,
+      "height": 4320
     }
   ],
   "timers": [
@@ -262,24 +282,24 @@ export default {
       "ar-SA": "الدقة"
     },
     "resolution.auto": {
-      "en-US": "Automatic",
-      "zh-CN": "自动",
-      "ar-SA": "تلقائي"
+      "en-US": "Automatic (the camera chooses)",
+      "zh-CN": "自动（由摄像头决定）",
+      "ar-SA": "تلقائي (تختاره الكاميرا)"
     },
     "resolution.720": {
-      "en-US": "HD 720p",
-      "zh-CN": "HD 720p",
-      "ar-SA": "HD 720p"
+      "en-US": "HD 720p · 1280 × 720",
+      "zh-CN": "HD 720p · 1280 × 720",
+      "ar-SA": "HD 720p · 1280 × 720"
     },
     "resolution.1080": {
-      "en-US": "Full HD 1080p",
-      "zh-CN": "Full HD 1080p",
-      "ar-SA": "Full HD 1080p"
+      "en-US": "Full HD 1080p · 1920 × 1080",
+      "zh-CN": "Full HD 1080p · 1920 × 1080",
+      "ar-SA": "Full HD 1080p · 1920 × 1080"
     },
     "resolution.2160": {
-      "en-US": "4K 2160p",
-      "zh-CN": "4K 2160p",
-      "ar-SA": "4K 2160p"
+      "en-US": "4K 2160p · 3840 × 2160",
+      "zh-CN": "4K 2160p · 3840 × 2160",
+      "ar-SA": "4K 2160p · 3840 × 2160"
     },
     "timer.label": {
       "en-US": "Timer",
@@ -650,6 +670,46 @@ export default {
       "en-US": "Take the photo with a V sign",
       "zh-CN": "比 V 手势即可拍照",
       "ar-SA": "التقاط الصورة بإشارة V"
+    },
+    "resolution.360": {
+      "en-US": "360p · 640 × 360",
+      "zh-CN": "360p · 640 × 360",
+      "ar-SA": "360p · 640 × 360"
+    },
+    "resolution.480": {
+      "en-US": "480p · 640 × 480",
+      "zh-CN": "480p · 640 × 480",
+      "ar-SA": "480p · 640 × 480"
+    },
+    "resolution.1440": {
+      "en-US": "QHD 1440p · 2560 × 1440",
+      "zh-CN": "QHD 1440p · 2560 × 1440",
+      "ar-SA": "QHD 1440p · 2560 × 1440"
+    },
+    "resolution.max": {
+      "en-US": "Maximum (the best the camera gives)",
+      "zh-CN": "最高（摄像头支持的最佳画质）",
+      "ar-SA": "الأقصى (أفضل ما تقدمه الكاميرا)"
+    },
+    "resolution.actual": {
+      "en-US": "Now: {size}",
+      "zh-CN": "当前：{size}",
+      "ar-SA": "الآن: {size}"
+    },
+    "effect.label": {
+      "en-US": "Effect",
+      "zh-CN": "特效",
+      "ar-SA": "المؤثر"
+    },
+    "gallery.label": {
+      "en-US": "View all shots",
+      "zh-CN": "查看所有照片和视频",
+      "ar-SA": "عرض كل اللقطات"
+    },
+    "gallery.title": {
+      "en-US": "This session",
+      "zh-CN": "本次会话",
+      "ar-SA": "هذه الجلسة"
     }
   },
   "ratios": [
@@ -685,38 +745,32 @@ export default {
   "effects": [
     {
       "id": "none",
-      "icon": "close",
       "type": "none"
     },
     {
       "id": "blur",
-      "icon": "layers",
       "type": "background",
       "fill": "blur",
       "amount": 0.012
     },
     {
       "id": "pixelate",
-      "icon": "grid",
       "type": "background",
       "fill": "pixelate",
       "amount": 0.04
     },
     {
       "id": "mono",
-      "icon": "moon",
       "type": "filter",
       "filter": "grayscale(1) contrast(1.1)"
     },
     {
       "id": "warm",
-      "icon": "sun",
       "type": "filter",
       "filter": "sepia(0.45) saturate(1.5)"
     },
     {
       "id": "glasses",
-      "icon": "search",
       "type": "face",
       "parts": [
         {
@@ -759,7 +813,6 @@ export default {
     },
     {
       "id": "clown",
-      "icon": "star",
       "type": "face",
       "parts": [
         {
@@ -792,7 +845,6 @@ export default {
     },
     {
       "id": "hat",
-      "icon": "zap",
       "type": "face",
       "parts": [
         {
@@ -818,7 +870,6 @@ export default {
     },
     {
       "id": "cat",
-      "icon": "heart",
       "type": "face",
       "parts": [
         {
@@ -895,7 +946,6 @@ export default {
     },
     {
       "id": "mesh",
-      "icon": "cpu",
       "type": "mesh",
       "color": "#1782db",
       "alpha": 0.6,
