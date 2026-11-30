@@ -95,7 +95,10 @@ export default {
       "grid": false,
       "microphone": true,
       "format": "jpeg",
-      "quality": 92
+      "quality": 92,
+      "ratio": "auto",
+      "effect": "none",
+      "gesture": false
     },
     "fields": [
       {
@@ -107,6 +110,16 @@ export default {
           "labelPrefix": "resolution."
         },
         "label": "set.resolution"
+      },
+      {
+        "id": "ratio",
+        "type": "select",
+        "optionsFrom": {
+          "list": "ratios",
+          "value": "id",
+          "labelPrefix": "ratio."
+        },
+        "label": "set.ratio"
       },
       {
         "id": "timer",
@@ -151,6 +164,22 @@ export default {
         "max": 100,
         "step": 1,
         "label": "set.quality"
+      },
+      {
+        "id": "effect",
+        "type": "select",
+        "optionsFrom": {
+          "list": "effects",
+          "value": "id",
+          "labelPrefix": "effect."
+        },
+        "label": "set.effect"
+      },
+      {
+        "id": "gesture",
+        "type": "checkbox",
+        "label": "set.gesture",
+        "hint": "gesture.hint"
       }
     ]
   },
@@ -392,16 +421,6 @@ export default {
       "zh-CN": "正在录制。按空格键或圆形按钮停止。",
       "ar-SA": "يجري التسجيل. اضغط المسافة أو الزر الدائري للإيقاف."
     },
-    "shots.title": {
-      "en-US": "This session",
-      "zh-CN": "本次会话",
-      "ar-SA": "هذه الجلسة"
-    },
-    "shots.empty": {
-      "en-US": "Your photos and videos show up here. They are kept only until you leave this page, so save them first.",
-      "zh-CN": "你的照片和视频会显示在这里。它们只保留到你离开此页面，请先保存。",
-      "ar-SA": "تظهر صورك ومقاطعك هنا. تبقى فقط حتى تغادر هذه الصفحة، فاحفظها أولًا."
-    },
     "shot.download": {
       "en-US": "Download",
       "zh-CN": "下载",
@@ -486,6 +505,421 @@ export default {
       "en-US": "Photo quality",
       "zh-CN": "照片质量",
       "ar-SA": "جودة الصورة"
+    },
+    "menu.label": {
+      "en-US": "Controls",
+      "zh-CN": "控制",
+      "ar-SA": "عناصر التحكم"
+    },
+    "group.camera": {
+      "en-US": "Camera",
+      "zh-CN": "摄像头",
+      "ar-SA": "الكاميرا"
+    },
+    "group.view": {
+      "en-US": "View",
+      "zh-CN": "视图",
+      "ar-SA": "العرض"
+    },
+    "group.effects": {
+      "en-US": "Effects",
+      "zh-CN": "特效",
+      "ar-SA": "المؤثرات"
+    },
+    "group.gesture": {
+      "en-US": "Gesture",
+      "zh-CN": "手势",
+      "ar-SA": "الإيماءة"
+    },
+    "ratio.label": {
+      "en-US": "Aspect ratio",
+      "zh-CN": "宽高比",
+      "ar-SA": "نسبة العرض إلى الارتفاع"
+    },
+    "ratio.auto": {
+      "en-US": "Original",
+      "zh-CN": "原始",
+      "ar-SA": "الأصلية"
+    },
+    "ratio.1:1": {
+      "en-US": "1:1",
+      "zh-CN": "1:1",
+      "ar-SA": "1:1"
+    },
+    "ratio.4:3": {
+      "en-US": "4:3",
+      "zh-CN": "4:3",
+      "ar-SA": "4:3"
+    },
+    "ratio.3:2": {
+      "en-US": "3:2",
+      "zh-CN": "3:2",
+      "ar-SA": "3:2"
+    },
+    "ratio.16:9": {
+      "en-US": "16:9",
+      "zh-CN": "16:9",
+      "ar-SA": "16:9"
+    },
+    "ratio.9:16": {
+      "en-US": "9:16",
+      "zh-CN": "9:16",
+      "ar-SA": "9:16"
+    },
+    "effect.none": {
+      "en-US": "No effect",
+      "zh-CN": "无特效",
+      "ar-SA": "بلا مؤثر"
+    },
+    "effect.blur": {
+      "en-US": "Blur the background",
+      "zh-CN": "模糊背景",
+      "ar-SA": "تمويه الخلفية"
+    },
+    "effect.pixelate": {
+      "en-US": "Pixelate the background",
+      "zh-CN": "背景马赛克",
+      "ar-SA": "تحويل الخلفية إلى بكسلات"
+    },
+    "effect.mono": {
+      "en-US": "Black and white",
+      "zh-CN": "黑白",
+      "ar-SA": "أبيض وأسود"
+    },
+    "effect.warm": {
+      "en-US": "Warm",
+      "zh-CN": "暖色",
+      "ar-SA": "دافئ"
+    },
+    "effect.glasses": {
+      "en-US": "Sunglasses",
+      "zh-CN": "墨镜",
+      "ar-SA": "نظارة شمسية"
+    },
+    "effect.clown": {
+      "en-US": "Clown nose",
+      "zh-CN": "小丑鼻",
+      "ar-SA": "أنف المهرج"
+    },
+    "effect.hat": {
+      "en-US": "Party hat",
+      "zh-CN": "派对帽",
+      "ar-SA": "قبعة الحفلات"
+    },
+    "effect.cat": {
+      "en-US": "Cat",
+      "zh-CN": "小猫",
+      "ar-SA": "قطة"
+    },
+    "effect.mesh": {
+      "en-US": "Face mesh",
+      "zh-CN": "面部网格",
+      "ar-SA": "شبكة الوجه"
+    },
+    "effect.loading": {
+      "en-US": "Loading the effect… It downloads once.",
+      "zh-CN": "正在加载特效…只需下载一次。",
+      "ar-SA": "جارٍ تحميل المؤثر… يُنزَّل مرة واحدة."
+    },
+    "effect.failed": {
+      "en-US": "The effect could not be loaded: {message}",
+      "zh-CN": "无法加载特效：{message}",
+      "ar-SA": "تعذّر تحميل المؤثر: {message}"
+    },
+    "gesture.label": {
+      "en-US": "Take the photo with a V sign",
+      "zh-CN": "比 V 手势即可拍照",
+      "ar-SA": "التقاط الصورة بإشارة V"
+    },
+    "gesture.hint": {
+      "en-US": "Show a V sign (two fingers) to the camera and hold it for a moment. It works like the round button, with the timer. The hand model downloads once.",
+      "zh-CN": "对着摄像头比 V 手势（两根手指）并稍作停留。作用与圆形按钮相同，包括定时器。手势模型只需下载一次。",
+      "ar-SA": "أظهر إشارة V (إصبعان) للكاميرا وثبّتها لحظة. تعمل مثل الزر الدائري مع المؤقّت. يُنزَّل نموذج اليد مرة واحدة."
+    },
+    "set.ratio": {
+      "en-US": "Aspect ratio",
+      "zh-CN": "宽高比",
+      "ar-SA": "نسبة العرض إلى الارتفاع"
+    },
+    "set.effect": {
+      "en-US": "Effect",
+      "zh-CN": "特效",
+      "ar-SA": "المؤثر"
+    },
+    "set.gesture": {
+      "en-US": "Take the photo with a V sign",
+      "zh-CN": "比 V 手势即可拍照",
+      "ar-SA": "التقاط الصورة بإشارة V"
+    }
+  },
+  "ratios": [
+    {
+      "id": "auto"
+    },
+    {
+      "id": "1:1",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "4:3",
+      "width": 4,
+      "height": 3
+    },
+    {
+      "id": "3:2",
+      "width": 3,
+      "height": 2
+    },
+    {
+      "id": "16:9",
+      "width": 16,
+      "height": 9
+    },
+    {
+      "id": "9:16",
+      "width": 9,
+      "height": 16
+    }
+  ],
+  "effects": [
+    {
+      "id": "none",
+      "icon": "close",
+      "type": "none"
+    },
+    {
+      "id": "blur",
+      "icon": "layers",
+      "type": "background",
+      "fill": "blur",
+      "amount": 0.012
+    },
+    {
+      "id": "pixelate",
+      "icon": "grid",
+      "type": "background",
+      "fill": "pixelate",
+      "amount": 0.04
+    },
+    {
+      "id": "mono",
+      "icon": "moon",
+      "type": "filter",
+      "filter": "grayscale(1) contrast(1.1)"
+    },
+    {
+      "id": "warm",
+      "icon": "sun",
+      "type": "filter",
+      "filter": "sepia(0.45) saturate(1.5)"
+    },
+    {
+      "id": "glasses",
+      "icon": "search",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "circle",
+          "at": [
+            468
+          ],
+          "size": 0.3,
+          "color": "#111111",
+          "alpha": 0.85
+        },
+        {
+          "shape": "circle",
+          "at": [
+            473
+          ],
+          "size": 0.3,
+          "color": "#111111",
+          "alpha": 0.85
+        },
+        {
+          "shape": "ring",
+          "at": [
+            468
+          ],
+          "size": 0.3,
+          "color": "#dadedf",
+          "width": 0.015
+        },
+        {
+          "shape": "ring",
+          "at": [
+            473
+          ],
+          "size": 0.3,
+          "color": "#dadedf",
+          "width": 0.015
+        }
+      ]
+    },
+    {
+      "id": "clown",
+      "icon": "star",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "circle",
+          "at": [
+            205
+          ],
+          "size": 0.13,
+          "color": "#ef2142",
+          "alpha": 0.45
+        },
+        {
+          "shape": "circle",
+          "at": [
+            425
+          ],
+          "size": 0.13,
+          "color": "#ef2142",
+          "alpha": 0.45
+        },
+        {
+          "shape": "circle",
+          "at": [
+            1
+          ],
+          "size": 0.15,
+          "color": "#ef2142"
+        }
+      ]
+    },
+    {
+      "id": "hat",
+      "icon": "zap",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "triangle",
+          "at": [
+            10
+          ],
+          "dy": -0.1,
+          "size": 0.6,
+          "height": 0.8,
+          "color": "#f89520"
+        },
+        {
+          "shape": "circle",
+          "at": [
+            10
+          ],
+          "size": 0.16,
+          "color": "#dadedf",
+          "dy": -0.9
+        }
+      ]
+    },
+    {
+      "id": "cat",
+      "icon": "heart",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "triangle",
+          "at": [
+            103
+          ],
+          "dx": -0.03,
+          "dy": -0.02,
+          "size": 0.26,
+          "height": 0.34,
+          "color": "#dadedf"
+        },
+        {
+          "shape": "triangle",
+          "at": [
+            332
+          ],
+          "dx": 0.03,
+          "dy": -0.02,
+          "size": 0.26,
+          "height": 0.34,
+          "color": "#dadedf"
+        },
+        {
+          "shape": "circle",
+          "at": [
+            1
+          ],
+          "size": 0.09,
+          "color": "#f4a6b8"
+        },
+        {
+          "shape": "line",
+          "at": [
+            205
+          ],
+          "dx": -0.45,
+          "dy": -0.05,
+          "color": "#dadedf",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            205
+          ],
+          "dx": -0.45,
+          "dy": 0.05,
+          "color": "#dadedf",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            425
+          ],
+          "dx": 0.45,
+          "dy": -0.05,
+          "color": "#dadedf",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            425
+          ],
+          "dx": 0.45,
+          "dy": 0.05,
+          "color": "#dadedf",
+          "width": 0.012
+        }
+      ]
+    },
+    {
+      "id": "mesh",
+      "icon": "cpu",
+      "type": "mesh",
+      "color": "#1782db",
+      "alpha": 0.6,
+      "width": 0.0008
+    }
+  ],
+  "landmarks": {
+    "faceLeft": 234,
+    "faceRight": 454,
+    "eyeLeft": 468,
+    "eyeRight": 473
+  },
+  "gesture": {
+    "name": "Victory",
+    "frames": 8
+  },
+  "mediapipe": {
+    "module": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs",
+    "wasm": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm",
+    "faces": 2,
+    "models": {
+      "segmenter": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
+      "face": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "gesture": "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task"
     }
   }
 };

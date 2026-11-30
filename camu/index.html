@@ -36,12 +36,40 @@
   <p>This page needs JavaScript.</p>
 </noscript>
 <!-- /seo-body -->
-<kit-header id="header"></kit-header>
+<kit-header id="header" menu data-i18n-menu-label="menu.label"></kit-header>
+<kit-sidebar id="sidebar">
+  <div class="sidebar-title" data-i18n="group.camera"></div>
+  <label class="field">
+    <span class="field-label" data-i18n="camera.label"></span>
+    <select id="camera-select" data-i18n-label="camera.label"></select>
+  </label>
+  <label class="field">
+    <span class="field-label" data-i18n="resolution.label"></span>
+    <select id="resolution-select" data-i18n-label="resolution.label"></select>
+  </label>
+  <label class="field">
+    <span class="field-label" data-i18n="ratio.label"></span>
+    <select id="ratio-select" data-i18n-label="ratio.label"></select>
+  </label>
+  <label class="field">
+    <span class="field-label" data-i18n="timer.label"></span>
+    <select id="timer-select" data-i18n-label="timer.label"></select>
+  </label>
+  <div class="sidebar-title" data-i18n="group.view"></div>
+  <label class="check"><input id="mirror-check" class="checkbox" type="checkbox" data-i18n-title="mirror.hint"><span data-i18n="mirror.label"></span></label>
+  <label class="check"><input id="grid-check" class="checkbox" type="checkbox"><span data-i18n="grid.label"></span></label>
+  <label id="microphone-field" class="check"><input id="microphone-check" class="checkbox" type="checkbox" data-i18n-title="microphone.hint"><span data-i18n="microphone.label"></span></label>
+  <div class="sidebar-title" data-i18n="group.effects"></div>
+  <div id="effects" class="effects"></div>
+  <div class="sidebar-title" data-i18n="group.gesture"></div>
+  <label class="check"><input id="gesture-check" class="checkbox" type="checkbox" data-i18n-title="gesture.hint"><span data-i18n="gesture.label"></span></label>
+</kit-sidebar>
 <div id="main" class="main">
 
   <div id="stage" class="stage">
     <div id="frame" class="frame">
       <video id="preview" class="preview" playsinline muted autoplay></video>
+      <canvas id="canvas" class="canvas hidden"></canvas>
       <div id="grid-lines" class="grid-lines hidden"></div>
       <div id="flash" class="flash"></div>
       <div id="countdown" class="countdown hidden"></div>
@@ -50,17 +78,7 @@
       <span id="message-text" class="message-text"></span>
       <button id="start-button" class="primary" type="button"><span class="icon icon-camera"></span><span id="start-label"></span></button>
     </div>
-
-    <div class="top-bar">
-      <select id="camera-select" data-i18n-label="camera.label" data-i18n-title="camera.label"></select>
-      <select id="resolution-select" data-i18n-label="resolution.label" data-i18n-title="resolution.label"></select>
-      <select id="timer-select" data-i18n-label="timer.label" data-i18n-title="timer.label"></select>
-      <label class="check"><input id="mirror-check" class="checkbox" type="checkbox" data-i18n-title="mirror.hint"><span data-i18n="mirror.label"></span></label>
-      <label class="check"><input id="grid-check" class="checkbox" type="checkbox"><span data-i18n="grid.label"></span></label>
-      <label id="microphone-field" class="check"><input id="microphone-check" class="checkbox" type="checkbox" data-i18n-title="microphone.hint"><span data-i18n="microphone.label"></span></label>
-      <div id="recording" class="recording hidden"><span class="icon icon-record"></span><span id="record-time"></span></div>
-    </div>
-
+    <div id="recording" class="recording hidden"><span class="icon icon-record"></span><span id="record-time"></span></div>
     <div class="bottom-bar">
       <div id="shots" class="shots"></div>
       <div class="shutter-area">
@@ -72,6 +90,7 @@
       </div>
     </div>
   </div>
+
 </div>
 <kit-footer id="footer" status></kit-footer>
 

@@ -1,5 +1,6 @@
 import { i18n, popups, account, settings, storage, urlState, components } from "../assets/js/shared.js";
 import appData from "./data.js";
+import { createPipeline } from "./pipeline.js";
 
 await i18n.load(appData);
 i18n.selects();
@@ -7,12 +8,12 @@ i18n.selects();
 const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
-  "stage", "frame", "preview", "grid-lines", "flash", "countdown", "recording", "record-time", "message", "message-text", "start-button", "start-label",
+  "stage", "frame", "preview", "canvas", "sidebar", "menu-button", "ratio-select", "effects", "gesture-check", "grid-lines", "flash", "countdown", "recording", "record-time", "message", "message-text", "start-button", "start-label",
   "mode-photo", "mode-video", "shutter", "shutter-icon", "camera-select", "resolution-select", "timer-select", "mirror-check", "grid-check", "microphone-field", "microphone-check",
   "shots", "status", "account-button"
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { resolutions, timers, photoFormats, videoTypes, saveFolders, limits, filePrefix, cameraErrors, settings: { defaults } } = i18n.data;
+const { resolutions, ratios, effects, timers, photoFormats, videoTypes, saveFolders, limits, filePrefix, cameraErrors, landmarks, gesture, mediapipe, settings: { defaults } } = i18n.data;
 const MODES = ["photo", "video"];
 const preferences = () => settings.get("camu", defaults);
 const keep = (patch) => settings.set("camu", { ...preferences(), ...patch });
@@ -20,6 +21,7 @@ const keep = (patch) => settings.set("camu", { ...preferences(), ...patch });
 const state = {
   mode: MODES.includes(urlState.get("mode")) ? urlState.get("mode") : MODES[0],
   phase: "idle",
+  draw: false,
   reason: "",
   stream: null,
   devices: [],
@@ -31,6 +33,13 @@ const state = {
 };
 
 const say = components.status(els.status);
+const menu = components.drawer({ sidebar: els.sidebar, button: els.menuButton });
+const pipeline = createPipeline({ video: els.preview, canvas: els.canvas, config: mediapipe, landmarks, gesture });
+const ratioOf = () => {
+  const ratio = ratios.find((item) => item.id === preferences().ratio) ?? ratios[0];
+  return ratio.width ? ratio.width / ratio.height : 0;
+};
+const effectOf = () => effects.find((item) => item.id === preferences().effect) ?? effects[0];
 const toast = (text, kind) => popups.toast(text, kind ? { kind } : undefined);
 const fail = (text) => toast(text, "error");
 const mediaDevices = navigator.mediaDevices;
@@ -67,14 +76,59 @@ function drawControls() {
   const values = preferences();
   els.resolutionSelect.replaceChildren(...resolutions.map((item) => Object.assign(document.createElement("option"), { value: item.id, textContent: tr(`resolution.${item.id}`) })));
   els.resolutionSelect.value = String(values.resolution);
+  els.ratioSelect.replaceChildren(...ratios.map((item) => Object.assign(document.createElement("option"), { value: item.id, textContent: tr(`ratio.${item.id}`) })));
+  els.ratioSelect.value = String(values.ratio);
   els.timerSelect.replaceChildren(...timers.map((seconds) => Object.assign(document.createElement("option"), { value: seconds, textContent: tr(`timer.${seconds}`) })));
   els.timerSelect.value = String(values.timer);
   els.mirrorCheck.checked = !!values.mirror;
   els.gridCheck.checked = !!values.grid;
   els.microphoneCheck.checked = !!values.microphone;
-  els.preview.classList.toggle("mirror", !!values.mirror);
+  els.gestureCheck.checked = !!values.gesture;
+  els.frame.classList.toggle("mirror", !!values.mirror);
   els.gridLines.classList.toggle("hidden", !values.grid);
   drawCameras();
+  drawEffects();
+}
+
+function drawEffects() {
+  els.effects.replaceChildren(...effects.map((effect) => {
+    const button = components.element("button", `sidebar-item${effect.id === preferences().effect ? " on" : ""}`);
+    button.type = "button";
+    button.append(components.icon(effect.icon), components.element("span", "sidebar-item-title", tr(`effect.${effect.id}`)));
+    button.addEventListener("click", () => {
+      menu.set(false);
+      change({ effect: effect.id });
+    });
+    return button;
+  }));
+}
+
+async function applyPipeline() {
+  const effect = effectOf();
+  const ratio = ratioOf();
+  state.draw = effect.type !== "none" || ratio > 0;
+  els.canvas.classList.toggle("hidden", !state.draw);
+  els.preview.classList.toggle("hidden", state.draw);
+  pipeline.configure({ effect, ratio, gesture: !!preferences().gesture, draw: state.draw });
+  els.stage.style.setProperty("--ratio", String(ratio || els.preview.videoWidth / els.preview.videoHeight || 16 / 9));
+  if (state.phase !== "live") return;
+  if (!state.draw && !preferences().gesture) return pipeline.stop();
+  const note = popups.toast(tr("effect.loading"), { kind: "info", duration: 0 });
+  try {
+    await pipeline.prepare();
+    pipeline.start();
+  } catch (error) {
+    pipeline.stop();
+    fail(tr("effect.failed", { message: error.message || String(error) }));
+    keep({ effect: "none", gesture: false });
+    drawControls();
+    state.draw = false;
+    els.canvas.classList.add("hidden");
+    els.preview.classList.remove("hidden");
+    pipeline.configure({ effect: effects[0], ratio: ratioOf(), gesture: false, draw: false });
+  } finally {
+    note.close();
+  }
 }
 
 function drawCameras() {
@@ -108,6 +162,7 @@ function constraints() {
 function stopCamera() {
   if (state.recording) state.recording.recorder.stop();
   cancelCountdown();
+  pipeline.stop();
   state.stream?.getTracks().forEach((track) => track.stop());
   state.stream = null;
   els.preview.srcObject = null;
@@ -139,10 +194,11 @@ async function startCamera() {
   state.phase = "live";
   await listDevices();
   render();
+  applyPipeline();
 }
 
 els.preview.addEventListener("loadedmetadata", () => {
-  els.stage.style.setProperty("--ratio", String(els.preview.videoWidth / els.preview.videoHeight));
+  els.stage.style.setProperty("--ratio", String(ratioOf() || els.preview.videoWidth / els.preview.videoHeight));
 });
 els.startButton.addEventListener("click", startCamera);
 mediaDevices?.addEventListener?.("devicechange", listDevices);
@@ -204,14 +260,16 @@ function nameFor(extension) {
 }
 
 function takePhoto() {
-  const { videoWidth: width, videoHeight: height } = els.preview;
+  const source = state.draw ? els.canvas : els.preview;
+  const width = state.draw ? els.canvas.width : els.preview.videoWidth;
+  const height = state.draw ? els.canvas.height : els.preview.videoHeight;
   const canvas = Object.assign(document.createElement("canvas"), { width, height });
   const context = canvas.getContext("2d");
   if (preferences().mirror) {
     context.translate(width, 0);
     context.scale(-1, 1);
   }
-  context.drawImage(els.preview, 0, 0, width, height);
+  context.drawImage(source, 0, 0, width, height);
   const format = photoFormats.find((item) => item.id === preferences().format) ?? photoFormats[0];
   flash();
   canvas.toBlob((blob) => {
@@ -223,7 +281,7 @@ function takePhoto() {
 async function startRecording() {
   const type = videoTypes.find((item) => globalThis.MediaRecorder?.isTypeSupported(item.mime));
   if (!type) return fail(tr("record.unsupported"));
-  const tracks = [...state.stream.getVideoTracks()];
+  const tracks = [...(state.draw ? els.canvas.captureStream() : state.stream).getVideoTracks()];
   let sound = null;
   if (preferences().microphone) {
     try {
@@ -284,10 +342,6 @@ async function saveToDrive(shot) {
 }
 
 function drawShots() {
-  if (!state.shots.length) {
-    els.shots.replaceChildren(components.element("p", "shots-empty", tr("shots.empty")));
-    return;
-  }
   els.shots.replaceChildren(...state.shots.map((shot) => {
     const media = shot.kind === "photo" ? Object.assign(new Image(), { src: shot.url, alt: shot.name }) : Object.assign(document.createElement("video"), { src: shot.url, preload: "metadata", loop: true });
     media.className = "shot-media";
@@ -325,7 +379,9 @@ els.modeVideo.addEventListener("click", () => choose("video"));
 
 els.cameraSelect.addEventListener("change", () => { keep({ camera: els.cameraSelect.value }); startCamera(); });
 els.resolutionSelect.addEventListener("change", () => { keep({ resolution: els.resolutionSelect.value }); startCamera(); });
-const change = (patch) => { keep(patch); drawControls(); };
+const change = (patch) => { keep(patch); drawControls(); applyPipeline(); };
+els.ratioSelect.addEventListener("change", () => change({ ratio: els.ratioSelect.value }));
+els.gestureCheck.addEventListener("change", () => change({ gesture: els.gestureCheck.checked }));
 els.timerSelect.addEventListener("change", () => change({ timer: Number(els.timerSelect.value) }));
 els.mirrorCheck.addEventListener("change", () => change({ mirror: els.mirrorCheck.checked }));
 els.gridCheck.addEventListener("change", () => change({ grid: els.gridCheck.checked }));
@@ -334,10 +390,13 @@ els.microphoneCheck.addEventListener("change", () => change({ microphone: els.mi
 let applied = JSON.stringify([preferences().camera, preferences().resolution]);
 settings.onChange("camu", defaults, () => {
   drawControls();
+  applyPipeline();
   const next = JSON.stringify([preferences().camera, preferences().resolution]);
   if (next !== applied && state.phase === "live") startCamera();
   applied = next;
 });
+
+pipeline.onGesture(press);
 
 account.bind(els.accountButton);
 
