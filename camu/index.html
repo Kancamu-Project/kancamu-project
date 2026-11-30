@@ -56,17 +56,49 @@
     <span class="field-label" data-i18n="timer.label"></span>
     <select id="timer-select" data-i18n-label="timer.label"></select>
   </label>
+  <div class="sidebar-title" data-i18n="group.capture"></div>
+  <label class="field">
+    <span class="field-label" data-i18n="style.label"></span>
+    <select id="style-select" data-i18n-label="style.label"></select>
+  </label>
+  <label class="field timelapse-only">
+    <span class="field-label" data-i18n="interval.label"></span>
+    <select id="interval-select" data-i18n-label="interval.label"></select>
+  </label>
+  <div class="sidebar-title video-only" data-i18n="group.video"></div>
+  <label class="field video-only">
+    <span class="field-label" data-i18n="videoFormat.label"></span>
+    <select id="video-format-select" data-i18n-label="videoFormat.label"></select>
+  </label>
+  <label class="field video-only">
+    <span class="field-label" data-i18n="bitrate.label"></span>
+    <select id="bitrate-select" data-i18n-label="bitrate.label"></select>
+  </label>
+  <label class="field video-only">
+    <span class="field-label" data-i18n="framerate.label"></span>
+    <select id="frame-rate-select" data-i18n-label="framerate.label"></select>
+  </label>
+  <div id="controls-title" class="sidebar-title hidden" data-i18n="group.controls"></div>
+  <div id="controls" class="controls"></div>
   <div class="sidebar-title" data-i18n="group.view"></div>
   <label class="check"><input id="mirror-check" class="checkbox" type="checkbox" data-i18n-title="mirror.hint"><span data-i18n="mirror.label"></span></label>
   <label class="check"><input id="grid-check" class="checkbox" type="checkbox"><span data-i18n="grid.label"></span></label>
-  <label id="microphone-field" class="check"><input id="microphone-check" class="checkbox" type="checkbox" data-i18n-title="microphone.hint"><span data-i18n="microphone.label"></span></label>
+  <label class="check video-only"><input id="microphone-check" class="checkbox" type="checkbox" data-i18n-title="microphone.hint"><span data-i18n="microphone.label"></span></label>
   <div class="sidebar-title" data-i18n="group.effects"></div>
   <label class="field">
     <span class="field-label" data-i18n="effect.label"></span>
     <select id="effect-select" data-i18n-label="effect.label"></select>
   </label>
-  <div class="sidebar-title" data-i18n="group.gesture"></div>
+  <div class="preset-actions">
+    <button id="preset-import" class="ghost square" type="button" data-i18n-title="preset.import" data-i18n-label="preset.import"><span class="icon icon-upload"></span></button>
+    <button id="preset-export" class="ghost square" type="button" data-i18n-title="preset.export" data-i18n-label="preset.export"><span class="icon icon-download"></span></button>
+    <button id="preset-delete" class="ghost square danger" type="button" data-i18n-title="preset.delete" data-i18n-label="preset.delete"><span class="icon icon-trash"></span></button>
+    <input id="preset-file" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div class="sidebar-title" data-i18n="group.auto"></div>
   <label class="check"><input id="gesture-check" class="checkbox" type="checkbox" data-i18n-title="gesture.hint"><span data-i18n="gesture.label"></span></label>
+  <label class="check"><input id="smile-check" class="checkbox" type="checkbox" data-i18n-title="smile.hint"><span data-i18n="smile.label"></span></label>
+  <label class="check"><input id="scan-check" class="checkbox" type="checkbox" data-i18n-title="scan.hint"><span data-i18n="scan.label"></span></label>
 </kit-sidebar>
 <div id="main" class="main">
 
@@ -75,6 +107,7 @@
       <video id="preview" class="preview" playsinline muted autoplay></video>
       <canvas id="canvas" class="canvas hidden"></canvas>
       <div id="grid-lines" class="grid-lines hidden"></div>
+      <div id="focus-ring" class="focus-ring hidden"></div>
       <div id="flash" class="flash"></div>
       <div id="countdown" class="countdown hidden"></div>
     </div>

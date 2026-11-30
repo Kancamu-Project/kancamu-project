@@ -1,0 +1,704 @@
+{
+  "format": "camu-preset",
+  "version": 1,
+  "name": "Pixel pets",
+  "type": "face",
+  "filter": "contrast(0.88) saturate(0.88) brightness(1.07) sepia(0.14)",
+  "tint": {
+    "color": "#ffc2d1",
+    "mode": "soft-light",
+    "alpha": 0.28
+  },
+  "echo": 0.3,
+  "crisp": true,
+  "overlays": [
+    [
+      {
+        "kind": "lines",
+        "angle": 0,
+        "pitch": 0.022,
+        "thickness": 0.003,
+        "color": "#ef6b7b",
+        "alpha": 0.55
+      }
+    ],
+    [
+      {
+        "kind": "lines",
+        "angle": 90,
+        "pitch": 0.022,
+        "thickness": 0.003,
+        "color": "#ef6b7b",
+        "alpha": 0.55
+      }
+    ],
+    [
+      {
+        "kind": "lines",
+        "angle": 65,
+        "pitch": 0.032,
+        "thickness": 0.011,
+        "color": "#e88e9c",
+        "alpha": 0.28
+      }
+    ],
+    [
+      {
+        "kind": "dots",
+        "pitch": 0.03,
+        "radius": 0.0035,
+        "color": "#3b2a2a",
+        "alpha": 0.6
+      }
+    ]
+  ],
+  "overlayCycle": {
+    "ms": 120
+  },
+  "sprites": {
+    "bear-head": "presets/pixel-pets/bear-head.svg",
+    "heart": "presets/pixel-pets/heart.svg",
+    "toast": "presets/pixel-pets/toast.svg",
+    "dog-ear": "presets/pixel-pets/dog-ear.svg",
+    "dog-nose": "presets/pixel-pets/dog-nose.svg",
+    "bone": "presets/pixel-pets/bone.svg",
+    "spark-heart": "presets/pixel-pets/spark-heart.svg",
+    "bunny-ear": "presets/pixel-pets/bunny-ear.svg",
+    "mustache": "presets/pixel-pets/mustache.svg",
+    "round-ear-gray": "presets/pixel-pets/round-ear-gray.svg",
+    "round-ear-brown": "presets/pixel-pets/round-ear-brown.svg",
+    "round-ear-cookie": "presets/pixel-pets/round-ear-cookie.svg",
+    "flower": "presets/pixel-pets/flower.svg",
+    "hamster": "presets/pixel-pets/hamster.svg",
+    "nurse-cap": "presets/pixel-pets/nurse-cap.svg",
+    "bow": "presets/pixel-pets/bow.svg",
+    "cat-ear": "presets/pixel-pets/cat-ear.svg",
+    "cat-ear-black": "presets/pixel-pets/cat-ear-black.svg",
+    "cat-face": "presets/pixel-pets/cat-face.svg",
+    "note": "presets/pixel-pets/note.svg",
+    "cat-nose": "presets/pixel-pets/cat-nose.svg",
+    "bucket-hat": "presets/pixel-pets/bucket-hat.svg",
+    "pig-ear": "presets/pixel-pets/pig-ear.svg",
+    "chef-hat": "presets/pixel-pets/chef-hat.svg",
+    "pig-nose": "presets/pixel-pets/pig-nose.svg",
+    "spatula": "presets/pixel-pets/spatula.svg",
+    "glasses": "presets/pixel-pets/glasses.svg",
+    "mini-bear": "presets/pixel-pets/mini-bear.svg",
+    "red-cap": "presets/pixel-pets/red-cap.svg",
+    "waffle": "presets/pixel-pets/waffle.svg",
+    "drumstick": "presets/pixel-pets/drumstick.svg",
+    "gray-bunny": "presets/pixel-pets/gray-bunny.svg",
+    "bubble": "presets/pixel-pets/bubble.svg",
+    "bin": "presets/pixel-pets/bin.svg",
+    "bunny-heart": "presets/pixel-pets/bunny-heart.svg"
+  },
+  "fixed": [
+    {
+      "sprite": "bunny-heart",
+      "x": 0.06,
+      "y": 0.5,
+      "size": 0.09
+    }
+  ],
+  "looks": [
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "bear-head",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.62,
+          "size": 0.9
+        },
+        {
+          "shape": "image",
+          "sprite": "heart",
+          "at": [
+            103
+          ],
+          "dx": -0.2,
+          "dy": 0,
+          "size": 0.14
+        },
+        {
+          "shape": "image",
+          "sprite": "heart",
+          "at": [
+            332
+          ],
+          "dx": 0.2,
+          "dy": 0,
+          "size": 0.14
+        },
+        {
+          "shape": "image",
+          "sprite": "toast",
+          "at": [
+            152
+          ],
+          "dx": 0.12,
+          "dy": -0.1,
+          "size": 0.26
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "dog-ear",
+          "at": [
+            103
+          ],
+          "dx": -0.08,
+          "dy": 0.02,
+          "size": 0.3,
+          "tilt": -0.05
+        },
+        {
+          "shape": "image",
+          "sprite": "dog-ear",
+          "at": [
+            332
+          ],
+          "dx": 0.08,
+          "dy": 0.02,
+          "size": 0.3,
+          "tilt": 0.05,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "dog-nose",
+          "at": [
+            1
+          ],
+          "dx": 0,
+          "dy": 0.02,
+          "size": 0.3
+        },
+        {
+          "shape": "image",
+          "sprite": "bone",
+          "at": [
+            152
+          ],
+          "dx": 0.45,
+          "dy": 0.1,
+          "size": 0.25,
+          "tilt": -0.5
+        },
+        {
+          "shape": "image",
+          "sprite": "spark-heart",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.14,
+          "size": 0.12
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "bunny-ear",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.4,
+          "size": 0.28,
+          "tilt": -0.15
+        },
+        {
+          "shape": "image",
+          "sprite": "bunny-ear",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.4,
+          "size": 0.28,
+          "tilt": 0.15,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "mustache",
+          "at": [
+            0
+          ],
+          "dx": 0,
+          "dy": -0.04,
+          "size": 0.55
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "round-ear-gray",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.22,
+          "size": 0.28,
+          "tilt": -0.2
+        },
+        {
+          "shape": "image",
+          "sprite": "round-ear-gray",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.22,
+          "size": 0.28,
+          "tilt": 0.2,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "flower",
+          "at": [
+            332
+          ],
+          "dx": 0.1,
+          "dy": 0,
+          "size": 0.1
+        },
+        {
+          "shape": "image",
+          "sprite": "hamster",
+          "at": [
+            234
+          ],
+          "dx": -0.05,
+          "dy": 0.4,
+          "size": 0.22
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "nurse-cap",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.5,
+          "size": 1.15
+        },
+        {
+          "shape": "image",
+          "sprite": "mustache",
+          "at": [
+            0
+          ],
+          "dx": 0,
+          "dy": -0.04,
+          "size": 0.55
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "cat-ear",
+          "at": [
+            103
+          ],
+          "dx": -0.1,
+          "dy": -0.14,
+          "size": 0.28,
+          "tilt": -0.3
+        },
+        {
+          "shape": "image",
+          "sprite": "bow",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.16,
+          "size": 0.3,
+          "tilt": 0.2
+        },
+        {
+          "shape": "image",
+          "sprite": "mustache",
+          "at": [
+            0
+          ],
+          "dx": 0,
+          "dy": -0.04,
+          "size": 0.55
+        },
+        {
+          "shape": "image",
+          "sprite": "note",
+          "at": [
+            454
+          ],
+          "dx": -0.08,
+          "dy": 0.35,
+          "size": 0.3
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "cat-ear-black",
+          "at": [
+            103
+          ],
+          "dx": -0.12,
+          "dy": -0.28,
+          "size": 0.3,
+          "tilt": -0.35
+        },
+        {
+          "shape": "image",
+          "sprite": "cat-ear-black",
+          "at": [
+            332
+          ],
+          "dx": 0.12,
+          "dy": -0.28,
+          "size": 0.3,
+          "tilt": 0.35,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "cat-nose",
+          "at": [
+            1
+          ],
+          "dx": 0,
+          "dy": 0,
+          "size": 0.08
+        },
+        {
+          "shape": "line",
+          "at": [
+            205
+          ],
+          "dx": -0.28,
+          "dy": -0.05,
+          "color": "#1a1a1b",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            205
+          ],
+          "dx": -0.28,
+          "dy": 0.05,
+          "color": "#1a1a1b",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            425
+          ],
+          "dx": 0.28,
+          "dy": -0.05,
+          "color": "#1a1a1b",
+          "width": 0.012
+        },
+        {
+          "shape": "line",
+          "at": [
+            425
+          ],
+          "dx": 0.28,
+          "dy": 0.05,
+          "color": "#1a1a1b",
+          "width": 0.012
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "bucket-hat",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.46,
+          "size": 1.2
+        },
+        {
+          "shape": "image",
+          "sprite": "mustache",
+          "at": [
+            0
+          ],
+          "dx": 0,
+          "dy": -0.04,
+          "size": 0.55
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "pig-ear",
+          "at": [
+            103
+          ],
+          "dx": -0.1,
+          "dy": -0.2,
+          "size": 0.26,
+          "tilt": -0.4
+        },
+        {
+          "shape": "image",
+          "sprite": "pig-ear",
+          "at": [
+            332
+          ],
+          "dx": 0.1,
+          "dy": -0.2,
+          "size": 0.26,
+          "tilt": 0.4,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "chef-hat",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.46,
+          "size": 0.38
+        },
+        {
+          "shape": "image",
+          "sprite": "pig-nose",
+          "at": [
+            1
+          ],
+          "dx": 0,
+          "dy": 0.02,
+          "size": 0.26
+        },
+        {
+          "shape": "image",
+          "sprite": "spatula",
+          "at": [
+            152
+          ],
+          "dx": 0.55,
+          "dy": 0.25,
+          "size": 0.2,
+          "tilt": 0.4
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "round-ear-brown",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.28,
+          "size": 0.3,
+          "tilt": -0.1
+        },
+        {
+          "shape": "image",
+          "sprite": "round-ear-brown",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.28,
+          "size": 0.3,
+          "tilt": 0.1,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "glasses",
+          "at": [
+            468,
+            473
+          ],
+          "dx": 0,
+          "dy": 0,
+          "size": 1
+        },
+        {
+          "shape": "image",
+          "sprite": "mini-bear",
+          "at": [
+            454
+          ],
+          "dx": 0,
+          "dy": -0.16,
+          "size": 0.14
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "red-cap",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.4,
+          "size": 1.2
+        },
+        {
+          "shape": "image",
+          "sprite": "mustache",
+          "at": [
+            0
+          ],
+          "dx": 0,
+          "dy": -0.04,
+          "size": 0.55
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "round-ear-cookie",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.3,
+          "size": 0.3,
+          "tilt": -0.1
+        },
+        {
+          "shape": "image",
+          "sprite": "round-ear-cookie",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.3,
+          "size": 0.3,
+          "tilt": 0.1,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "waffle",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.28,
+          "size": 0.22
+        },
+        {
+          "shape": "image",
+          "sprite": "drumstick",
+          "at": [
+            152
+          ],
+          "dx": 0.4,
+          "dy": -0.08,
+          "size": 0.2
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "gray-bunny",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.48,
+          "size": 0.45
+        },
+        {
+          "shape": "image",
+          "sprite": "bubble",
+          "at": [
+            234
+          ],
+          "dx": -0.05,
+          "dy": 0.3,
+          "size": 0.3
+        }
+      ]
+    },
+    {
+      "parts": [
+        {
+          "shape": "image",
+          "sprite": "round-ear-brown",
+          "at": [
+            103
+          ],
+          "dx": -0.05,
+          "dy": -0.3,
+          "size": 0.3,
+          "tilt": -0.1
+        },
+        {
+          "shape": "image",
+          "sprite": "round-ear-brown",
+          "at": [
+            332
+          ],
+          "dx": 0.05,
+          "dy": -0.3,
+          "size": 0.3,
+          "tilt": 0.1,
+          "flip": true
+        },
+        {
+          "shape": "image",
+          "sprite": "bin",
+          "at": [
+            234
+          ],
+          "dx": -0.1,
+          "dy": 0.45,
+          "size": 0.2
+        }
+      ]
+    }
+  ],
+  "cycle": {
+    "ms": 250,
+    "random": true
+  }
+}

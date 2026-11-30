@@ -95,7 +95,8 @@ export default {
   },
   "limits": {
     "tickMs": 250,
-    "countdownStepMs": 1000
+    "countdownStepMs": 1000,
+    "zoomStep": 1.1
   },
   "filePrefix": "Camu",
   "cameraErrors": {
@@ -118,7 +119,15 @@ export default {
       "quality": 92,
       "ratio": "auto",
       "effect": "none",
-      "gesture": false
+      "gesture": false,
+      "photoStyle": "single",
+      "videoStyle": "normal",
+      "interval": 5,
+      "videoFormat": "auto",
+      "bitrate": 0,
+      "frameRate": 0,
+      "smile": false,
+      "scan": false
     },
     "fields": [
       {
@@ -149,6 +158,60 @@ export default {
           "labelPrefix": "timer."
         },
         "label": "set.timer"
+      },
+      {
+        "id": "photoStyle",
+        "type": "select",
+        "optionsFrom": {
+          "list": "modes.photo",
+          "labelPrefix": "style."
+        },
+        "label": "set.photoStyle"
+      },
+      {
+        "id": "videoStyle",
+        "type": "select",
+        "optionsFrom": {
+          "list": "modes.video",
+          "labelPrefix": "style."
+        },
+        "label": "set.videoStyle"
+      },
+      {
+        "id": "interval",
+        "type": "select",
+        "optionsFrom": {
+          "list": "intervals",
+          "labelPrefix": "interval."
+        },
+        "label": "set.interval"
+      },
+      {
+        "id": "videoFormat",
+        "type": "select",
+        "optionsFrom": {
+          "list": "videoFormats",
+          "labelPrefix": "videoFormat."
+        },
+        "label": "set.videoFormat"
+      },
+      {
+        "id": "bitrate",
+        "type": "select",
+        "optionsFrom": {
+          "list": "bitrates",
+          "labelPrefix": "bitrate."
+        },
+        "label": "set.bitrate"
+      },
+      {
+        "id": "frameRate",
+        "type": "select",
+        "optionsFrom": {
+          "list": "frameRates",
+          "labelPrefix": "framerate."
+        },
+        "label": "set.frameRate"
       },
       {
         "id": "mirror",
@@ -200,7 +263,22 @@ export default {
         "type": "checkbox",
         "label": "set.gesture",
         "hint": "gesture.hint"
+      },
+      {
+        "id": "smile",
+        "type": "checkbox",
+        "label": "set.smile",
+        "hint": "smile.hint"
+      },
+      {
+        "id": "scan",
+        "type": "checkbox",
+        "label": "set.scan",
+        "hint": "scan.hint"
       }
+    ],
+    "panels": [
+      "shotData"
     ]
   },
   "languages": [
@@ -647,14 +725,14 @@ export default {
       "ar-SA": "تعذّر تحميل المؤثر: {message}"
     },
     "gesture.label": {
-      "en-US": "Take the photo with a V sign",
-      "zh-CN": "比 V 手势即可拍照",
-      "ar-SA": "التقاط الصورة بإشارة V"
+      "en-US": "Control with hand gestures",
+      "zh-CN": "用手势控制",
+      "ar-SA": "التحكم بإيماءات اليد"
     },
     "gesture.hint": {
-      "en-US": "Show a V sign (two fingers) to the camera and hold it for a moment. It works like the round button, with the timer. The hand model downloads once.",
-      "zh-CN": "对着摄像头比 V 手势（两根手指）并稍作停留。作用与圆形按钮相同，包括定时器。手势模型只需下载一次。",
-      "ar-SA": "أظهر إشارة V (إصبعان) للكاميرا وثبّتها لحظة. تعمل مثل الزر الدائري مع المؤقّت. يُنزَّل نموذج اليد مرة واحدة."
+      "en-US": "A V sign takes the photo or starts and stops the recording, with the timer. A thumb up changes between photo and video. A closed fist stops. Hold the sign for a moment. The hand model downloads once.",
+      "zh-CN": "V 手势拍照或开始/停止录制（含定时器）。竖起大拇指切换照片与视频。握拳停止。请稍作停留。手势模型只需下载一次。",
+      "ar-SA": "إشارة V تلتقط الصورة أو تبدأ التسجيل وتوقفه مع المؤقّت. إبهام مرفوع يبدّل بين الصورة والفيديو. قبضة مغلقة توقف. ثبّت الإشارة لحظة. يُنزَّل نموذج اليد مرة واحدة."
     },
     "set.ratio": {
       "en-US": "Aspect ratio",
@@ -667,9 +745,9 @@ export default {
       "ar-SA": "المؤثر"
     },
     "set.gesture": {
-      "en-US": "Take the photo with a V sign",
-      "zh-CN": "比 V 手势即可拍照",
-      "ar-SA": "التقاط الصورة بإشارة V"
+      "en-US": "Control with hand gestures",
+      "zh-CN": "用手势控制",
+      "ar-SA": "التحكم بإيماءات اليد"
     },
     "resolution.360": {
       "en-US": "360p · 640 × 360",
@@ -710,6 +788,486 @@ export default {
       "en-US": "This session",
       "zh-CN": "本次会话",
       "ar-SA": "هذه الجلسة"
+    },
+    "group.capture": {
+      "en-US": "Capture",
+      "zh-CN": "拍摄",
+      "ar-SA": "الالتقاط"
+    },
+    "group.video": {
+      "en-US": "Video",
+      "zh-CN": "视频",
+      "ar-SA": "الفيديو"
+    },
+    "group.controls": {
+      "en-US": "Camera controls",
+      "zh-CN": "摄像头控制",
+      "ar-SA": "عناصر تحكم الكاميرا"
+    },
+    "group.auto": {
+      "en-US": "Automatic",
+      "zh-CN": "自动",
+      "ar-SA": "تلقائي"
+    },
+    "style.label": {
+      "en-US": "Style",
+      "zh-CN": "样式",
+      "ar-SA": "النمط"
+    },
+    "style.single": {
+      "en-US": "Single photo",
+      "zh-CN": "单张照片",
+      "ar-SA": "صورة واحدة"
+    },
+    "style.burst": {
+      "en-US": "Burst · 10 photos",
+      "zh-CN": "连拍 · 10 张",
+      "ar-SA": "التقاط متتابع · 10 صور"
+    },
+    "style.strip": {
+      "en-US": "Photo strip · 4 photos",
+      "zh-CN": "照片条 · 4 张",
+      "ar-SA": "شريط صور · 4 صور"
+    },
+    "style.normal": {
+      "en-US": "Normal video",
+      "zh-CN": "普通视频",
+      "ar-SA": "فيديو عادي"
+    },
+    "style.timelapse": {
+      "en-US": "Time-lapse",
+      "zh-CN": "延时摄影",
+      "ar-SA": "فاصل زمني"
+    },
+    "interval.label": {
+      "en-US": "Time-lapse interval",
+      "zh-CN": "延时间隔",
+      "ar-SA": "الفاصل بين اللقطات"
+    },
+    "interval.1": {
+      "en-US": "1 second",
+      "zh-CN": "1 秒",
+      "ar-SA": "ثانية واحدة"
+    },
+    "interval.2": {
+      "en-US": "2 seconds",
+      "zh-CN": "2 秒",
+      "ar-SA": "ثانيتان"
+    },
+    "interval.5": {
+      "en-US": "5 seconds",
+      "zh-CN": "5 秒",
+      "ar-SA": "5 ثوانٍ"
+    },
+    "interval.10": {
+      "en-US": "10 seconds",
+      "zh-CN": "10 秒",
+      "ar-SA": "10 ثوانٍ"
+    },
+    "interval.30": {
+      "en-US": "30 seconds",
+      "zh-CN": "30 秒",
+      "ar-SA": "30 ثانية"
+    },
+    "interval.60": {
+      "en-US": "1 minute",
+      "zh-CN": "1 分钟",
+      "ar-SA": "دقيقة واحدة"
+    },
+    "videoFormat.label": {
+      "en-US": "Video format",
+      "zh-CN": "视频格式",
+      "ar-SA": "صيغة الفيديو"
+    },
+    "videoFormat.auto": {
+      "en-US": "Automatic",
+      "zh-CN": "自动",
+      "ar-SA": "تلقائي"
+    },
+    "videoFormat.webm": {
+      "en-US": "WebM",
+      "zh-CN": "WebM",
+      "ar-SA": "WebM"
+    },
+    "videoFormat.mp4": {
+      "en-US": "MP4",
+      "zh-CN": "MP4",
+      "ar-SA": "MP4"
+    },
+    "bitrate.label": {
+      "en-US": "Video bitrate",
+      "zh-CN": "视频码率",
+      "ar-SA": "معدل بتات الفيديو"
+    },
+    "bitrate.0": {
+      "en-US": "Automatic",
+      "zh-CN": "自动",
+      "ar-SA": "تلقائي"
+    },
+    "bitrate.2": {
+      "en-US": "2 Mbps",
+      "zh-CN": "2 Mbps",
+      "ar-SA": "2 Mbps"
+    },
+    "bitrate.5": {
+      "en-US": "5 Mbps",
+      "zh-CN": "5 Mbps",
+      "ar-SA": "5 Mbps"
+    },
+    "bitrate.10": {
+      "en-US": "10 Mbps",
+      "zh-CN": "10 Mbps",
+      "ar-SA": "10 Mbps"
+    },
+    "bitrate.25": {
+      "en-US": "25 Mbps",
+      "zh-CN": "25 Mbps",
+      "ar-SA": "25 Mbps"
+    },
+    "framerate.label": {
+      "en-US": "Frame rate",
+      "zh-CN": "帧率",
+      "ar-SA": "معدل الإطارات"
+    },
+    "framerate.0": {
+      "en-US": "Automatic",
+      "zh-CN": "自动",
+      "ar-SA": "تلقائي"
+    },
+    "framerate.24": {
+      "en-US": "24 fps",
+      "zh-CN": "24 fps",
+      "ar-SA": "24 fps"
+    },
+    "framerate.30": {
+      "en-US": "30 fps",
+      "zh-CN": "30 fps",
+      "ar-SA": "30 fps"
+    },
+    "framerate.60": {
+      "en-US": "60 fps",
+      "zh-CN": "60 fps",
+      "ar-SA": "60 fps"
+    },
+    "control.zoom": {
+      "en-US": "Zoom",
+      "zh-CN": "变焦",
+      "ar-SA": "التكبير"
+    },
+    "control.exposureCompensation": {
+      "en-US": "Exposure",
+      "zh-CN": "曝光",
+      "ar-SA": "التعريض"
+    },
+    "control.brightness": {
+      "en-US": "Brightness",
+      "zh-CN": "亮度",
+      "ar-SA": "السطوع"
+    },
+    "control.contrast": {
+      "en-US": "Contrast",
+      "zh-CN": "对比度",
+      "ar-SA": "التباين"
+    },
+    "control.saturation": {
+      "en-US": "Saturation",
+      "zh-CN": "饱和度",
+      "ar-SA": "التشبع"
+    },
+    "control.sharpness": {
+      "en-US": "Sharpness",
+      "zh-CN": "锐度",
+      "ar-SA": "الحدة"
+    },
+    "control.colorTemperature": {
+      "en-US": "Colour temperature",
+      "zh-CN": "色温",
+      "ar-SA": "حرارة اللون"
+    },
+    "control.focusDistance": {
+      "en-US": "Focus distance",
+      "zh-CN": "对焦距离",
+      "ar-SA": "مسافة التركيز"
+    },
+    "control.focusMode": {
+      "en-US": "Focus",
+      "zh-CN": "对焦",
+      "ar-SA": "التركيز"
+    },
+    "control.exposureMode": {
+      "en-US": "Exposure mode",
+      "zh-CN": "曝光模式",
+      "ar-SA": "وضع التعريض"
+    },
+    "control.whiteBalanceMode": {
+      "en-US": "White balance",
+      "zh-CN": "白平衡",
+      "ar-SA": "توازن اللون الأبيض"
+    },
+    "control.torch": {
+      "en-US": "Flash light",
+      "zh-CN": "补光灯",
+      "ar-SA": "ضوء الفلاش"
+    },
+    "control.value.continuous": {
+      "en-US": "Automatic",
+      "zh-CN": "自动",
+      "ar-SA": "تلقائي"
+    },
+    "control.value.manual": {
+      "en-US": "Manual",
+      "zh-CN": "手动",
+      "ar-SA": "يدوي"
+    },
+    "control.value.single-shot": {
+      "en-US": "Once",
+      "zh-CN": "单次",
+      "ar-SA": "مرة واحدة"
+    },
+    "control.value.none": {
+      "en-US": "Off",
+      "zh-CN": "关闭",
+      "ar-SA": "إيقاف"
+    },
+    "effect.green": {
+      "en-US": "Green background",
+      "zh-CN": "绿色背景",
+      "ar-SA": "خلفية خضراء"
+    },
+    "effect.sunset": {
+      "en-US": "Sunset background",
+      "zh-CN": "日落背景",
+      "ar-SA": "خلفية الغروب"
+    },
+    "effect.space": {
+      "en-US": "Space background",
+      "zh-CN": "太空背景",
+      "ar-SA": "خلفية الفضاء"
+    },
+    "effect.devil": {
+      "en-US": "Devil horns",
+      "zh-CN": "恶魔角",
+      "ar-SA": "قرون الشيطان"
+    },
+    "effect.crown": {
+      "en-US": "Crown",
+      "zh-CN": "皇冠",
+      "ar-SA": "تاج"
+    },
+    "effect.tears": {
+      "en-US": "Tears",
+      "zh-CN": "眼泪",
+      "ar-SA": "دموع"
+    },
+    "effect.mustache": {
+      "en-US": "Mustache",
+      "zh-CN": "小胡子",
+      "ar-SA": "شارب"
+    },
+    "smile.label": {
+      "en-US": "Take the photo when I smile",
+      "zh-CN": "微笑时自动拍照",
+      "ar-SA": "التقاط الصورة عند ابتسامي"
+    },
+    "smile.hint": {
+      "en-US": "Smile at the camera and hold it for a moment: it works like the round button, with the timer. The face model downloads once.",
+      "zh-CN": "对着摄像头微笑并稍作停留：作用与圆形按钮相同，包括定时器。人脸模型只需下载一次。",
+      "ar-SA": "ابتسم للكاميرا وثبّت الابتسامة لحظة: تعمل مثل الزر الدائري مع المؤقّت. يُنزَّل نموذج الوجه مرة واحدة."
+    },
+    "scan.label": {
+      "en-US": "Scan QR codes and barcodes",
+      "zh-CN": "扫描二维码和条形码",
+      "ar-SA": "مسح رموز QR والباركود"
+    },
+    "scan.hint": {
+      "en-US": "Hold a code in front of the camera. What it says is shown, and a link can be opened. Nothing is uploaded.",
+      "zh-CN": "把二维码放在摄像头前。会显示其内容，链接可以直接打开。不会上传任何内容。",
+      "ar-SA": "ضع الرمز أمام الكاميرا. يظهر ما يحتويه ويمكن فتح الرابط. لا يُرفع شيء."
+    },
+    "scan.title": {
+      "en-US": "Code found",
+      "zh-CN": "发现二维码",
+      "ar-SA": "تم العثور على رمز"
+    },
+    "scan.open": {
+      "en-US": "Open the link",
+      "zh-CN": "打开链接",
+      "ar-SA": "فتح الرابط"
+    },
+    "scan.copy": {
+      "en-US": "Copy",
+      "zh-CN": "复制",
+      "ar-SA": "نسخ"
+    },
+    "scan.copied": {
+      "en-US": "Copied.",
+      "zh-CN": "已复制。",
+      "ar-SA": "تم النسخ."
+    },
+    "shot.copy": {
+      "en-US": "Copy the photo",
+      "zh-CN": "复制照片",
+      "ar-SA": "نسخ الصورة"
+    },
+    "shot.copied": {
+      "en-US": "The photo is copied.",
+      "zh-CN": "照片已复制。",
+      "ar-SA": "تم نسخ الصورة."
+    },
+    "shot.share": {
+      "en-US": "Share",
+      "zh-CN": "分享",
+      "ar-SA": "مشاركة"
+    },
+    "copy.failed": {
+      "en-US": "Could not copy: {message}",
+      "zh-CN": "无法复制：{message}",
+      "ar-SA": "تعذّر النسخ: {message}"
+    },
+    "store.failed": {
+      "en-US": "This shot could not be kept in this browser: {message}",
+      "zh-CN": "无法在此浏览器中保留这张：{message}",
+      "ar-SA": "تعذّر حفظ هذه اللقطة في هذا المتصفح: {message}"
+    },
+    "timelapse.making": {
+      "en-US": "Making the time-lapse video…",
+      "zh-CN": "正在生成延时视频…",
+      "ar-SA": "جارٍ إنشاء فيديو الفاصل الزمني…"
+    },
+    "strip.failed": {
+      "en-US": "The photo strip could not be made: {message}",
+      "zh-CN": "无法生成照片条：{message}",
+      "ar-SA": "تعذّر إنشاء شريط الصور: {message}"
+    },
+    "shots.title": {
+      "en-US": "Shots in this browser",
+      "zh-CN": "此浏览器中的照片和视频",
+      "ar-SA": "اللقطات في هذا المتصفح"
+    },
+    "shots.hint": {
+      "en-US": "Camu keeps your photos and videos in this browser until you delete them.",
+      "zh-CN": "Camu 会把你的照片和视频保留在此浏览器中，直到你删除它们。",
+      "ar-SA": "يحتفظ Camu بصورك ومقاطعك في هذا المتصفح حتى تحذفها."
+    },
+    "shots.delete": {
+      "en-US": "Delete all shots",
+      "zh-CN": "删除所有照片和视频",
+      "ar-SA": "حذف كل اللقطات"
+    },
+    "shots.confirm": {
+      "en-US": "Delete {n} photos and videos kept in this browser? Those that were not saved or downloaded are lost.",
+      "zh-CN": "要删除此浏览器中保留的 {n} 个照片和视频吗？未保存或下载的将会丢失。",
+      "ar-SA": "هل تريد حذف {n} من الصور والمقاطع المحفوظة في هذا المتصفح؟ ما لم يُحفظ أو يُنزَّل سيضيع."
+    },
+    "shots.none": {
+      "en-US": "There are no shots in this browser.",
+      "zh-CN": "此浏览器中没有照片或视频。",
+      "ar-SA": "لا توجد لقطات في هذا المتصفح."
+    },
+    "shots.deleted": {
+      "en-US": "The shots are deleted.",
+      "zh-CN": "已删除。",
+      "ar-SA": "تم الحذف."
+    },
+    "set.photoStyle": {
+      "en-US": "Photo style",
+      "zh-CN": "照片样式",
+      "ar-SA": "نمط الصورة"
+    },
+    "set.videoStyle": {
+      "en-US": "Video style",
+      "zh-CN": "视频样式",
+      "ar-SA": "نمط الفيديو"
+    },
+    "set.interval": {
+      "en-US": "Time-lapse interval",
+      "zh-CN": "延时间隔",
+      "ar-SA": "الفاصل بين اللقطات"
+    },
+    "set.videoFormat": {
+      "en-US": "Video format",
+      "zh-CN": "视频格式",
+      "ar-SA": "صيغة الفيديو"
+    },
+    "set.bitrate": {
+      "en-US": "Video bitrate",
+      "zh-CN": "视频码率",
+      "ar-SA": "معدل بتات الفيديو"
+    },
+    "set.frameRate": {
+      "en-US": "Frame rate",
+      "zh-CN": "帧率",
+      "ar-SA": "معدل الإطارات"
+    },
+    "set.smile": {
+      "en-US": "Take the photo when I smile",
+      "zh-CN": "微笑时自动拍照",
+      "ar-SA": "التقاط الصورة عند ابتسامي"
+    },
+    "set.scan": {
+      "en-US": "Scan QR codes and barcodes",
+      "zh-CN": "扫描二维码和条形码",
+      "ar-SA": "مسح رموز QR والباركود"
+    },
+    "status.sequence": {
+      "en-US": "Taking photos. Press the round button to cancel.",
+      "zh-CN": "正在连续拍照。按圆形按钮取消。",
+      "ar-SA": "جارٍ التقاط الصور. اضغط الزر الدائري للإلغاء."
+    },
+    "effect.group.effects": {
+      "en-US": "Effects",
+      "zh-CN": "特效",
+      "ar-SA": "المؤثرات"
+    },
+    "effect.group.presets": {
+      "en-US": "Presets",
+      "zh-CN": "预设",
+      "ar-SA": "الإعدادات المسبقة"
+    },
+    "preset.import": {
+      "en-US": "Import a preset file",
+      "zh-CN": "导入预设文件",
+      "ar-SA": "استيراد ملف إعداد مسبق"
+    },
+    "preset.export": {
+      "en-US": "Export this effect as a preset file",
+      "zh-CN": "将此特效导出为预设文件",
+      "ar-SA": "تصدير هذا المؤثر كملف إعداد مسبق"
+    },
+    "preset.delete": {
+      "en-US": "Delete this preset",
+      "zh-CN": "删除此预设",
+      "ar-SA": "حذف هذا الإعداد المسبق"
+    },
+    "preset.imported": {
+      "en-US": "The preset “{name}” is added.",
+      "zh-CN": "已添加预设“{name}”。",
+      "ar-SA": "تمت إضافة الإعداد المسبق «{name}»."
+    },
+    "preset.invalid": {
+      "en-US": "This file is not a Camu preset: {message}",
+      "zh-CN": "此文件不是 Camu 预设：{message}",
+      "ar-SA": "هذا الملف ليس إعدادًا مسبقًا لـ Camu: {message}"
+    },
+    "preset.failed": {
+      "en-US": "The preset could not be kept in this browser: {message}",
+      "zh-CN": "无法在此浏览器中保留预设：{message}",
+      "ar-SA": "تعذّر حفظ الإعداد المسبق في هذا المتصفح: {message}"
+    },
+    "preset.confirm": {
+      "en-US": "Delete the preset “{name}”?",
+      "zh-CN": "要删除预设“{name}”吗？",
+      "ar-SA": "هل تريد حذف الإعداد المسبق «{name}»؟"
+    },
+    "preset.deleted": {
+      "en-US": "The preset is deleted.",
+      "zh-CN": "预设已删除。",
+      "ar-SA": "تم حذف الإعداد المسبق."
+    },
+    "preset.exportFailed": {
+      "en-US": "The preset could not be exported: {message}",
+      "zh-CN": "无法导出预设：{message}",
+      "ar-SA": "تعذّر تصدير الإعداد المسبق: {message}"
     }
   },
   "ratios": [
@@ -945,6 +1503,155 @@ export default {
       ]
     },
     {
+      "id": "green",
+      "type": "background",
+      "fill": "color",
+      "color": "#1cc93d"
+    },
+    {
+      "id": "sunset",
+      "type": "background",
+      "fill": "gradient",
+      "colors": [
+        "#ef2142",
+        "#f89520",
+        "#1a1a1b"
+      ]
+    },
+    {
+      "id": "space",
+      "type": "background",
+      "fill": "gradient",
+      "colors": [
+        "#0b0b1a",
+        "#2a1a5e",
+        "#1782db"
+      ]
+    },
+    {
+      "id": "devil",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "triangle",
+          "at": [
+            103
+          ],
+          "dx": -0.04,
+          "dy": -0.05,
+          "size": 0.2,
+          "height": 0.35,
+          "color": "#ef2142"
+        },
+        {
+          "shape": "triangle",
+          "at": [
+            332
+          ],
+          "dx": 0.04,
+          "dy": -0.05,
+          "size": 0.2,
+          "height": 0.35,
+          "color": "#ef2142"
+        }
+      ]
+    },
+    {
+      "id": "crown",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "triangle",
+          "at": [
+            10
+          ],
+          "dx": -0.2,
+          "dy": -0.08,
+          "size": 0.22,
+          "height": 0.3,
+          "color": "#f89520"
+        },
+        {
+          "shape": "triangle",
+          "at": [
+            10
+          ],
+          "dx": 0,
+          "dy": -0.08,
+          "size": 0.24,
+          "height": 0.42,
+          "color": "#f89520"
+        },
+        {
+          "shape": "triangle",
+          "at": [
+            10
+          ],
+          "dx": 0.2,
+          "dy": -0.08,
+          "size": 0.22,
+          "height": 0.3,
+          "color": "#f89520"
+        }
+      ]
+    },
+    {
+      "id": "tears",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "circle",
+          "at": [
+            145
+          ],
+          "size": 0.06,
+          "color": "#1782db",
+          "dy": 0.15,
+          "alpha": 0.8
+        },
+        {
+          "shape": "circle",
+          "at": [
+            374
+          ],
+          "size": 0.06,
+          "color": "#1782db",
+          "dy": 0.15,
+          "alpha": 0.8
+        }
+      ]
+    },
+    {
+      "id": "mustache",
+      "type": "face",
+      "parts": [
+        {
+          "shape": "ellipse",
+          "at": [
+            0
+          ],
+          "dx": -0.1,
+          "dy": -0.03,
+          "size": 0.24,
+          "height": 0.09,
+          "tilt": -0.3,
+          "color": "#1a1a1b"
+        },
+        {
+          "shape": "ellipse",
+          "at": [
+            0
+          ],
+          "dx": 0.1,
+          "dy": -0.03,
+          "size": 0.24,
+          "height": 0.09,
+          "tilt": 0.3,
+          "color": "#1a1a1b"
+        }
+      ]
+    },
+    {
       "id": "mesh",
       "type": "mesh",
       "color": "#1782db",
@@ -958,10 +1665,6 @@ export default {
     "eyeLeft": 468,
     "eyeRight": 473
   },
-  "gesture": {
-    "name": "Victory",
-    "frames": 8
-  },
   "mediapipe": {
     "module": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs",
     "wasm": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm",
@@ -971,5 +1674,179 @@ export default {
       "face": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
       "gesture": "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task"
     }
+  },
+  "styles": {
+    "single": {
+      "kind": "single"
+    },
+    "burst": {
+      "kind": "sequence",
+      "count": 10,
+      "gapMs": 200,
+      "compose": "none"
+    },
+    "strip": {
+      "kind": "sequence",
+      "count": 4,
+      "gapMs": 2000,
+      "compose": "strip"
+    },
+    "normal": {
+      "kind": "video"
+    },
+    "timelapse": {
+      "kind": "timelapse",
+      "playFps": 30
+    }
+  },
+  "modes": {
+    "photo": [
+      "single",
+      "burst",
+      "strip"
+    ],
+    "video": [
+      "normal",
+      "timelapse"
+    ]
+  },
+  "intervals": [
+    1,
+    2,
+    5,
+    10,
+    30,
+    60
+  ],
+  "videoFormats": [
+    "auto",
+    "webm",
+    "mp4"
+  ],
+  "bitrates": [
+    0,
+    2,
+    5,
+    10,
+    25
+  ],
+  "frameRates": [
+    0,
+    24,
+    30,
+    60
+  ],
+  "strip": {
+    "background": "#ffffff",
+    "margin": 0.04
+  },
+  "controls": [
+    {
+      "id": "zoom",
+      "kind": "range"
+    },
+    {
+      "id": "exposureCompensation",
+      "kind": "range"
+    },
+    {
+      "id": "brightness",
+      "kind": "range"
+    },
+    {
+      "id": "contrast",
+      "kind": "range"
+    },
+    {
+      "id": "saturation",
+      "kind": "range"
+    },
+    {
+      "id": "sharpness",
+      "kind": "range"
+    },
+    {
+      "id": "colorTemperature",
+      "kind": "range"
+    },
+    {
+      "id": "focusDistance",
+      "kind": "range"
+    },
+    {
+      "id": "focusMode",
+      "kind": "select"
+    },
+    {
+      "id": "exposureMode",
+      "kind": "select"
+    },
+    {
+      "id": "whiteBalanceMode",
+      "kind": "select"
+    },
+    {
+      "id": "torch",
+      "kind": "toggle"
+    }
+  ],
+  "gestures": [
+    {
+      "name": "Victory",
+      "action": "shutter",
+      "frames": 8
+    },
+    {
+      "name": "Thumb_Up",
+      "action": "mode",
+      "frames": 12
+    },
+    {
+      "name": "Closed_Fist",
+      "action": "stop",
+      "frames": 12
+    }
+  ],
+  "smile": {
+    "names": [
+      "mouthSmileLeft",
+      "mouthSmileRight"
+    ],
+    "threshold": 0.55,
+    "frames": 6
+  },
+  "scanner": {
+    "fallback": "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/+esm",
+    "everyMs": 300,
+    "repeatMs": 4000,
+    "size": 640
+  },
+  "presets": [
+    "presets/pixel-pets.json"
+  ],
+  "presetLimits": {
+    "maxBytes": 8000000,
+    "maxSprites": 64,
+    "maxSprite": 400000,
+    "maxFixed": 8,
+    "maxParts": 40,
+    "maxLooks": 40,
+    "maxOverlays": 12,
+    "minCycle": 30,
+    "landmarks": 478,
+    "blends": [
+      "source-over",
+      "multiply",
+      "screen",
+      "overlay",
+      "soft-light",
+      "hard-light",
+      "lighten",
+      "darken",
+      "color",
+      "hue",
+      "saturation",
+      "luminosity"
+    ]
   }
 };

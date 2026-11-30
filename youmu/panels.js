@@ -374,4 +374,35 @@ function historyData({ app, t, ask, toast, announce }) {
     return panel(t("set.history.label"), t("set.history.hint"), clear);
 }
 
-export const panels = { webgpu, modelList, chatData, bookmarkData, historyData, restoreDefaults, driveUsage, driveReset, progressReset };
+function shotData({ app, t, ask, toast, announce }) {
+    const open = () => new Promise((resolve, reject) => {
+        const request = indexedDB.open(app);
+        request.onupgradeneeded = () => request.result.createObjectStore("shots", { keyPath: "id" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+    const run = async (mode, work) => {
+        const database = await open();
+        try {
+            return await new Promise((resolve, reject) => {
+                const transaction = database.transaction("shots", mode);
+                const request = work(transaction.objectStore("shots"));
+                transaction.oncomplete = () => resolve(request.result);
+                transaction.onerror = () => reject(transaction.error);
+            });
+        } finally { database.close(); }
+    };
+    const count = () => run("readonly", (store) => store.count()).catch(() => 0);
+    const clear = button("trash", t("shots.delete"), "danger");
+    clear.addEventListener("click", async () => {
+        const n = await count();
+        if (!n) return toast(t("shots.none"), { kind: "warning" });
+        if (!(await ask({ text: t("shots.confirm", { n }), ok: t("shots.delete") }))) return;
+        await run("readwrite", (store) => store.clear());
+        announce({ type: "shotsChanged" });
+        toast(t("shots.deleted"));
+    });
+    return panel(t("shots.title"), t("shots.hint"), clear);
+}
+
+export const panels = { webgpu, modelList, chatData, bookmarkData, historyData, shotData, restoreDefaults, driveUsage, driveReset, progressReset };
