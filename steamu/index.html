@@ -10,7 +10,7 @@
 <meta property="og:title" content="Steamu">
 <meta property="og:description" content="Search the games of the Steam store with every filter.">
 <meta property="og:url" content="https://kancamu.site/steamu/">
-<meta property="og:image" content="https://kancamu.site/steamu/preview.png?v=1">
+<meta property="og:image" content="https://kancamu.site/steamu/preview.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,7 +39,7 @@
 <kit-header id="header" menu data-i18n-menu-label="menu.label"></kit-header>
 <kit-sidebar id="sidebar">
   <div class="sidebar-title" data-i18n="filters.title"></div>
-  <div id="filters" class="filters"></div>
+  <div id="filters" class="filters scroll-area"></div>
 </kit-sidebar>
 <div id="main" class="main">
   <div class="toolbar">
@@ -48,14 +48,13 @@
     <select id="sort-select" data-i18n-label="sort.label"></select>
   </div>
   <div id="selected" class="selected hidden"></div>
-  <span id="result-count" class="result-count"></span>
-  <div id="results-area" class="results-area">
+  <div id="results-area" class="results-area scroll-area">
     <div id="results" class="results"></div>
     <button id="more-button" class="more-button hidden" type="button"><span data-i18n="results.more"></span></button>
     <kit-empty id="empty-state" class="hidden" icon="search">
       <div id="offline-box" slot="action" class="offline-box hidden">
         <span id="offline-label" class="offline-label" data-i18n="offline.command"></span>
-        <code id="offline-command" class="offline-command selectable"></code>
+        <div class="code-block" dir="ltr"><pre id="offline-command" class="selectable"></pre></div>
         <button id="offline-copy-button" type="button"><span class="icon icon-copy"></span><span data-i18n="offline.copy"></span></button>
       </div>
       <button id="retry-button" slot="action" class="primary hidden" type="button"><span class="icon icon-refresh"></span><span data-i18n="results.retry"></span></button>

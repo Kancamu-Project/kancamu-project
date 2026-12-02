@@ -153,7 +153,7 @@ Then `mu` in any new terminal: `mu list`, `mu install <tool>`, `mu update`, `mu 
 irm https://kancamu.site/assets/tools/steamu-api/install.ps1 | iex
 ```
 
-Steamu finds the program by itself and shows the command while it is not there. It lives in `C:\Users\<you>\kancamu\steamu`.
+The command downloads the program into a temporary folder, runs it, and deletes it when it stops (Ctrl+C): nothing stays on the computer. Steamu finds the program by itself and shows the command while it is not there.
 
 ## Before a commit
 

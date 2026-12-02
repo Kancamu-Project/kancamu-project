@@ -6,20 +6,20 @@ A web page cannot read the Steam store by itself (the store does not allow it), 
 
 ## Run it (one command)
 
-Open a terminal (in any folder) and paste the command; **it downloads the program and runs it right away**. Steamu looks for the program by itself (every few seconds, on `127.0.0.1:47616`) and connects: you copy no address and no token.
+Open a terminal (in any folder) and paste the command; **it downloads the program, runs it right away, and removes it when you stop it**: nothing stays on your computer. Steamu looks for the program by itself (every few seconds, on `127.0.0.1:47616`) and connects: you copy no address and no token.
 
 ```powershell
 irm https://kancamu.site/assets/tools/steamu-api/install.ps1 | iex
 ```
 
-on Windows (PowerShell). The program lives in `C:\Users\<you>\kancamu\steamu`. Every time, the script first reads `latest.txt` from kancamu.site (the version, and the SHA-256 and address of the program) and then looks in that folder:
+on Windows (PowerShell). Every time, the script:
 
-- the program is there and its SHA-256 is the one of `latest.txt`: it is **run at once**, nothing is downloaded;
-- the program is not there, or its SHA-256 is another one (a new version, or the file was changed): the script downloads it (from kancamu.site, the folder `bin/` of this one), checks that it has the SHA-256 of `latest.txt` (it stops if it has not), keeps it, and **writes the new SHA-256** in `steamu-api.json` beside it (`{ "version", "sha256", "installed" }`);
-- kancamu.site cannot be reached: the program that is there is run, but only if it still has the SHA-256 that `steamu-api.json` says;
-- the program is already running: the script says so and stops.
+- stops at once if steamu-api is already running (Steamu connects to it by itself);
+- reads `latest.txt` from kancamu.site (the version, and the SHA-256 and address of the program);
+- downloads the program (from kancamu.site, the folder `bin/` of this one) into a new folder of the temporary folder of your system (`steamu-<random>`, never in your own folders), checks that it has the SHA-256 of `latest.txt` (it stops and runs nothing if it has not), and runs it;
+- deletes that folder when the program stops (Ctrl+C, or when it ends). A folder that a closed terminal left is deleted by the next run.
 
-The script changes nothing but that folder (no setting, no registry, no PATH). To remove the program, delete the folder `kancamu\steamu`. If you do not want to run a script from the internet, read it first (`irm <address>` without `| iex` shows it), or build the program yourself:
+It changes nothing else: no setting, no registry, no PATH, and no file in your own folders. Nothing is kept between two runs, so there is nothing to update or to remove. If you do not want to run a script from the internet, read it first (`irm <address>` without `| iex` shows it), or build the program yourself:
 
 ## Build it yourself
 
@@ -48,7 +48,7 @@ Options:
 - It asks only `store.steampowered.com` and `api.steampowered.com`, never an address that the page gives. The page chooses only the values of parameters that the program knows (a list), and every value is checked: the country is two letters, the language is one that Steam has, an id is a number, a text is at most 200 characters without control characters.
 - Every text of Steam that is HTML (the description of a game, the requirements, the languages) is turned into plain text; a review loses its BBCode. The page never shows HTML of another maker.
 - It keeps the answers in memory for a short time (a minute for a search, five minutes for a game, ten for the filters), and does not ask Steam for more than 240 requests in five minutes (the store allows 300): after that it answers `429`.
-- It sends Steam nothing but what you searched for. It keeps no account, no cookie, no key, and no record of what you search, and it writes no file.
+- It sends Steam nothing but what you searched for. It keeps no account, no cookie, no key, and no record of what you search, and it writes no file (the script only keeps the program in a temporary folder while it runs).
 
 ## The operations
 

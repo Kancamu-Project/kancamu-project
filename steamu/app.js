@@ -8,11 +8,11 @@ const { element, icon } = components;
 const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
-  "sidebar", "filters", "store-search", "list-select", "sort-select", "selected", "result-count", "results-area", "results", "more-button", "empty-state",
+  "sidebar", "filters", "store-search", "list-select", "sort-select", "selected", "results-area", "results", "more-button", "empty-state",
   "offline-box", "offline-command", "offline-copy-button", "retry-button", "status", "account-button",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { api, steamLanguages, params, excludes, facets, lists, sorts, pageSizes, platformIcons, reviewKinds, reviewFilters, reviewPage, detailTags, settings: { defaults } } = i18n.data;
+const { api, steamLanguages, params, excludes, facets, lists, sorts, pageSizes, platformIcons, reviewKinds, reviewFilters, reviewPage, detailTags, skeletonRows, mediaRatio, settings: { defaults } } = i18n.data;
 const say = components.status(els.status);
 components.drawer({ sidebar: els.sidebar, button: $("menu-button") });
 const preferences = () => settings.get("steamu", defaults);
@@ -36,6 +36,7 @@ const state = {
   loading: false,
   failed: "",
   run: 0,
+  skeleton: false,
   suggested: [],
   app: urlState.get("app"),
 };
@@ -89,7 +90,8 @@ function renderSelected() {
   const chip = (text, remove) => {
     const button = element("button", "chip");
     button.type = "button";
-    button.title = tr("filters.remove", { name: text });
+    button.dataset.tooltip = tr("filters.remove", { name: text });
+    button.setAttribute("aria-label", button.dataset.tooltip);
     button.append(element("span", "", text), icon("close"));
     button.addEventListener("click", remove);
     chips.push(button);
@@ -141,6 +143,7 @@ function checkRow(group, item, index) {
   const label = element("label", "filter-label");
   const box = element("input");
   box.type = "checkbox";
+  box.className = "checkbox";
   box.addEventListener("change", () => toggle(item.param, item.value, box.checked));
   const count = element("span", "filter-count");
   label.append(box, element("span", "filter-name", item.label), count);
@@ -149,8 +152,8 @@ function checkRow(group, item, index) {
   if (exclude) {
     const button = element("button", "square ghost filter-exclude");
     button.type = "button";
-    button.title = tr("filters.exclude", { name: item.label });
-    button.setAttribute("aria-label", button.title);
+    button.dataset.tooltip = tr("filters.exclude", { name: item.label });
+    button.setAttribute("aria-label", button.dataset.tooltip);
     button.append(icon("close"));
     button.addEventListener("click", () => toggle(exclude, item.value, !state.active.get(exclude).has(item.value)));
     row.append(button);
@@ -164,7 +167,7 @@ function buildGroup(group) {
   const body = element("div", "filter-group-body");
   const view = { query: "", expanded: false };
   if (group.type === "range") {
-    const slider = element("input", "price-slider");
+    const slider = element("input", "slider price-slider");
     slider.type = "range";
     slider.min = "0";
     slider.max = String(group.stops.length - 1);
@@ -191,15 +194,12 @@ function buildGroup(group) {
     const list = element("div", "filter-list");
     list.append(...rows);
     if (group.options.length > facets.searchFrom) {
-      const find = element("input");
-      find.type = "search";
-      find.placeholder = tr("filters.find");
-      find.setAttribute("aria-label", tr("filters.find"));
-      find.addEventListener("input", () => {
-        view.query = find.value.trim().toLowerCase();
+      const finder = components.make("search", { "input-id": `find-${group.id}`, placeholder: tr("filters.find"), "aria-label": tr("filters.find") });
+      finder.querySelector("input").addEventListener("input", (event) => {
+        view.query = event.target.value.trim().toLowerCase();
         group.refresh();
       });
-      body.append(find);
+      body.append(finder);
     }
     body.append(list);
     let more = null;
@@ -286,7 +286,9 @@ function platformsNode(platforms) {
     const glyph = platformIcons[name];
     if (!glyph) continue;
     const mark = icon(glyph);
-    mark.title = tr(`platform.${glyph}`);
+    mark.dataset.tooltip = tr(`platform.${glyph}`);
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", mark.dataset.tooltip);
     box.append(mark);
   }
   return box;
@@ -295,7 +297,7 @@ function platformsNode(platforms) {
 function reviewNode(review) {
   if (!review?.label) return element("span");
   const badge = element("span", `badge ${reviewKinds[review.tone] ?? ""}`, review.label);
-  badge.title = review.summary;
+  badge.dataset.tooltip = review.summary;
   return badge;
 }
 
@@ -303,7 +305,7 @@ function rowOf(item) {
   const row = element("button", "result");
   row.type = "button";
   row.setAttribute("aria-label", tr("row.open", { name: item.name }));
-  const capsule = element("div", "result-capsule");
+  const capsule = element("div", "result-capsule aspect-ratio");
   capsule.style.backgroundImage = `url("${item.image}")`;
   const info = element("div", "result-info");
   info.append(element("span", "result-title", item.name));
@@ -321,10 +323,10 @@ function rowOf(item) {
 function renderResults() {
   const connecting = state.phase === "connecting";
   const offline = state.phase === "offline";
-  const searching = state.loading && !state.items.length;
+  const searching = state.phase === "ready" && state.loading && !state.items.length;
   const empty = !state.items.length;
-  els.results.classList.toggle("hidden", empty);
-  els.emptyState.classList.toggle("hidden", !empty || (searching && !state.failed));
+  els.results.classList.toggle("hidden", empty && !searching);
+  els.emptyState.classList.toggle("hidden", !empty || searching);
   els.offlineBox.classList.toggle("hidden", !offline);
   els.retryButton.classList.toggle("hidden", !state.failed);
   if (connecting) {
@@ -340,6 +342,13 @@ function renderResults() {
     els.emptyState.heading = tr("results.none");
     els.emptyState.text = tr("results.noneText");
   }
+  if (searching && !state.skeleton) {
+    els.results.replaceChildren(...Array.from({ length: skeletonRows }, () => element("div", "skeleton result-skeleton")));
+    Object.assign(state, { skeleton: true, rendered: 0 });
+  } else if (!searching && state.skeleton) {
+    els.results.replaceChildren();
+    Object.assign(state, { skeleton: false, rendered: 0 });
+  }
   if (state.rendered > state.items.length) {
     els.results.replaceChildren();
     state.rendered = 0;
@@ -349,8 +358,7 @@ function renderResults() {
   els.moreButton.classList.toggle("hidden", state.items.length >= state.total || !state.items.length);
   els.moreButton.disabled = state.loading;
   const ready = state.phase === "ready" && !state.failed;
-  els.resultCount.textContent = ready ? (searching ? tr("results.loading") : tr("results.count", { count: number(state.total) })) : "";
-  els.resultCount.classList.toggle("hidden", !els.resultCount.textContent);
+  say(ready ? (searching ? tr("results.loading") : tr("results.count", { count: number(state.total) })) : offline ? tr("offline.hint") : "");
 }
 
 async function run(append = false) {
@@ -393,14 +401,12 @@ async function connect() {
   }
   if (info?.name !== api.name) {
     state.phase = "offline";
-    say(tr("offline.hint"));
     renderResults();
     setTimeout(connect, api.pollMs);
     return;
   }
   if (state.phase === "ready") return;
   Object.assign(state, { phase: "ready", info });
-  say(tr("status.ready"));
   popups.toast(tr("offline.connected", { version: info.version }), { kind: "success" });
   try {
     await loadFilters();
@@ -413,7 +419,7 @@ async function connect() {
 
 function section(titleKey, ...nodes) {
   const box = element("div", "detail-section");
-  box.append(element("span", "detail-title", tr(titleKey)), ...nodes);
+  box.append(element("hr", "separator"), element("span", "detail-title", tr(titleKey)), ...nodes);
   return box;
 }
 
@@ -448,43 +454,41 @@ function infoRows(data) {
 
 function mediaNode(data) {
   const slides = [
-    ...data.trailers.map((trailer) => ({ kind: "video", name: trailer.name, thumbnail: trailer.thumbnail, sources: trailer.sources })),
-    ...data.screenshots.map((shot) => ({ kind: "image", thumbnail: shot.thumbnail, full: shot.full })),
+    ...data.trailers.map((trailer) => ({ kind: "video", thumbnail: trailer.thumbnail, sources: trailer.sources })),
+    ...data.screenshots.map((shot) => ({ kind: "image", full: shot.full })),
   ];
-  const box = element("div", "media");
-  const stage = element("div", "media-stage");
-  const strip = element("div", "media-strip");
-  const thumbs = [];
-  const show = (index) => {
-    const slide = slides[index];
+  const box = element("div", "carousel");
+  const track = element("div", "carousel-track");
+  for (const slide of slides) {
+    const item = element("div", "carousel-item aspect-ratio media-item");
+    item.style.setProperty("--ratio", mediaRatio);
     if (slide.kind === "video") {
       const video = element("video", "media-video");
       video.controls = true;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
+      video.preload = "none";
       if (slide.thumbnail) video.poster = slide.thumbnail;
       for (const source of slide.sources) video.append(Object.assign(element("source"), { src: source.url, type: source.type }));
-      stage.replaceChildren(video);
+      item.append(video);
     } else {
-      const picture = element("div", "media-picture");
-      picture.style.backgroundImage = `url("${slide.full}")`;
-      stage.replaceChildren(picture);
+      item.classList.add("media-picture");
+      item.style.backgroundImage = `url("${slide.full}")`;
     }
-    thumbs.forEach((thumb, at) => thumb.classList.toggle("on", at === index));
-  };
-  slides.forEach((slide, index) => {
-    const thumb = element("button", `media-thumb${slide.kind === "video" ? " is-video" : ""}`);
-    thumb.type = "button";
-    thumb.style.backgroundImage = `url("${slide.thumbnail}")`;
-    thumb.setAttribute("aria-label", slide.name || tr("detail.screenshots"));
-    if (slide.kind === "video") thumb.append(icon("play"));
-    thumb.addEventListener("click", () => show(index));
-    thumbs.push(thumb);
-    strip.append(thumb);
-  });
-  box.append(stage, strip);
-  if (slides.length) show(0);
+    track.append(item);
+  }
+  const controls = element("div", "carousel-controls");
+  for (const [direction, glyph] of [["previous", "chevron-left"], ["next", "chevron-right"]]) {
+    const button = element("button", "square");
+    button.type = "button";
+    button.dataset.carousel = direction;
+    button.setAttribute("aria-label", tr(`detail.${direction}`));
+    button.append(icon(glyph));
+    controls.append(button);
+  }
+  box.append(track, controls);
+  if (slides.length) components.carousel(box);
   else box.classList.add("hidden");
   return box;
 }
@@ -501,13 +505,12 @@ function requirementsNode(requirements) {
 }
 
 function reviewCard(review) {
-  const card = element("div", "review");
-  const head = element("div", "review-head");
-  head.append(element("span", `badge ${review.up ? "success" : "error"}`, tr(review.up ? "detail.up" : "detail.down")));
-  head.append(element("span", "review-meta", [tr("detail.hours", { hours: number(Math.round((review.minutes ?? 0) / 6) / 10) }), date(review.created)].join(" · ")));
-  card.append(head, element("span", "review-text selectable", review.text));
   const notes = [review.early && tr("detail.early"), review.free && tr("detail.free"), review.helpful && tr("detail.helpful", { count: number(review.helpful) })].filter(Boolean);
-  if (notes.length) card.append(element("span", "review-meta", notes.join(" · ")));
+  const meta = [tr("detail.hours", { hours: number(Math.round((review.minutes ?? 0) / 6) / 10) }), date(review.created)].join(" · ");
+  const children = [element("span", "review-text selectable", review.text)];
+  if (notes.length) children.push(element("span", "review-meta", notes.join(" · ")));
+  const card = components.make("card", { heading: tr(review.up ? "detail.up" : "detail.down"), description: meta }, children);
+  card.classList.add("review", review.up ? "up" : "down");
   return card;
 }
 
@@ -516,8 +519,8 @@ function reviewsNode(id, summary) {
   const line = element("span", "review-summary");
   if (summary?.label) line.textContent = tr("detail.reviewsSummary", { label: summary.label, positive: number(summary.positive), negative: number(summary.negative) });
   const filter = element("select");
-  filter.setAttribute("aria-label", tr("detail.reviewsFilter"));
   for (const item of reviewFilters) filter.append(option(item.value, tr(`detail.reviews${item.id[0].toUpperCase()}${item.id.slice(1)}`)));
+  const field = components.make("field", { label: tr("detail.reviewsFilter") }, [filter]);
   const list = element("div", "review-list");
   const more = element("button", "hidden");
   more.type = "button";
@@ -546,7 +549,7 @@ function reviewsNode(id, summary) {
   };
   filter.addEventListener("change", () => load(false));
   more.addEventListener("click", () => load(true));
-  box.append(line, filter, list, more);
+  box.append(line, field, list, more);
   load(false);
   return box;
 }
@@ -600,7 +603,9 @@ async function openApp(id, name = "") {
   state.app = String(id);
   writeAddress();
   const box = element("div", "app-detail");
-  box.append(element("span", "hint", tr("detail.loading")));
+  const loading = element("div", "loading-line");
+  loading.append(element("div", "spinner"), element("span", "", tr("detail.loading")));
+  box.append(loading);
   popups.sheet({ title: name, node: box, side: "end" }).then(() => {
     if (state.app === String(id)) {
       state.app = "";
@@ -613,7 +618,8 @@ async function openApp(id, name = "") {
     if (title) title.textContent = data.name;
     box.replaceChildren(...detailNodes(id, data));
   } catch (error) {
-    box.replaceChildren(element("span", "hint", tr("detail.failed", { message: error.message })));
+    popups.toast(tr("detail.failed", { message: error.message }), { kind: "error" });
+    box.closest("dialog")?.close();
   }
 }
 
@@ -695,5 +701,4 @@ i18n.onChange(() => {
 account.bind(els.accountButton);
 renderSelected();
 renderResults();
-say(tr("offline.hint"));
 await connect();
