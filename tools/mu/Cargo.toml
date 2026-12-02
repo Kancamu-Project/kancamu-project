@@ -1,6 +1,6 @@
 [package]
 name = "mu"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Yuxie"]
 description = "The command line of Kancamu: installs, updates, and runs its tools from a terminal"

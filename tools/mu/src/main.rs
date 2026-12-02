@@ -23,7 +23,7 @@ Commands:
   install <tool>...    Download, check, and install tools
   update [tool]...     Update the installed tools (all of them when none is named)
   remove <tool>...     Remove tools
-  run <tool> [args]    Run a tool (`mu <tool>` does the same)
+  run <tool> [args]    Run a tool, and install it first when it is not installed (`mu <tool>` does the same)
   doctor               Check the folder and the connections
   version              The version of mu
   help                 This text
@@ -269,8 +269,11 @@ fn launch(id: &str, arguments: &[String]) -> Done {
     let agent = release::agent();
     let tools = catalog::load(&agent)?;
     let tool = known(&tools, id)?;
+    if !store::load().installed.contains_key(&tool.id) {
+        install(&agent, &tools, id, false)?;
+    }
     let state: State = store::load();
-    let installed = state.installed.get(&tool.id).ok_or_else(|| Failure::Other(format!("{} is not installed: run `mu install {}`", tool.name, tool.id)))?;
+    let installed = state.installed.get(&tool.id).ok_or_else(|| Failure::Other(format!("{} is not installed", tool.name)))?;
     let code = install::launch(tool, installed, arguments)?;
     if code == 0 { Ok(()) } else { std::process::exit(code) }
 }

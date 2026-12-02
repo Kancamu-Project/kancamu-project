@@ -26,7 +26,7 @@ What mu keeps is only what it installed: the folder `kancamu\mu` of your home fo
 | `mu install <tool>...` | Downloads, checks the SHA-256, and installs (`--force` installs again) |
 | `mu update [tool]...` | Updates the named tools, or all the installed ones |
 | `mu remove <tool>...` | Removes tools |
-| `mu run <tool> [args]` | Runs a tool; `mu <tool>` does the same |
+| `mu run <tool> [args]` | Runs a tool, and installs it first when it is not installed; `mu <tool>` does the same |
 | `mu doctor` | Checks the folder and the connections |
 | `mu version` | The version of mu |
 

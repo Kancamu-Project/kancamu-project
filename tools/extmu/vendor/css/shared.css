@@ -188,6 +188,11 @@ a {
     white-space: pre-wrap;
 }
 
+.shared-dialog-code.code-block pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .shared-dialog-actions {
     display: flex;
     justify-content: flex-end;

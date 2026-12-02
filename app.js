@@ -595,6 +595,17 @@ async function showMenu(anchor, project) {
     });
 }
 
+async function showRun(project) {
+    const commands = i18n.data.nativeCommands.map(({ command }) => command.replaceAll("{id}", project.native)).join("\n");
+    if (!(await popups.ask({ title: t("run.title", { name: pickText(project.name) }), text: t("run.text"), code: commands, ok: t("run.copy") }))) return;
+    try {
+        await navigator.clipboard.writeText(commands);
+        popups.toast(t("copied"));
+    } catch {
+        popups.toast(t("copyFailed"), { kind: "error" });
+    }
+}
+
 function createProjectCard(project) {
     const name = pickText(project.name);
     const card = createElement("div", "project");
@@ -636,7 +647,16 @@ function createProjectCard(project) {
     });
 
     const actions = createElement("div", "project-actions");
-    actions.append(open, more);
+    actions.append(open);
+    if (project.native) {
+        const run = createElement("button", "project-run-button");
+        run.title = t("run.button");
+        run.setAttribute("aria-label", run.title);
+        run.appendChild(createGlyph("download"));
+        run.addEventListener("click", () => showRun(project));
+        actions.append(run);
+    }
+    actions.append(more);
 
     const tags = createElement("div", "project-tags");
     tags.append(

@@ -136,9 +136,9 @@ export default {
       "ar-SA": "حوار تنبيه (سؤال)"
     },
     "popups.ask.text": {
-      "en-US": "A dialog with two buttons. It gives true when the user confirms and false when not. ok and cancel change the texts of the buttons, and kind colours the border: red for a deletion.",
-      "zh-CN": "带两个按钮的对话框。用户确认返回 true，否则返回 false。ok 和 cancel 可修改按钮文字，kind 决定边框颜色：删除用红色。",
-      "ar-SA": "مربع حوار بزرين. يعطي true عندما يؤكد المستخدم وfalse عندما لا يؤكد. يغيّر ok وcancel نصَّي الزرين، ويلوّن kind الحدّ: الأحمر للحذف."
+      "en-US": "A dialog with two buttons. It gives true when the user confirms and false when not. ok and cancel change the texts of the buttons, kind colours the border (red for a deletion), and code shows a command or a piece of code in a block that the user can select.",
+      "zh-CN": "带两个按钮的对话框。用户确认返回 true，否则返回 false。ok 和 cancel 可修改按钮文字，kind 决定边框颜色（删除用红色），code 会在对话框中显示可选中的命令或代码。",
+      "ar-SA": "مربع حوار بزرين. يعطي true عندما يؤكد المستخدم وfalse عندما لا يؤكد. يغيّر ok وcancel نصَّي الزرين، ويلوّن kind الحدّ (الأحمر للحذف)، ويعرض code أمرًا أو مقطع كود في كتلة يمكن للمستخدم تحديدها."
     },
     "popups.askText.title": {
       "en-US": "Question with a text",

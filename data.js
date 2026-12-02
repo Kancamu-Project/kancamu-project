@@ -126,6 +126,26 @@ export default {
       "zh-CN": "复制失败",
       "ar-SA": "فشل النسخ"
     },
+    "run.button": {
+      "en-US": "Download",
+      "zh-CN": "下载",
+      "ar-SA": "تنزيل"
+    },
+    "run.title": {
+      "en-US": "Download and open {name}",
+      "zh-CN": "下载并打开 {name}",
+      "ar-SA": "نزّل {name} وافتحه"
+    },
+    "run.text": {
+      "en-US": "Copy and paste this command into PowerShell:",
+      "zh-CN": "复制并粘贴此命令到 PowerShell：",
+      "ar-SA": "انسخ هذا الأمر والصقه في PowerShell:"
+    },
+    "run.copy": {
+      "en-US": "Copy the command",
+      "zh-CN": "复制命令",
+      "ar-SA": "انسخ الأمر"
+    },
     "openNew": {
       "en-US": "Open in new window",
       "zh-CN": "在新窗口打开",
@@ -1748,5 +1768,10 @@ export default {
     "macos-x64": "macOS (Intel)",
     "macos-arm64": "macOS (Apple silicon)"
   },
+  "nativeCommands": [
+    {
+      "command": "& ([scriptblock]::Create((irm https://kancamu.site/tools/mu/run.ps1))) run {id}"
+    }
+  ],
   "storageFolder": "kancamu"
 };

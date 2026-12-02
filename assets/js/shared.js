@@ -518,9 +518,11 @@ function build() {
         form,
         title: part("h2", "shared-dialog-title", form, true),
         text: part("span", "shared-dialog-text", form),
+        code: part("div", "shared-dialog-code code-block", form, true),
         input: part("input", "shared-dialog-input", form, true),
     };
     parts.input.type = "text";
+    part("pre", "selectable", parts.code);
     const actions = part("div", "shared-dialog-actions", form);
     parts.cancel = part("button", "shared-dialog-cancel", actions);
     parts.cancel.type = "button";
@@ -531,7 +533,7 @@ function build() {
     return parts;
 }
 
-async function show({ text = "", title = "", ok, cancel, value = null, single = false, kind = "" }) {
+async function show({ text = "", title = "", code = "", ok, cancel, value = null, single = false, kind = "" }) {
     await load();
     element ??= build();
     const { dialog, form, input } = element;
@@ -541,6 +543,8 @@ async function show({ text = "", title = "", ok, cancel, value = null, single = 
     element.title.classList.toggle("hidden", !title);
     element.text.textContent = text;
     element.text.classList.toggle("hidden", !text);
+    element.code.firstChild.textContent = code;
+    element.code.classList.toggle("hidden", !code);
     element.confirm.firstChild.textContent = ok ?? say("ok");
     element.cancel.firstChild.textContent = cancel ?? say("cancel");
     element.cancel.classList.toggle("hidden", single);
