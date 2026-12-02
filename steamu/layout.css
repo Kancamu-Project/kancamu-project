@@ -84,3 +84,6 @@
   .result { grid-template-columns: calc(var(--unit) * 40) minmax(0, 1fr); }
   .info-list { grid-template-columns: 1fr; }
 }
+
+.result-side [data-tooltip]::after { inset-inline-start: auto; inset-inline-end: 0; top: calc(100% + var(--gap-small)); bottom: auto; transform: none; width: max-content; max-width: calc(var(--unit) * 90); white-space: normal; }
+:root[dir="rtl"] .result-side [data-tooltip]::after { transform: none; }

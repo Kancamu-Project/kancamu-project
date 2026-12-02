@@ -222,7 +222,7 @@
     }
   },
   "note": {
-    "message": "录制时，浏览器会显示一条提示，说明 Extmu 正在调试此标签页。这是读取网络活动的方式，停止后会消失。"
+    "message": "录制时浏览器会显示调试提示条。"
   },
   "failed": {
     "message": "失败"
@@ -234,13 +234,13 @@
     "message": "媒体"
   },
   "media_empty": {
-    "message": "此标签页上还没有找到视频、音频或图片。请播放视频或滚动页面：Extmu 会自动查看页面加载的内容，找到的会显示在这里。"
+    "message": "此标签页还没有找到视频、音频或图片。"
   },
   "media_analyzing": {
     "message": "正在查看页面加载的内容…"
   },
   "media_note": {
-    "message": "Extmu 会自动找出此标签页加载的视频、音频和图片，只保留它们的地址，直到标签页跳转到其他页面或关闭。只下载你有权保存的内容，并遵守网站条款和版权。"
+    "message": "只下载你有权保存的内容。"
   },
   "media_both": {
     "message": "视频和音频"
@@ -691,7 +691,7 @@
     "message": "摘要"
   },
   "summary_note": {
-    "message": "Extmu 会读取此标签页的文字，并用浏览器的 AI（Gemini Nano）写出简短摘要。它在这台电脑上运行：文字不会发送到任何地方。第一次使用时，Chrome 会下载模型，需要一些可用磁盘空间。"
+    "message": "由浏览器的 AI 在本机为此标签页生成简短摘要。"
   },
   "summary_run": {
     "message": "生成摘要"
@@ -778,7 +778,7 @@
     "message": "翻译"
   },
   "translate_note": {
-    "message": "Extmu 会读取此标签页的文字，并用 Chrome 内置的翻译器翻译。它在这台电脑上运行：文字不会发送到任何地方。每个语言对第一次使用时，Chrome 会下载一个小模型。"
+    "message": "在本机翻译此标签页的文字。"
   },
   "translate_target": {
     "message": "翻译成"
@@ -865,12 +865,12 @@
     }
   },
   "translate_timeout": {
-    "message": "浏览器的翻译器没有响应。请重试，或查看 chrome://on-device-internals 确认模型是否就绪。"
+    "message": "浏览器的翻译器没有响应。请重试。"
   },
   "translate_preparing": {
     "message": "正在准备翻译器…"
   },
   "translate_press": {
-    "message": "需要先下载此语言对的模型。请再点一次“翻译”开始下载。"
+    "message": "请再点一次“翻译”以下载模型。"
   }
 }

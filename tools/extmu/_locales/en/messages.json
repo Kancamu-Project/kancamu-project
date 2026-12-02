@@ -222,7 +222,7 @@
     }
   },
   "note": {
-    "message": "While it records, the browser shows a bar that says Extmu is debugging this tab. That is how the network is read, and it goes away when you stop."
+    "message": "The browser shows a debugging bar while it records."
   },
   "failed": {
     "message": "Failed"
@@ -234,13 +234,13 @@
     "message": "Media"
   },
   "media_empty": {
-    "message": "No video, audio, or image was found on this tab yet. Play the video or scroll the page: Extmu looks at what the page loads by itself, and what it finds shows up here."
+    "message": "No video, audio, or image was found on this tab yet."
   },
   "media_analyzing": {
     "message": "Looking at what the page loaded…"
   },
   "media_note": {
-    "message": "Extmu finds the video, audio, and images that this tab loads by itself, and keeps only their addresses, until the tab goes to another page or closes. Download only what you have the right to keep, and respect the terms of the site and the copyright."
+    "message": "Download only what you have the right to keep."
   },
   "media_both": {
     "message": "Video and audio"
@@ -691,7 +691,7 @@
     "message": "Summary"
   },
   "summary_note": {
-    "message": "Extmu reads the text of this tab and writes a short summary with the AI of the browser (Gemini Nano). It runs on this computer: the text is not sent anywhere. The first time, Chrome downloads the model, which needs some free disk space."
+    "message": "A short summary of this tab, made on this computer by the AI of the browser."
   },
   "summary_run": {
     "message": "Summarize"
@@ -778,7 +778,7 @@
     "message": "Translate"
   },
   "translate_note": {
-    "message": "Extmu reads the text of this tab and translates it with the translator that is built into Chrome. It runs on this computer: the text is not sent anywhere. The first time for a pair of languages, Chrome downloads a small model."
+    "message": "Translates the text of this tab on this computer."
   },
   "translate_target": {
     "message": "Translate to"
@@ -865,12 +865,12 @@
     }
   },
   "translate_timeout": {
-    "message": "The translator of the browser did not answer. Try again, or look at chrome://on-device-internals to see whether the model is ready."
+    "message": "The translator of the browser did not answer. Try again."
   },
   "translate_preparing": {
     "message": "Preparing the translator…"
   },
   "translate_press": {
-    "message": "The model for this pair of languages has to be downloaded first. Press Translate once more to start the download."
+    "message": "Press Translate once more to download the model."
   }
 }

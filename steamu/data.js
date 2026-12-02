@@ -477,9 +477,9 @@ export default {
       "ar-SA": "يحتاج Steamu إلى برنامجه"
     },
     "offline.text": {
-      "en-US": "A web page cannot read the Steam store by itself, so Steamu asks a small program on your PC. Paste the command in a terminal: it downloads the program, runs it, and removes it when you stop it, and Steamu connects by itself.",
-      "zh-CN": "网页自己无法读取 Steam 商店，所以 Steamu 会向你电脑上的一个小程序请求数据。把命令粘贴到终端：它会下载并运行该程序，停止后会自动删除，Steamu 会自动连接。",
-      "ar-SA": "لا تستطيع صفحة ويب قراءة متجر Steam بنفسها، لذا يطلب Steamu البيانات من برنامج صغير على حاسوبك. الصق الأمر في الطرفية: ينزّل البرنامج ويشغّله ويحذفه عند إيقافه، ويتصل Steamu تلقائيًا."
+      "en-US": "Paste the command in a terminal to connect Steamu to the Steam store.",
+      "zh-CN": "把命令粘贴到终端，即可让 Steamu 连接 Steam 商店。",
+      "ar-SA": "الصق الأمر في الطرفية لربط Steamu بمتجر Steam."
     },
     "offline.command": {
       "en-US": "Windows (PowerShell)",

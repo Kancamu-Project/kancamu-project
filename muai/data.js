@@ -534,9 +534,9 @@ export default {
       "ar-SA": "ملفات هذا الجهاز"
     },
     "conn.helper.hint": {
-      "en-US": "Paste a command in a terminal. It downloads muai tools and starts it by itself; this window finds it and connects at once. Then choose the project folder here: it is the only folder the AI can use. Only the API models can use it.",
-      "zh-CN": "在终端中粘贴一条命令。它会下载并自动启动 muai tools；此窗口会找到它并立即连接。然后在这里选择项目文件夹：它是 AI 唯一能使用的文件夹。只有 API 模型可以使用它。",
-      "ar-SA": "الصق أمرًا في الطرفية. ينزّل muai tools ويشغّله تلقائيًا؛ وتجده هذه النافذة وتتصل به فورًا. ثم اختر مجلد المشروع هنا: هو المجلد الوحيد الذي يستطيع الذكاء الاصطناعي استخدامه. نماذج API فقط تستطيع استخدامه."
+      "en-US": "Paste a command in a terminal, then choose the project folder here.",
+      "zh-CN": "在终端中粘贴命令，然后在这里选择项目文件夹。",
+      "ar-SA": "الصق أمرًا في الطرفية ثم اختر مجلد المشروع هنا."
     },
     "conn.helperUrl": {
       "en-US": "Address of muai tools",

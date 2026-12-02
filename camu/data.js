@@ -500,9 +500,9 @@ export default {
       "ar-SA": "تعذّر تشغيل الكاميرا: {message}"
     },
     "status.idle": {
-      "en-US": "Start the camera to begin. Nothing is uploaded: your photos and videos stay in this browser until you save them.",
-      "zh-CN": "启动摄像头即可开始。不会上传任何内容：照片和视频在你保存之前只留在此浏览器中。",
-      "ar-SA": "شغّل الكاميرا للبدء. لا يُرفع شيء: تبقى صورك ومقاطعك في هذا المتصفح حتى تحفظها."
+      "en-US": "Start the camera to begin. Nothing is uploaded.",
+      "zh-CN": "开启摄像头开始。不会上传任何内容。",
+      "ar-SA": "شغّل الكاميرا للبدء. لا يُرفع شيء."
     },
     "status.photo": {
       "en-US": "Press Space or the round button to take a photo.",
@@ -730,9 +730,9 @@ export default {
       "ar-SA": "التحكم بإيماءات اليد"
     },
     "gesture.hint": {
-      "en-US": "A V sign takes the photo or starts and stops the recording, with the timer. A thumb up changes between photo and video. A closed fist stops. Hold the sign for a moment. The hand model downloads once.",
-      "zh-CN": "V 手势拍照或开始/停止录制（含定时器）。竖起大拇指切换照片与视频。握拳停止。请稍作停留。手势模型只需下载一次。",
-      "ar-SA": "إشارة V تلتقط الصورة أو تبدأ التسجيل وتوقفه مع المؤقّت. إبهام مرفوع يبدّل بين الصورة والفيديو. قبضة مغلقة توقف. ثبّت الإشارة لحظة. يُنزَّل نموذج اليد مرة واحدة."
+      "en-US": "A V sign takes a photo or records, a thumb up changes the mode, and a closed fist stops.",
+      "zh-CN": "V 手势拍照或录像，竖起大拇指切换模式，握拳停止。",
+      "ar-SA": "علامة V تلتقط صورة أو تسجّل، والإبهام لأعلى يغيّر الوضع، والقبضة توقف."
     },
     "set.ratio": {
       "en-US": "Aspect ratio",
@@ -1070,9 +1070,9 @@ export default {
       "ar-SA": "التقاط الصورة عند ابتسامي"
     },
     "smile.hint": {
-      "en-US": "Smile at the camera and hold it for a moment: it works like the round button, with the timer. The face model downloads once.",
-      "zh-CN": "对着摄像头微笑并稍作停留：作用与圆形按钮相同，包括定时器。人脸模型只需下载一次。",
-      "ar-SA": "ابتسم للكاميرا وثبّت الابتسامة لحظة: تعمل مثل الزر الدائري مع المؤقّت. يُنزَّل نموذج الوجه مرة واحدة."
+      "en-US": "Smile and hold it for a moment to take the photo.",
+      "zh-CN": "微笑并保持片刻即可拍照。",
+      "ar-SA": "ابتسم وثبّت ابتسامتك لحظة لالتقاط الصورة."
     },
     "scan.label": {
       "en-US": "Scan QR codes and barcodes",
