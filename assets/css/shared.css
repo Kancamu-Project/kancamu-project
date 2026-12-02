@@ -752,6 +752,9 @@ select:focus:not(:disabled) {
 .icon-camera { --icon: var(--icon-camera); }
 .icon-record { --icon: var(--icon-record); }
 .icon-timer { --icon: var(--icon-timer); }
+.icon-windows { --icon: var(--icon-windows); }
+.icon-apple { --icon: var(--icon-apple); }
+.icon-linux { --icon: var(--icon-linux); }
 button {
     display: flex;
     justify-content: center;

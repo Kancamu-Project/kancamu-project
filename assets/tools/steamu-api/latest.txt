@@ -1,0 +1,3 @@
+version 0.1.0
+windows-x64 014acb929dd2090f5f7178eb1bb87ac88d3e6e7c4a72eee92fa35a1ebf43af2c https://kancamu.site/assets/tools/steamu-api/bin/steamu-api-windows-x64.exe
+source windows-x64 83434ea97ce1ce3366bd0b0ac1375d406f9c13917c9fbbdf2299a844caa52a32

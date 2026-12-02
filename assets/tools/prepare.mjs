@@ -226,6 +226,60 @@ step("mu", "the command line mu: the program, its checksum, and latest.txt", asy
   console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
 });
 
+const steamu = at("assets/tools/steamu-api");
+step("steamu", "the program of Steamu (steamu-api): the program, its checksum, and latest.txt", async () => {
+  const crate = /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(steamu, "Cargo.toml"), "utf8"))[1];
+  const key = system();
+  const extension = process.platform === "win32" ? ".exe" : "";
+  const name = `steamu-api-${key}${extension}`;
+  const target = path.join(steamu, "bin", name);
+  const latest = readLatest(steamu);
+  const source = sourcesOf(steamu, ["src"], ["Cargo.toml", "Cargo.lock"]);
+  if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) return console.log(`  nothing changed in steamu-api since version ${crate}: the program is kept`);
+
+  const cargo = cargoToolchain();
+  run("cargo", [...cargo, "test", "--locked"], { cwd: steamu });
+  run("cargo", [...cargo, "build", "--release", "--locked"], { cwd: steamu });
+  const built = path.join(steamu, "target", "release", `steamu-api${extension}`);
+  if (!fs.existsSync(built)) throw new Error(`the program is not at ${built}`);
+  fs.mkdirSync(path.join(steamu, "bin"), { recursive: true });
+  fs.copyFileSync(built, target);
+  const digest = sha256(fs.readFileSync(target));
+  writeLatest(steamu, crate, latest, key, name, digest, source);
+  console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
+});
+
+step("extmu", "the browser extension Extmu: its copy of the shared files, its manifest, and its texts", async () => {
+  node(at("assets/tools/extmu-sync.mjs"));
+  const folder = at("assets/tools/extmu");
+  const read = (...parts) => fs.readFileSync(path.join(folder, ...parts), "utf8");
+  const manifest = JSON.parse(read("manifest.json"));
+  const named = [manifest.background.service_worker, manifest.side_panel.default_path, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon)];
+  const missing = named.filter((file) => !fs.existsSync(path.join(folder, file)));
+  if (missing.length) throw new Error(`the manifest of Extmu names files that are not there: ${missing.join(", ")}`);
+  for (const file of fs.readdirSync(folder).filter((name) => name.endsWith(".js"))) {
+    const checked = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: read(file), encoding: "utf8" });
+    if (checked.status !== 0) throw new Error(`${file} of Extmu has a syntax error: ${checked.stderr.split("\n").slice(0, 3).join(" ")}`);
+  }
+  const locales = fs.readdirSync(path.join(folder, "_locales"));
+  const keys = Object.fromEntries(locales.map((locale) => [locale, Object.keys(JSON.parse(read("_locales", locale, "messages.json")))]));
+  for (const locale of locales) {
+    const lacking = keys.en.filter((key) => !keys[locale].includes(key));
+    const extra = keys[locale].filter((key) => !keys.en.includes(key));
+    if (lacking.length || extra.length) throw new Error(`the texts of Extmu in ${locale} differ from English: ${[...lacking, ...extra].join(", ")}`);
+  }
+  const asked = new Set([...(JSON.stringify(manifest).match(/__MSG_(\w+)__/g) ?? []).map((item) => item.slice(6, -2))]);
+  for (const file of fs.readdirSync(folder).filter((name) => /\.(js|html)$/.test(name))) {
+    const code = read(file);
+    for (const match of code.matchAll(/\btext\("([\w.]+)"/g)) asked.add(match[1].replace(/\W/g, "_"));
+    for (const match of code.matchAll(/data-i18n(?:-title|-label|-placeholder)?="([\w.]+)"/g)) asked.add(match[1].replace(/\W/g, "_"));
+  }
+  for (const match of read("views.js").matchAll(/\bt\("([\w.]+)"/g)) asked.add(match[1].replace(/\W/g, "_"));
+  const absent = [...asked].filter((key) => !keys.en.includes(key));
+  if (absent.length) throw new Error(`Extmu asks for texts that do not exist: ${absent.join(", ")}`);
+  console.log(`  ${keys.en.length} texts in ${locales.length} languages, ${named.length} files named by the manifest`);
+});
+
 step("report", "what is ready to commit", async () => {
   const lines = git("status", "--short", "-uall").split("\n").filter(Boolean);
   const large = changed().filter((file) => fs.existsSync(at(file)) && fs.statSync(at(file)).size > 20 * 1048576);

@@ -26,6 +26,7 @@ Plain HTML, CSS, and JavaScript. No framework, no build step, no special server.
 | Gallemu | A gallery of the images and videos in the user's Drive | `gallemu/` |
 | Guyonmu | Short posts, replies, likes, and follows (the server is a Cloudflare Worker with a D1 database, `assets/tools/guyonmu/`) | `guyonmu/` |
 | Spotimu | A music player for the audio files in the user's Drive | `spotimu/` |
+| Steamu | Searches the games of the Steam store with the filters of the store (the tags, the price, the number of players, the features, the controller, the accessibility, the Steam Deck, the system, and the language), sorts and lists them like the store, and opens a game with its trailers, screenshots, requirements, and reviews; the data comes from `steamu-api`, a small Rust program that runs on the computer | `steamu/` |
 | muJS | Lessons that teach JavaScript, with an editor that runs the code in a sandbox and checks it with tests; the progress is kept on the user's account | `mujs/` |
 | Lingomu | Short lessons that teach the words of a language (hearts, XP, daily goal, streak); the progress is kept on the user's account | `lingomu/` |
 | Studiomu | Removes the background of an image or a video, upscales it (x2 and x4) with models that run on the graphics card (WebGPU), compresses it (quality, format, size; the video with WebCodecs), and converts it between many formats (images, animated GIFs, videos, and audio); the tools are in its sidebar | `studiomu/` |
@@ -63,7 +64,7 @@ assets/          Shared assets, in folders
   images/        The images that are content of the site (the splash screen): WebP, compressed, with the original beside each as <name>_raw; splash.webp and icons.png are the sprites (see assets/tools/sprites.mjs), the single files stay
   icons/         icons.js: every SVG icon of the apps, in one file (universal names); shared.js makes a variable --icon-<name> of each
 favicon.png      Site icon
-assets/tools/    What helps to make the project: og-cards.mjs makes the preview.png of the main website and of every app from their cards (node assets/tools/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; muai-helper/ is the Rust program that lets muAI work with the files of one folder of your PC (one command in a terminal downloads and runs it, and muAI connects by itself: see its README), with its install scripts, its programs (`bin/`), and the workflow that builds them for every system (`.github/workflows/muai-helper-release.yml`); sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node assets/tools/sprites.mjs); seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node assets/tools/seo.mjs); repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node assets/tools/repo-card.mjs); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (mu)); desktop/ is the website in its own window (Tauri, Rust), which can install the native ArtCraft apps (see Desktop app); camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node assets/tools/camu-pixel-pets.mjs); prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the desktop app (see Before a commit); auth/ is the sign-in with GitHub (a Cloudflare Worker) that keeps the client secret a static site cannot keep (see its README); guyonmu/ is the server of Guyonmu (a Cloudflare Worker with a D1 database; see its README)
+assets/tools/    What helps to make the project: og-cards.mjs makes the preview.png of the main website and of every app from their cards (node assets/tools/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; muai-helper/ is the Rust program that lets muAI work with the files of one folder of your PC (one command in a terminal downloads and runs it, and muAI connects by itself: see its README), with its install scripts, its programs (`bin/`), and the workflow that builds them for every system (`.github/workflows/muai-helper-release.yml`); sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node assets/tools/sprites.mjs); seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node assets/tools/seo.mjs); repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node assets/tools/repo-card.mjs); extmu/ is the browser extension Extmu, which records the network activity of a tab and saves it as HAR, JSON, or CSV (see its README; extmu-sync.mjs copies the shared look into it); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (mu)); desktop/ is the website in its own window (Tauri, Rust), which can install the native ArtCraft apps (see Desktop app); camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node assets/tools/camu-pixel-pets.mjs); prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the desktop app (see Before a commit); auth/ is the sign-in with GitHub (a Cloudflare Worker) that keeps the client secret a static site cannot keep (see its README); guyonmu/ is the server of Guyonmu (a Cloudflare Worker with a D1 database; see its README)
 preview.png      Open Graph image (1200x630): the card of the main website, which is its splash screen (node assets/tools/og-cards.mjs kancamu), made again when the splash changes, with the number after ?v= raised in the og:image of index.html
 RULES.md         Project rules
 assetmu/         Assetmu: shows every asset (colours, icons, fonts, sizes, files) and the colour and icon of each app
@@ -79,6 +80,7 @@ drivemu/         File storage on GitHub
 gallemu/        Gallery of the images and videos of the Drive (reads the Drive, read only)
 guyonmu/        Social app of short posts, with images (when R2 is on), edits, quotes, pinned posts, an Explore page (who to follow and trending tags), a banner of new posts, endless scrolling, drafts, profile tabs (posts, replies, likes), lists of followers, replies, likes, reposts, saved posts, links to share, notifications, blocks, mutes, and reports for the moderators (the posts, likes, reposts, saves, and follows are on the server of assets/tools/guyonmu, signed in with the GitHub account of the account app; opens on the timeline, the address keeps ?tab, ?user, ?post, ?q)
 spotimu/        Music player for the audio files of the Drive (reads the Drive, read only)
+steamu/         The search of the Steam store (reads it through steamu-api, a program on the computer; nothing is kept but the country of the prices and the number of results)
 mujs/           JavaScript lessons (units, lessons and tests are in data.js; the code runs in a sandboxed frame, sandbox.js; the progress is in the mujs folder)
 lingomu/        Language lessons (courses, units and lessons are in data.js; the progress is in the lingomu folder)
 studiomu/       Images and videos in the browser (nothing is uploaded), four tools in a sidebar: convert (an image to PNG, JPEG, WebP, GIF, BMP, ICO, or PDF; a video to MP4, WebM, GIF, MP3, M4A, WAV, Opus, or one frame as an image; an animated GIF to MP4 or WebM; an audio file to MP3, M4A, WAV, or Opus; encoders in convert.js), compress (an image is made again as WebP, JPEG, or PNG at the quality and the size that the user chooses, and the result is seen at once; a video is made again with WebCodecs and written as MP4 (H.264) or WebM (VP9), with its audio, at the quality, resolution, and frame rate that the user chooses), remove the background (RMBG 1.4, BiRefNet lite, MODNet) and upscale (Swin2SR, x2 and x4, a tile at a time); images and videos (frame by frame, saved as WebM, MP4, GIF or a ZIP of PNG frames; a removed background is transparent, white, black or any colour); can take a file from the Drive and save the result to it; every tool has its own model, chosen in the page or in the account app
@@ -129,6 +131,10 @@ To try the site that is on your PC in the window, change `url` of the window and
 
 There is no workflow for the app: `node assets/tools/prepare.mjs` (see Before a commit) tests it, builds it, and makes the installer of Windows (2 MB, needs `tauri-cli`, see the README of that folder) and puts it in `assets/tools/desktop/bin/` with its SHA-256 in `latest.txt`, and then it is committed with the rest (see the README of that folder).
 
+## Browser extension (Extmu)
+
+`Extmu` records the network activity of a tab and saves it as HAR (the file that the DevTools of every browser open), JSON, or CSV. It is a Manifest V3 extension for Chrome, Edge, Brave, and the other Chromium browsers, in `assets/tools/extmu/` (see its README): open `chrome://extensions`, turn on Developer mode, press Load unpacked, and choose that folder. Nothing leaves the browser.
+
 ## Command line (mu)
 
 `mu` installs, updates, and runs the tools of Kancamu from a terminal (the native ArtCraft apps, Kancamu Desktop, and the muAI helper). It is a Rust program in `assets/tools/mu/` (see its README), separate from the desktop app. One command installs it (Windows, PowerShell):
@@ -138,6 +144,16 @@ irm https://kancamu.site/assets/tools/mu/install.ps1 | iex
 ```
 
 Then `mu` in any new terminal: `mu list`, `mu install <tool>`, `mu update`, `mu run <tool>`, `mu self-update`, and more (`mu help`). It lives in `C:\Users\<you>\mu`.
+
+## Program of Steamu (steamu-api)
+
+`steamu-api` gives Steamu the data of the Steam store: a web page cannot read the store by itself, so Steamu asks this small Rust program on the computer, in `assets/tools/steamu-api/` (see its README). One command downloads it, checks it, and runs it (Windows, PowerShell):
+
+```powershell
+irm https://kancamu.site/assets/tools/steamu-api/install.ps1 | iex
+```
+
+Steamu finds the program by itself and shows the command while it is not there. It lives in `C:\Users\<you>\kancamu\steamu`.
 
 ## Before a commit
 
@@ -154,9 +170,10 @@ It makes everything that has to be made before a change is committed and pushed,
 5. `previews`: the preview card of each app whose files changed, the card of the website (`preview.png`), and the image of the repository (`.github/social-preview.png`). When a card is different from the one of the last commit, the number after `?v=` in its `og:image` is raised once (so a second run does not raise it again). `--all` makes the card of every app.
 6. `desktop`: tests the desktop app, builds its installer, and writes it, its SHA-256, and `latest.txt`. If nothing in the app changed since the version in `latest.txt`, the program is kept (no new installer in the history); `--force` builds it again. To make a new version, raise `version` in `Cargo.toml` and in `tauri.conf.json`.
 7. `mu`: tests the command line mu, builds it, and writes it, its SHA-256, and `latest.txt` in `assets/tools/mu/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-8. `report`: what changed, and a warning for a file bigger than 20 MB.
+8. `steamu`: tests steamu-api, builds it, and writes it, its SHA-256, and `latest.txt` in `assets/tools/steamu-api/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+9. `report`: what changed, and a warning for a file bigger than 20 MB.
 
-`--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6 and 7 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai-helper, which needs one machine for each system.
+`--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai-helper, which needs one machine for each system.
 
 ## Files that are never committed
 

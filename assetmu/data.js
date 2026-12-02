@@ -157,6 +157,7 @@ export default {
   "icons": [
     "alert",
     "archive",
+    "apple",
     "arrow-down",
     "arrow-up",
     "audio",
@@ -188,6 +189,7 @@ export default {
     "image",
     "info",
     "layers",
+    "linux",
     "list",
     "lock",
     "logo-drivemu",
@@ -221,6 +223,7 @@ export default {
     "video",
     "volume",
     "warning",
+    "windows",
     "zap",
     "camera",
     "record",

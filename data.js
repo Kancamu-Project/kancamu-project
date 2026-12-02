@@ -452,6 +452,11 @@ export default {
       "en-US": "Social",
       "zh-CN": "社交",
       "ar-SA": "اجتماعي"
+    },
+    "games": {
+      "en-US": "Games",
+      "zh-CN": "游戏",
+      "ar-SA": "الألعاب"
     }
   },
   "projects": [
@@ -778,6 +783,32 @@ export default {
       "alternatives": [
         "Windows Camera",
         "Photo Booth"
+      ]
+    },
+    {
+      "id": "steamu",
+      "name": {
+        "en-US": "Stea{highlight}"
+      },
+      "description": {
+        "en-US": "Search the games of the Steam store with every filter.",
+        "zh-CN": "用全部筛选条件搜索 Steam 商店的游戏。",
+        "ar-SA": "ابحث في ألعاب متجر Steam بكل المرشحات."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "steamu/",
+      "icon": "steamu/favicon.png",
+      "color": "#1782db",
+      "tags": [
+        "official",
+        "games"
+      ],
+      "alternatives": [
+        "Steam Store",
+        "SteamDB"
       ]
     },
     {
@@ -1554,7 +1585,7 @@ export default {
   },
   "iconSprite": {
     "file": "assets/images/icons.webp",
-    "width": 224,
+    "width": 272,
     "height": 144,
     "cells": {
       "kancamu": [
@@ -1657,18 +1688,23 @@ export default {
         48,
         16
       ],
-      "deckcraft": [
+      "steamu": [
         80,
         0,
         48
       ],
-      "effectcraft": [
+      "deckcraft": [
         128,
         0,
         48
       ],
-      "filmcraft": [
+      "effectcraft": [
         176,
+        0,
+        48
+      ],
+      "filmcraft": [
+        224,
         0,
         48
       ],
@@ -1688,17 +1724,17 @@ export default {
         48
       ],
       "wordcraft": [
+        224,
+        48,
+        48
+      ],
+      "tracedraw": [
         80,
         96,
         48
       ],
-      "tracedraw": [
-        128,
-        96,
-        48
-      ],
       "pdfcraft": [
-        176,
+        128,
         96,
         48
       ]
