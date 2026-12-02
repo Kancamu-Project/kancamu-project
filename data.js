@@ -398,8 +398,11 @@ export default {
     }
   },
   "tagColors": {
+    "ai": "blue",
     "official": "yellow",
     "mobile": "blue",
+    "installable": "blue",
+    "beta": "red",
     "education": "green"
   },
   "tags": {
@@ -462,6 +465,16 @@ export default {
       "en-US": "Mobile",
       "zh-CN": "移动端",
       "ar-SA": "للجوال"
+    },
+    "installable": {
+      "en-US": "Installable",
+      "zh-CN": "可安装",
+      "ar-SA": "قابل للتثبيت"
+    },
+    "beta": {
+      "en-US": "Beta",
+      "zh-CN": "测试版",
+      "ar-SA": "تجريبي"
     },
     "education": {
       "en-US": "Education",
@@ -632,7 +645,8 @@ export default {
       "tags": [
         "official",
         "mobile",
-        "social"
+        "social",
+        "beta"
       ],
       "alternatives": [
         "X",
@@ -798,7 +812,8 @@ export default {
         "official",
         "mobile",
         "creative",
-        "video"
+        "video",
+        "beta"
       ],
       "alternatives": [
         "Windows Camera",
@@ -824,11 +839,41 @@ export default {
       "color": "#1782db",
       "tags": [
         "official",
-        "games"
+        "games",
+        "beta"
       ],
       "alternatives": [
         "Steam Store",
         "SteamDB"
+      ]
+    },
+    {
+      "id": "fontmu",
+      "name": {
+        "en-US": "Font{highlight}"
+      },
+      "description": {
+        "en-US": "Search free fonts and try them with your own text.",
+        "zh-CN": "搜索免费字体，并用你自己的文字试用。",
+        "ar-SA": "ابحث عن خطوط مجانية وجرّبها بنصك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "fontmu/",
+      "icon": "fontmu/favicon.png",
+      "color": "#f89520",
+      "tags": [
+        "official",
+        "mobile",
+        "design",
+        "creative",
+        "beta"
+      ],
+      "alternatives": [
+        "Google Fonts",
+        "Fontsource"
       ]
     },
     {
@@ -1030,7 +1075,8 @@ export default {
       "color": "#1782db",
       "tags": [
         "official",
-        "tools"
+        "tools",
+        "installable"
       ],
       "alternatives": [],
       "page": "downloads",
@@ -1056,7 +1102,8 @@ export default {
       "tags": [
         "office",
         "design",
-        "productivity"
+        "productivity",
+        "installable"
       ],
       "alternatives": [
         "Microsoft PowerPoint",
@@ -1085,7 +1132,8 @@ export default {
       "color": "#e0368f",
       "tags": [
         "video",
-        "creative"
+        "creative",
+        "installable"
       ],
       "alternatives": [
         "Adobe After Effects"
@@ -1112,7 +1160,8 @@ export default {
       "color": "#8b5cf6",
       "tags": [
         "video",
-        "creative"
+        "creative",
+        "installable"
       ],
       "alternatives": [
         "Adobe Premiere Pro",
@@ -1140,7 +1189,8 @@ export default {
       "color": "#1f9d55",
       "tags": [
         "office",
-        "productivity"
+        "productivity",
+        "installable"
       ],
       "alternatives": [
         "Microsoft Excel",
@@ -1168,7 +1218,8 @@ export default {
       "color": "#2f7bf5",
       "tags": [
         "design",
-        "creative"
+        "creative",
+        "installable"
       ],
       "alternatives": [
         "Adobe Photoshop"
@@ -1195,7 +1246,8 @@ export default {
       "color": "#e8573f",
       "tags": [
         "design",
-        "creative"
+        "creative",
+        "installable"
       ],
       "alternatives": [
         "Adobe Illustrator"
@@ -1222,7 +1274,8 @@ export default {
       "color": "#3b5bdb",
       "tags": [
         "office",
-        "productivity"
+        "productivity",
+        "installable"
       ],
       "alternatives": [
         "Microsoft Word",
@@ -1276,7 +1329,8 @@ export default {
       "color": "#b70228",
       "tags": [
         "office",
-        "tools"
+        "tools",
+        "installable"
       ],
       "alternatives": [
         "Adobe Acrobat"
@@ -1668,44 +1722,49 @@ export default {
         32,
         16
       ],
-      "hashmu": [
+      "fontmu": [
         32,
+        32,
+        16
+      ],
+      "hashmu": [
+        48,
         32,
         16
       ],
       "searchmu": [
-        48,
+        64,
         32,
         16
       ],
       "homu": [
-        64,
-        32,
-        16
-      ],
-      "youmu": [
         0,
         48,
         16
       ],
-      "assetmu": [
+      "youmu": [
         16,
         48,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         32,
         48,
         16
       ],
-      "muai": [
+      "kitmu": [
         48,
         48,
         16
       ],
-      "kancamu-desktop": [
+      "muai": [
         64,
         48,
+        16
+      ],
+      "kancamu-desktop": [
+        0,
+        64,
         16
       ],
       "steamu": [

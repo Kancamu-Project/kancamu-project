@@ -482,9 +482,14 @@ export default {
       "ar-SA": "الصق الأمر في الطرفية لربط Steamu بمتجر Steam."
     },
     "offline.command": {
-      "en-US": "Windows (PowerShell)",
-      "zh-CN": "Windows（PowerShell）",
-      "ar-SA": "Windows (PowerShell)"
+      "en-US": "Show the command",
+      "zh-CN": "显示命令",
+      "ar-SA": "اعرض الأمر"
+    },
+    "offline.paste": {
+      "en-US": "Copy and paste this command into PowerShell:",
+      "zh-CN": "复制并粘贴此命令到 PowerShell：",
+      "ar-SA": "انسخ هذا الأمر والصقه في PowerShell:"
     },
     "offline.copy": {
       "en-US": "Copy the command",

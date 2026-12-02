@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fontmu — Search free fonts and try them with your own text.</title>
+<meta name="description" content="Search free fonts and try them with your own text.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Fontmu">
+<meta property="og:description" content="Search free fonts and try them with your own text.">
+<meta property="og:url" content="https://kancamu.site/fontmu/">
+<meta property="og:image" content="https://kancamu.site/fontmu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fontmu: Search free fonts and try them with your own text.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/fontmu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Fontmu","url":"https://kancamu.site/fontmu/","description":"Search free fonts and try them with your own text.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/fontmu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Fontmu</h1>
+  <p>Search free fonts and try them with your own text.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header" menu data-i18n-menu-label="menu.label"></kit-header>
+<kit-sidebar id="sidebar">
+  <div class="sidebar-title" data-i18n="filters.title"></div>
+  <div id="filters" class="filters scroll-area"></div>
+</kit-sidebar>
+<div id="main" class="main">
+  <div class="toolbar">
+    <kit-search input-id="font-search" data-i18n-placeholder="search" data-i18n-label="search.label"></kit-search>
+    <select id="sort-select" data-i18n-label="sort.label"></select>
+  </div>
+  <div class="sample-bar">
+    <input id="sample-input" class="sample-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="sample.placeholder" data-i18n-label="sample.label">
+    <input id="size-slider" class="slider size-slider" type="range" min="4" max="30" step="1" data-i18n-label="size.label">
+  </div>
+  <div id="selected" class="selected hidden"></div>
+  <div id="fonts-area" class="fonts-area scroll-area">
+    <div id="fonts" class="fonts"></div>
+    <div id="sentinel" class="sentinel"></div>
+    <kit-empty id="empty-state" class="hidden" icon="file-text">
+      <button id="retry-button" slot="action" class="primary hidden" type="button"><span class="icon icon-refresh"></span><span data-i18n="results.retry"></span></button>
+    </kit-empty>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>

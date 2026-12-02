@@ -9,7 +9,7 @@ const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
   "sidebar", "filters", "store-search", "list-select", "sort-select", "selected", "results-area", "results", "more-button", "empty-state",
-  "offline-box", "offline-command", "offline-copy-button", "retry-button", "status", "account-button",
+  "offline-button", "retry-button", "status", "account-button",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
 const { api, steamLanguages, params, excludes, facets, lists, sorts, pageSizes, platformIcons, reviewKinds, reviewFilters, reviewPage, detailTags, skeletonRows, mediaRatio, settings: { defaults } } = i18n.data;
@@ -327,7 +327,7 @@ function renderResults() {
   const empty = !state.items.length;
   els.results.classList.toggle("hidden", empty && !searching);
   els.emptyState.classList.toggle("hidden", !empty || searching);
-  els.offlineBox.classList.toggle("hidden", !offline);
+  els.offlineButton.classList.toggle("hidden", !offline);
   els.retryButton.classList.toggle("hidden", !state.failed);
   if (connecting) {
     els.emptyState.heading = tr("offline.waiting");
@@ -623,6 +623,16 @@ async function openApp(id, name = "") {
   }
 }
 
+async function showCommand() {
+  if (!(await popups.ask({ title: tr("offline.title"), text: tr("offline.paste"), code: api.command, ok: tr("offline.copy") }))) return;
+  try {
+    await navigator.clipboard.writeText(api.command);
+    popups.toast(tr("offline.copied"));
+  } catch (error) {
+    popups.toast(error.message, { kind: "error" });
+  }
+}
+
 function suggestionsOf() {
   return state.suggested;
 }
@@ -651,7 +661,6 @@ function fillSelects() {
 
 els.storeSearch.value = state.term;
 fillSelects();
-els.offlineCommand.textContent = api.command;
 autocomplete.attach(els.storeSearch, { suggestions: suggestionsOf });
 els.storeSearch.addEventListener("input", () => {
   if (refreshing) return;
@@ -675,14 +684,7 @@ els.sortSelect.addEventListener("change", () => {
 });
 els.moreButton.addEventListener("click", () => run(true));
 els.retryButton.addEventListener("click", () => run());
-els.offlineCopyButton.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(api.command);
-    popups.toast(tr("offline.copied"));
-  } catch (error) {
-    popups.toast(error.message, { kind: "error" });
-  }
-});
+els.offlineButton.addEventListener("click", showCommand);
 new IntersectionObserver((entries) => {
   if (entries.some((entry) => entry.isIntersecting) && !state.loading && state.items.length < state.total) run(true);
 }, { root: els.resultsArea, rootMargin: "0px 0px 400px 0px" }).observe(els.moreButton);
@@ -693,7 +695,6 @@ settings.onChange("steamu", defaults, () => {
 });
 i18n.onChange(() => {
   fillSelects();
-  els.offlineCommand.textContent = api.command;
   if (state.phase === "ready") loadFilters().then(() => run());
   else renderResults();
 });
