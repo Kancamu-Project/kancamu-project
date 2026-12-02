@@ -1,0 +1,876 @@
+{
+  "name": {
+    "message": "Extmu"
+  },
+  "description": {
+    "message": "يسجّل نشاط الشبكة لعلامة تبويب ويحفظه بصيغة HAR أو JSON أو CSV. لا يغادر شيء متصفحك."
+  },
+  "record_start": {
+    "message": "تسجيل"
+  },
+  "record_stop": {
+    "message": "إيقاف"
+  },
+  "clear": {
+    "message": "مسح"
+  },
+  "export_har": {
+    "message": "HAR"
+  },
+  "export_json": {
+    "message": "JSON"
+  },
+  "export_csv": {
+    "message": "CSV"
+  },
+  "export_label": {
+    "message": "تصدير"
+  },
+  "session_none": {
+    "message": "لم يُسجَّل شيء بعد"
+  },
+  "session_closed": {
+    "message": "(أُغلقت علامة التبويب)"
+  },
+  "session_remove": {
+    "message": "إزالة هذا التسجيل"
+  },
+  "summary": {
+    "message": "$COUNT$ طلبًا · $SIZE$",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      },
+      "SIZE": {
+        "content": "$2"
+      }
+    }
+  },
+  "filter_search": {
+    "message": "تصفية حسب العنوان أو الاسم"
+  },
+  "type_all": {
+    "message": "كل الأنواع"
+  },
+  "type_document": {
+    "message": "المستندات"
+  },
+  "type_xhr": {
+    "message": "XHR و fetch"
+  },
+  "type_script": {
+    "message": "السكربتات"
+  },
+  "type_style": {
+    "message": "الأنماط"
+  },
+  "type_image": {
+    "message": "الصور"
+  },
+  "type_media": {
+    "message": "الوسائط"
+  },
+  "type_font": {
+    "message": "الخطوط"
+  },
+  "type_socket": {
+    "message": "WebSocket"
+  },
+  "type_other": {
+    "message": "أخرى"
+  },
+  "status_all": {
+    "message": "كل الحالات"
+  },
+  "status_2xx": {
+    "message": "2xx نجاح"
+  },
+  "status_3xx": {
+    "message": "3xx إعادة توجيه"
+  },
+  "status_4xx": {
+    "message": "4xx خطأ من العميل"
+  },
+  "status_5xx": {
+    "message": "5xx خطأ من الخادم"
+  },
+  "status_failed": {
+    "message": "فشل"
+  },
+  "bodies_label": {
+    "message": "محتوى الاستجابات"
+  },
+  "bodies_none": {
+    "message": "عدم حفظ المحتوى"
+  },
+  "bodies_text": {
+    "message": "حفظ المحتوى النصي"
+  },
+  "bodies_all": {
+    "message": "حفظ كل المحتوى"
+  },
+  "col_status": {
+    "message": "الحالة"
+  },
+  "col_method": {
+    "message": "الطريقة"
+  },
+  "col_name": {
+    "message": "الاسم"
+  },
+  "col_type": {
+    "message": "النوع"
+  },
+  "col_size": {
+    "message": "الحجم"
+  },
+  "col_time": {
+    "message": "الزمن"
+  },
+  "detail_headers": {
+    "message": "الترويسات"
+  },
+  "detail_request": {
+    "message": "الطلب"
+  },
+  "detail_response": {
+    "message": "الاستجابة"
+  },
+  "detail_timing": {
+    "message": "التوقيت"
+  },
+  "detail_close": {
+    "message": "إغلاق"
+  },
+  "detail_general": {
+    "message": "عام"
+  },
+  "detail_requestHeaders": {
+    "message": "ترويسات الطلب"
+  },
+  "detail_responseHeaders": {
+    "message": "ترويسات الاستجابة"
+  },
+  "detail_noBody": {
+    "message": "لم يُحفظ محتوى لهذا الطلب."
+  },
+  "detail_noPayload": {
+    "message": "لم يرسل هذا الطلب محتوى."
+  },
+  "detail_binary": {
+    "message": "هذا المحتوى ثنائي ($SIZE$). احفظه لفتحه.",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "detail_copyUrl": {
+    "message": "نسخ العنوان"
+  },
+  "detail_copyCurl": {
+    "message": "نسخ كأمر cURL"
+  },
+  "detail_saveBody": {
+    "message": "حفظ المحتوى"
+  },
+  "detail_cached": {
+    "message": "من الذاكرة المؤقتة"
+  },
+  "copied": {
+    "message": "تم النسخ."
+  },
+  "timing_blocked": {
+    "message": "في الانتظار"
+  },
+  "timing_dns": {
+    "message": "بحث DNS"
+  },
+  "timing_connect": {
+    "message": "الاتصال"
+  },
+  "timing_ssl": {
+    "message": "TLS"
+  },
+  "timing_send": {
+    "message": "الإرسال"
+  },
+  "timing_wait": {
+    "message": "انتظار الخادم"
+  },
+  "timing_receive": {
+    "message": "التنزيل"
+  },
+  "timing_total": {
+    "message": "الإجمالي"
+  },
+  "empty_idle": {
+    "message": "لا توجد طلبات بعد. افتح الصفحة المطلوبة ثم اضغط «تسجيل»."
+  },
+  "empty_recording": {
+    "message": "جارٍ التسجيل. استخدم الصفحة أو أعد تحميلها وستظهر طلباتها هنا."
+  },
+  "empty_filtered": {
+    "message": "لا يوجد طلب يطابق عوامل التصفية."
+  },
+  "error_attach": {
+    "message": "تعذّر بدء التسجيل: $MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "note": {
+    "message": "أثناء التسجيل يعرض المتصفح شريطًا يفيد بأن Extmu يفحص علامة التبويب هذه. هذه هي طريقة قراءة الشبكة، ويختفي عند الإيقاف."
+  },
+  "failed": {
+    "message": "فشل"
+  },
+  "tab_network": {
+    "message": "الشبكة"
+  },
+  "tab_media": {
+    "message": "الوسائط"
+  },
+  "media_empty": {
+    "message": "لم يُعثر على فيديو أو صوت أو صورة في علامة التبويب هذه بعد. شغّل الفيديو أو مرّر الصفحة: يفحص Extmu ما تحمّله الصفحة تلقائيًا، وما يجده يظهر هنا."
+  },
+  "media_analyzing": {
+    "message": "جارٍ فحص ما حمّلته الصفحة…"
+  },
+  "media_note": {
+    "message": "يعثر Extmu تلقائيًا على الفيديو والصوت والصور التي تحمّلها علامة التبويب هذه، ولا يحتفظ إلا بعناوينها، حتى تنتقل علامة التبويب إلى صفحة أخرى أو تُغلق. نزّل فقط ما يحق لك الاحتفاظ به، والتزم بشروط الموقع وحقوق النشر."
+  },
+  "media_both": {
+    "message": "فيديو وصوت"
+  },
+  "media_video": {
+    "message": "فيديو فقط"
+  },
+  "media_audio": {
+    "message": "صوت فقط"
+  },
+  "media_image": {
+    "message": "صورة"
+  },
+  "media_live": {
+    "message": "بث مباشر"
+  },
+  "media_liveNote": {
+    "message": "لا يمكن تنزيل بث مباشر."
+  },
+  "media_download": {
+    "message": "تنزيل"
+  },
+  "media_cancel": {
+    "message": "إلغاء"
+  },
+  "media_progress": {
+    "message": "$DONE$ من $TOTAL$",
+    "placeholders": {
+      "DONE": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "media_segments": {
+    "message": "الملف $PART$ من $PARTS$: القطعة $DONE$ من $COUNT$",
+    "placeholders": {
+      "PART": {
+        "content": "$1"
+      },
+      "PARTS": {
+        "content": "$2"
+      },
+      "DONE": {
+        "content": "$3"
+      },
+      "COUNT": {
+        "content": "$4"
+      }
+    }
+  },
+  "media_saved": {
+    "message": "تم الحفظ: $NAME$",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_failed": {
+    "message": "فشل التنزيل: $MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_drm": {
+    "message": "هذا الفيديو محمي (DRM) ولا يمكن تنزيله."
+  },
+  "media_separate": {
+    "message": "تعذّر دمج الفيديو والصوت في ملف واحد، لذا حُفظا في ملفين."
+  },
+  "media_quality": {
+    "message": "$HEIGHT$p",
+    "placeholders": {
+      "HEIGHT": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_analyzeFailed": {
+    "message": "تعذّرت قراءة وسائط $HOST$: $MESSAGE$",
+    "placeholders": {
+      "HOST": {
+        "content": "$1"
+      },
+      "MESSAGE": {
+        "content": "$2"
+      }
+    }
+  },
+  "cookie_name": {
+    "message": "الاسم"
+  },
+  "cookie_value": {
+    "message": "القيمة"
+  },
+  "cookie_domain": {
+    "message": "النطاق"
+  },
+  "cookie_path": {
+    "message": "المسار"
+  },
+  "cookie_expires": {
+    "message": "تنتهي"
+  },
+  "cookie_flags": {
+    "message": "العلامات"
+  },
+  "messages_direction": {
+    "message": "الاتجاه"
+  },
+  "messages_data": {
+    "message": "البيانات"
+  },
+  "messages_time": {
+    "message": "الزمن"
+  },
+  "filter_invert": {
+    "message": "عكس"
+  },
+  "filter_more": {
+    "message": "مزيد من عوامل التصفية"
+  },
+  "filter_hideData": {
+    "message": "إخفاء عناوين data"
+  },
+  "filter_hideExtensions": {
+    "message": "إخفاء عناوين الإضافات"
+  },
+  "filter_thirdParty": {
+    "message": "طلبات الأطراف الثالثة فقط"
+  },
+  "type_manifest": {
+    "message": "ملفات البيان"
+  },
+  "type_wasm": {
+    "message": "Wasm"
+  },
+  "opt_keepLog": {
+    "message": "الاحتفاظ بالسجل"
+  },
+  "opt_disableCache": {
+    "message": "تعطيل الذاكرة المؤقتة"
+  },
+  "opt_throttle": {
+    "message": "تحديد السرعة"
+  },
+  "opt_clearCache": {
+    "message": "مسح ذاكرة المتصفح المؤقتة"
+  },
+  "cache_cleared": {
+    "message": "تم مسح ذاكرة المتصفح المؤقتة."
+  },
+  "throttle_none": {
+    "message": "بلا تحديد"
+  },
+  "throttle_offline": {
+    "message": "غير متصل"
+  },
+  "throttle_slow3g": {
+    "message": "3G بطيء"
+  },
+  "throttle_fast3g": {
+    "message": "3G سريع"
+  },
+  "throttle_4g": {
+    "message": "4G"
+  },
+  "toolbar_search": {
+    "message": "بحث"
+  },
+  "toolbar_block": {
+    "message": "حظر الطلبات"
+  },
+  "search_placeholder": {
+    "message": "بحث في العناوين والترويسات والمحتوى"
+  },
+  "search_case": {
+    "message": "مطابقة حالة الأحرف"
+  },
+  "search_regex": {
+    "message": "تعبير نمطي"
+  },
+  "search_none": {
+    "message": "لا توجد نتائج."
+  },
+  "search_more": {
+    "message": "تُعرض أول $COUNT$ نتيجة فقط.",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "where_url": {
+    "message": "العنوان"
+  },
+  "where_requestHeader": {
+    "message": "ترويسة الطلب"
+  },
+  "where_responseHeader": {
+    "message": "ترويسة الاستجابة"
+  },
+  "where_requestBody": {
+    "message": "محتوى الطلب"
+  },
+  "where_responseBody": {
+    "message": "محتوى الاستجابة"
+  },
+  "where_message": {
+    "message": "رسالة"
+  },
+  "block_add": {
+    "message": "حظر"
+  },
+  "block_placeholder": {
+    "message": "عنوان، مثل *.example.com/*"
+  },
+  "block_empty": {
+    "message": "لا توجد عناوين محظورة."
+  },
+  "block_remove": {
+    "message": "إلغاء الحظر"
+  },
+  "block_note": {
+    "message": "يفشل الطلب المحظور ويظهر باللون الأحمر في القائمة. يُحظر أثناء التسجيل."
+  },
+  "import_label": {
+    "message": "استيراد ملف HAR"
+  },
+  "import_done": {
+    "message": "تم الاستيراد: $NAME$",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_invalid": {
+    "message": "هذا الملف ليس ملف HAR: $MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "col_initiator": {
+    "message": "المُنشئ"
+  },
+  "col_waterfall": {
+    "message": "الشلال الزمني"
+  },
+  "columns_title": {
+    "message": "الأعمدة"
+  },
+  "sum_requests": {
+    "message": "$COUNT$ طلبًا",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_transferred": {
+    "message": "$SIZE$ منقولة",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_resources": {
+    "message": "$SIZE$ موارد",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_finish": {
+    "message": "الانتهاء: $TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_dcl": {
+    "message": "DOMContentLoaded: $TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_load": {
+    "message": "Load: $TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "detail_payload": {
+    "message": "الحمولة"
+  },
+  "detail_preview": {
+    "message": "معاينة"
+  },
+  "detail_initiator": {
+    "message": "المُنشئ"
+  },
+  "detail_cookies": {
+    "message": "ملفات تعريف الارتباط"
+  },
+  "detail_messages": {
+    "message": "الرسائل"
+  },
+  "header_raw": {
+    "message": "خام"
+  },
+  "header_parsed": {
+    "message": "مُحلَّل"
+  },
+  "payload_query": {
+    "message": "معاملات سلسلة الاستعلام"
+  },
+  "payload_form": {
+    "message": "بيانات النموذج"
+  },
+  "payload_body": {
+    "message": "حمولة الطلب"
+  },
+  "preview_none": {
+    "message": "لا توجد معاينة لهذه الاستجابة."
+  },
+  "initiator_type": {
+    "message": "النوع"
+  },
+  "initiator_stack": {
+    "message": "مكدس الاستدعاءات"
+  },
+  "initiator_none": {
+    "message": "لم يُسجَّل مكدس استدعاءات."
+  },
+  "cookies_request": {
+    "message": "ملفات تعريف الارتباط في الطلب"
+  },
+  "cookies_response": {
+    "message": "ملفات تعريف الارتباط في الاستجابة"
+  },
+  "cookies_none": {
+    "message": "لا توجد ملفات تعريف ارتباط."
+  },
+  "cookie_blocked": {
+    "message": "محظور: $REASON$",
+    "placeholders": {
+      "REASON": {
+        "content": "$1"
+      }
+    }
+  },
+  "messages_none": {
+    "message": "لا توجد رسائل."
+  },
+  "size_serviceWorker": {
+    "message": "(عامل الخدمة)"
+  },
+  "size_disk": {
+    "message": "(ذاكرة القرص المؤقتة)"
+  },
+  "size_memory": {
+    "message": "(ذاكرة الوصول المؤقتة)"
+  },
+  "size_prefetch": {
+    "message": "(ذاكرة الجلب المسبق)"
+  },
+  "ctx_open": {
+    "message": "فتح في علامة تبويب جديدة"
+  },
+  "ctx_url": {
+    "message": "نسخ عنوان الرابط"
+  },
+  "ctx_requestHeaders": {
+    "message": "نسخ ترويسات الطلب"
+  },
+  "ctx_responseHeaders": {
+    "message": "نسخ ترويسات الاستجابة"
+  },
+  "ctx_response": {
+    "message": "نسخ الاستجابة"
+  },
+  "ctx_curlBash": {
+    "message": "نسخ كأمر cURL (bash)"
+  },
+  "ctx_curlCmd": {
+    "message": "نسخ كأمر cURL (cmd)"
+  },
+  "ctx_powershell": {
+    "message": "نسخ كأمر PowerShell"
+  },
+  "ctx_fetch": {
+    "message": "نسخ كـ fetch"
+  },
+  "ctx_node": {
+    "message": "نسخ كـ Node.js fetch"
+  },
+  "ctx_har": {
+    "message": "نسخ كـ HAR"
+  },
+  "ctx_allCurl": {
+    "message": "نسخ الكل كأوامر cURL (bash)"
+  },
+  "ctx_allHar": {
+    "message": "نسخ الكل كـ HAR"
+  },
+  "ctx_save": {
+    "message": "حفظ الاستجابة باسم…"
+  },
+  "ctx_replay": {
+    "message": "إعادة إرسال الطلب"
+  },
+  "ctx_blockUrl": {
+    "message": "حظر هذا العنوان"
+  },
+  "ctx_blockDomain": {
+    "message": "حظر هذا النطاق"
+  },
+  "replay_done": {
+    "message": "أُعيد إرسال الطلب."
+  },
+  "replay_failed": {
+    "message": "تعذّرت إعادة إرسال الطلب: $MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "replay_needsRecording": {
+    "message": "سجّل علامة التبويب أولًا: لا يمكن إعادة إرسال الطلب إلا من علامة تبويب قيد التسجيل."
+  },
+  "tab_summary": {
+    "message": "ملخص"
+  },
+  "summary_note": {
+    "message": "يقرأ Extmu نص علامة التبويب هذه ويكتب ملخصًا قصيرًا بذكاء المتصفح الاصطناعي (Gemini Nano). يعمل على هذا الحاسوب: لا يُرسل النص إلى أي مكان. في المرة الأولى ينزّل Chrome النموذج، وهذا يحتاج إلى مساحة قرص فارغة."
+  },
+  "summary_run": {
+    "message": "لخّص"
+  },
+  "summary_cancel": {
+    "message": "إلغاء"
+  },
+  "summary_type_key_points": {
+    "message": "النقاط الرئيسية"
+  },
+  "summary_type_tldr": {
+    "message": "باختصار"
+  },
+  "summary_ready": {
+    "message": "جاهز."
+  },
+  "summary_downloadNeeded": {
+    "message": "في المرة الأولى ينزّل Chrome نموذج الذكاء الاصطناعي. اضغط «لخّص» للبدء."
+  },
+  "summary_downloading": {
+    "message": "جارٍ تنزيل نموذج المتصفح… $PERCENT$%",
+    "placeholders": {
+      "PERCENT": {
+        "content": "$1"
+      }
+    }
+  },
+  "summary_reading": {
+    "message": "جارٍ قراءة الصفحة…"
+  },
+  "summary_writing": {
+    "message": "جارٍ كتابة الملخص…"
+  },
+  "summary_part": {
+    "message": "جارٍ تلخيص الجزء $PART$ من $PARTS$…",
+    "placeholders": {
+      "PART": {
+        "content": "$1"
+      },
+      "PARTS": {
+        "content": "$2"
+      }
+    }
+  },
+  "summary_unsupported": {
+    "message": "لا يحتوي هذا المتصفح على مُلخِّص مدمج. يحتاج إلى Chrome 138 أو أحدث على حاسوب."
+  },
+  "summary_unavailable": {
+    "message": "لا يستطيع هذا الحاسوب تشغيل مُلخِّص المتصفح (يحتاج إلى ذاكرة كافية ومساحة قرص فارغة)."
+  },
+  "summary_unreadable": {
+    "message": "لا يمكن قراءة هذه الصفحة (صفحات المتصفح ومتجره مغلقة أمام الإضافات)."
+  },
+  "summary_empty": {
+    "message": "لا يوجد نص كافٍ في هذه الصفحة لتلخيصه."
+  },
+  "summary_failed": {
+    "message": "فشل التلخيص: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_filter": {
+    "message": "النوع"
+  },
+  "media_filter_all": {
+    "message": "كل الأنواع"
+  },
+  "media_filter_video": {
+    "message": "فيديو"
+  },
+  "media_filter_audio": {
+    "message": "صوت"
+  },
+  "media_filter_image": {
+    "message": "صور"
+  },
+  "media_noMatch": {
+    "message": "لم يُعثر على شيء من هذا النوع في علامة التبويب هذه."
+  },
+  "tab_translate": {
+    "message": "ترجمة"
+  },
+  "translate_note": {
+    "message": "يقرأ Extmu نص علامة التبويب هذه ويترجمه بالمترجم المدمج في Chrome. يعمل على هذا الحاسوب: لا يُرسل النص إلى أي مكان. في المرة الأولى لكل زوج من اللغات ينزّل Chrome نموذجًا صغيرًا."
+  },
+  "translate_target": {
+    "message": "ترجمة إلى"
+  },
+  "translate_run": {
+    "message": "ترجم"
+  },
+  "translate_cancel": {
+    "message": "إلغاء"
+  },
+  "translate_reading": {
+    "message": "جارٍ قراءة الصفحة…"
+  },
+  "translate_detecting": {
+    "message": "جارٍ تحديد لغة الصفحة…"
+  },
+  "translate_downloading": {
+    "message": "جارٍ تنزيل نموذج المتصفح… $PERCENT$%",
+    "placeholders": {
+      "PERCENT": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_progress": {
+    "message": "تمت ترجمة $DONE$ من $TOTAL$ فقرات…",
+    "placeholders": {
+      "DONE": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_done": {
+    "message": "تمت الترجمة من $FROM$ إلى $TO$.",
+    "placeholders": {
+      "FROM": {
+        "content": "$1"
+      },
+      "TO": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_same": {
+    "message": "الصفحة بلغة $LANGUAGE$ بالفعل.",
+    "placeholders": {
+      "LANGUAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_unknown": {
+    "message": "لم يستطع Extmu تحديد لغة هذه الصفحة."
+  },
+  "translate_unsupported": {
+    "message": "لا يحتوي هذا المتصفح على مترجم مدمج. يحتاج إلى Chrome 138 أو أحدث على حاسوب."
+  },
+  "translate_unavailable": {
+    "message": "لا يستطيع هذا المتصفح الترجمة من $FROM$ إلى $TO$.",
+    "placeholders": {
+      "FROM": {
+        "content": "$1"
+      },
+      "TO": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_unreadable": {
+    "message": "لا يمكن قراءة هذه الصفحة (صفحات المتصفح ومتجره مغلقة أمام الإضافات)."
+  },
+  "translate_empty": {
+    "message": "لا يوجد نص في هذه الصفحة لترجمته."
+  },
+  "translate_failed": {
+    "message": "فشلت الترجمة: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_timeout": {
+    "message": "لم يستجب مترجم المتصفح. حاول مرة أخرى، أو افتح chrome://on-device-internals لترى هل النموذج جاهز."
+  },
+  "translate_preparing": {
+    "message": "جارٍ تجهيز المترجم…"
+  },
+  "translate_press": {
+    "message": "يجب تنزيل نموذج هذا الزوج من اللغات أولًا. اضغط «ترجم» مرة أخرى لبدء التنزيل."
+  }
+}

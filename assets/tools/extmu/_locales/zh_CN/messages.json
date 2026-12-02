@@ -1,0 +1,876 @@
+{
+  "name": {
+    "message": "Extmu"
+  },
+  "description": {
+    "message": "录制标签页的网络活动，并保存为 HAR、JSON 或 CSV。任何内容都不会离开你的浏览器。"
+  },
+  "record_start": {
+    "message": "录制"
+  },
+  "record_stop": {
+    "message": "停止"
+  },
+  "clear": {
+    "message": "清除"
+  },
+  "export_har": {
+    "message": "HAR"
+  },
+  "export_json": {
+    "message": "JSON"
+  },
+  "export_csv": {
+    "message": "CSV"
+  },
+  "export_label": {
+    "message": "导出"
+  },
+  "session_none": {
+    "message": "尚未录制任何内容"
+  },
+  "session_closed": {
+    "message": "（标签页已关闭）"
+  },
+  "session_remove": {
+    "message": "移除此录制"
+  },
+  "summary": {
+    "message": "$COUNT$ 个请求 · $SIZE$",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      },
+      "SIZE": {
+        "content": "$2"
+      }
+    }
+  },
+  "filter_search": {
+    "message": "按地址或名称筛选"
+  },
+  "type_all": {
+    "message": "所有类型"
+  },
+  "type_document": {
+    "message": "文档"
+  },
+  "type_xhr": {
+    "message": "XHR 和 fetch"
+  },
+  "type_script": {
+    "message": "脚本"
+  },
+  "type_style": {
+    "message": "样式"
+  },
+  "type_image": {
+    "message": "图片"
+  },
+  "type_media": {
+    "message": "媒体"
+  },
+  "type_font": {
+    "message": "字体"
+  },
+  "type_socket": {
+    "message": "WebSocket"
+  },
+  "type_other": {
+    "message": "其他"
+  },
+  "status_all": {
+    "message": "所有状态"
+  },
+  "status_2xx": {
+    "message": "2xx 成功"
+  },
+  "status_3xx": {
+    "message": "3xx 重定向"
+  },
+  "status_4xx": {
+    "message": "4xx 客户端错误"
+  },
+  "status_5xx": {
+    "message": "5xx 服务器错误"
+  },
+  "status_failed": {
+    "message": "失败"
+  },
+  "bodies_label": {
+    "message": "响应正文"
+  },
+  "bodies_none": {
+    "message": "不保留正文"
+  },
+  "bodies_text": {
+    "message": "保留文本正文"
+  },
+  "bodies_all": {
+    "message": "保留所有正文"
+  },
+  "col_status": {
+    "message": "状态"
+  },
+  "col_method": {
+    "message": "方法"
+  },
+  "col_name": {
+    "message": "名称"
+  },
+  "col_type": {
+    "message": "类型"
+  },
+  "col_size": {
+    "message": "大小"
+  },
+  "col_time": {
+    "message": "时间"
+  },
+  "detail_headers": {
+    "message": "标头"
+  },
+  "detail_request": {
+    "message": "请求"
+  },
+  "detail_response": {
+    "message": "响应"
+  },
+  "detail_timing": {
+    "message": "耗时"
+  },
+  "detail_close": {
+    "message": "关闭"
+  },
+  "detail_general": {
+    "message": "常规"
+  },
+  "detail_requestHeaders": {
+    "message": "请求标头"
+  },
+  "detail_responseHeaders": {
+    "message": "响应标头"
+  },
+  "detail_noBody": {
+    "message": "没有为此请求保留正文。"
+  },
+  "detail_noPayload": {
+    "message": "此请求没有发送正文。"
+  },
+  "detail_binary": {
+    "message": "此正文是二进制数据（$SIZE$）。请保存后打开。",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "detail_copyUrl": {
+    "message": "复制地址"
+  },
+  "detail_copyCurl": {
+    "message": "复制为 cURL"
+  },
+  "detail_saveBody": {
+    "message": "保存正文"
+  },
+  "detail_cached": {
+    "message": "来自缓存"
+  },
+  "copied": {
+    "message": "已复制。"
+  },
+  "timing_blocked": {
+    "message": "排队"
+  },
+  "timing_dns": {
+    "message": "DNS 查询"
+  },
+  "timing_connect": {
+    "message": "连接"
+  },
+  "timing_ssl": {
+    "message": "TLS"
+  },
+  "timing_send": {
+    "message": "发送"
+  },
+  "timing_wait": {
+    "message": "等待服务器"
+  },
+  "timing_receive": {
+    "message": "下载"
+  },
+  "timing_total": {
+    "message": "总计"
+  },
+  "empty_idle": {
+    "message": "还没有请求。打开要录制的页面，然后按“录制”。"
+  },
+  "empty_recording": {
+    "message": "正在录制。使用页面或刷新页面，请求会显示在这里。"
+  },
+  "empty_filtered": {
+    "message": "没有符合筛选条件的请求。"
+  },
+  "error_attach": {
+    "message": "无法开始录制：$MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "note": {
+    "message": "录制时，浏览器会显示一条提示，说明 Extmu 正在调试此标签页。这是读取网络活动的方式，停止后会消失。"
+  },
+  "failed": {
+    "message": "失败"
+  },
+  "tab_network": {
+    "message": "网络"
+  },
+  "tab_media": {
+    "message": "媒体"
+  },
+  "media_empty": {
+    "message": "此标签页上还没有找到视频、音频或图片。请播放视频或滚动页面：Extmu 会自动查看页面加载的内容，找到的会显示在这里。"
+  },
+  "media_analyzing": {
+    "message": "正在查看页面加载的内容…"
+  },
+  "media_note": {
+    "message": "Extmu 会自动找出此标签页加载的视频、音频和图片，只保留它们的地址，直到标签页跳转到其他页面或关闭。只下载你有权保存的内容，并遵守网站条款和版权。"
+  },
+  "media_both": {
+    "message": "视频和音频"
+  },
+  "media_video": {
+    "message": "仅视频"
+  },
+  "media_audio": {
+    "message": "仅音频"
+  },
+  "media_image": {
+    "message": "图片"
+  },
+  "media_live": {
+    "message": "直播流"
+  },
+  "media_liveNote": {
+    "message": "无法下载直播流。"
+  },
+  "media_download": {
+    "message": "下载"
+  },
+  "media_cancel": {
+    "message": "取消"
+  },
+  "media_progress": {
+    "message": "$DONE$ / $TOTAL$",
+    "placeholders": {
+      "DONE": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "media_segments": {
+    "message": "第 $PART$ / $PARTS$ 个文件：第 $DONE$ / $COUNT$ 段",
+    "placeholders": {
+      "PART": {
+        "content": "$1"
+      },
+      "PARTS": {
+        "content": "$2"
+      },
+      "DONE": {
+        "content": "$3"
+      },
+      "COUNT": {
+        "content": "$4"
+      }
+    }
+  },
+  "media_saved": {
+    "message": "已保存：$NAME$",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_failed": {
+    "message": "下载失败：$MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_drm": {
+    "message": "此视频受保护（DRM），无法下载。"
+  },
+  "media_separate": {
+    "message": "视频和音频无法合并为一个文件，因此保存为两个文件。"
+  },
+  "media_quality": {
+    "message": "$HEIGHT$p",
+    "placeholders": {
+      "HEIGHT": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_analyzeFailed": {
+    "message": "无法读取 $HOST$ 的媒体：$MESSAGE$",
+    "placeholders": {
+      "HOST": {
+        "content": "$1"
+      },
+      "MESSAGE": {
+        "content": "$2"
+      }
+    }
+  },
+  "cookie_name": {
+    "message": "名称"
+  },
+  "cookie_value": {
+    "message": "值"
+  },
+  "cookie_domain": {
+    "message": "域"
+  },
+  "cookie_path": {
+    "message": "路径"
+  },
+  "cookie_expires": {
+    "message": "过期时间"
+  },
+  "cookie_flags": {
+    "message": "标记"
+  },
+  "messages_direction": {
+    "message": "方向"
+  },
+  "messages_data": {
+    "message": "数据"
+  },
+  "messages_time": {
+    "message": "时间"
+  },
+  "filter_invert": {
+    "message": "反向"
+  },
+  "filter_more": {
+    "message": "更多筛选"
+  },
+  "filter_hideData": {
+    "message": "隐藏 data 地址"
+  },
+  "filter_hideExtensions": {
+    "message": "隐藏扩展地址"
+  },
+  "filter_thirdParty": {
+    "message": "仅第三方请求"
+  },
+  "type_manifest": {
+    "message": "清单"
+  },
+  "type_wasm": {
+    "message": "Wasm"
+  },
+  "opt_keepLog": {
+    "message": "保留日志"
+  },
+  "opt_disableCache": {
+    "message": "停用缓存"
+  },
+  "opt_throttle": {
+    "message": "节流"
+  },
+  "opt_clearCache": {
+    "message": "清除浏览器缓存"
+  },
+  "cache_cleared": {
+    "message": "浏览器缓存已清除。"
+  },
+  "throttle_none": {
+    "message": "不节流"
+  },
+  "throttle_offline": {
+    "message": "离线"
+  },
+  "throttle_slow3g": {
+    "message": "慢速 3G"
+  },
+  "throttle_fast3g": {
+    "message": "快速 3G"
+  },
+  "throttle_4g": {
+    "message": "4G"
+  },
+  "toolbar_search": {
+    "message": "搜索"
+  },
+  "toolbar_block": {
+    "message": "拦截请求"
+  },
+  "search_placeholder": {
+    "message": "在地址、标头和正文中搜索"
+  },
+  "search_case": {
+    "message": "区分大小写"
+  },
+  "search_regex": {
+    "message": "正则表达式"
+  },
+  "search_none": {
+    "message": "没有结果。"
+  },
+  "search_more": {
+    "message": "只显示前 $COUNT$ 个结果。",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "where_url": {
+    "message": "地址"
+  },
+  "where_requestHeader": {
+    "message": "请求标头"
+  },
+  "where_responseHeader": {
+    "message": "响应标头"
+  },
+  "where_requestBody": {
+    "message": "请求正文"
+  },
+  "where_responseBody": {
+    "message": "响应正文"
+  },
+  "where_message": {
+    "message": "消息"
+  },
+  "block_add": {
+    "message": "拦截"
+  },
+  "block_placeholder": {
+    "message": "地址，例如 *.example.com/*"
+  },
+  "block_empty": {
+    "message": "没有被拦截的地址。"
+  },
+  "block_remove": {
+    "message": "取消拦截"
+  },
+  "block_note": {
+    "message": "被拦截的请求会失败，并在列表中以红色显示。录制期间才会拦截。"
+  },
+  "import_label": {
+    "message": "导入 HAR 文件"
+  },
+  "import_done": {
+    "message": "已导入：$NAME$",
+    "placeholders": {
+      "NAME": {
+        "content": "$1"
+      }
+    }
+  },
+  "import_invalid": {
+    "message": "此文件不是 HAR 文件：$MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "col_initiator": {
+    "message": "发起者"
+  },
+  "col_waterfall": {
+    "message": "瀑布图"
+  },
+  "columns_title": {
+    "message": "列"
+  },
+  "sum_requests": {
+    "message": "$COUNT$ 个请求",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_transferred": {
+    "message": "已传输 $SIZE$",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_resources": {
+    "message": "$SIZE$ 资源",
+    "placeholders": {
+      "SIZE": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_finish": {
+    "message": "完成：$TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_dcl": {
+    "message": "DOMContentLoaded：$TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "sum_load": {
+    "message": "Load：$TIME$",
+    "placeholders": {
+      "TIME": {
+        "content": "$1"
+      }
+    }
+  },
+  "detail_payload": {
+    "message": "载荷"
+  },
+  "detail_preview": {
+    "message": "预览"
+  },
+  "detail_initiator": {
+    "message": "发起者"
+  },
+  "detail_cookies": {
+    "message": "Cookie"
+  },
+  "detail_messages": {
+    "message": "消息"
+  },
+  "header_raw": {
+    "message": "原始"
+  },
+  "header_parsed": {
+    "message": "已解析"
+  },
+  "payload_query": {
+    "message": "查询字符串参数"
+  },
+  "payload_form": {
+    "message": "表单数据"
+  },
+  "payload_body": {
+    "message": "请求载荷"
+  },
+  "preview_none": {
+    "message": "此响应没有预览。"
+  },
+  "initiator_type": {
+    "message": "类型"
+  },
+  "initiator_stack": {
+    "message": "调用堆栈"
+  },
+  "initiator_none": {
+    "message": "没有记录调用堆栈。"
+  },
+  "cookies_request": {
+    "message": "请求 Cookie"
+  },
+  "cookies_response": {
+    "message": "响应 Cookie"
+  },
+  "cookies_none": {
+    "message": "没有 Cookie。"
+  },
+  "cookie_blocked": {
+    "message": "已拦截：$REASON$",
+    "placeholders": {
+      "REASON": {
+        "content": "$1"
+      }
+    }
+  },
+  "messages_none": {
+    "message": "没有消息。"
+  },
+  "size_serviceWorker": {
+    "message": "（Service Worker）"
+  },
+  "size_disk": {
+    "message": "（磁盘缓存）"
+  },
+  "size_memory": {
+    "message": "（内存缓存）"
+  },
+  "size_prefetch": {
+    "message": "（预取缓存）"
+  },
+  "ctx_open": {
+    "message": "在新标签页中打开"
+  },
+  "ctx_url": {
+    "message": "复制链接地址"
+  },
+  "ctx_requestHeaders": {
+    "message": "复制请求标头"
+  },
+  "ctx_responseHeaders": {
+    "message": "复制响应标头"
+  },
+  "ctx_response": {
+    "message": "复制响应"
+  },
+  "ctx_curlBash": {
+    "message": "复制为 cURL (bash)"
+  },
+  "ctx_curlCmd": {
+    "message": "复制为 cURL (cmd)"
+  },
+  "ctx_powershell": {
+    "message": "复制为 PowerShell"
+  },
+  "ctx_fetch": {
+    "message": "复制为 fetch"
+  },
+  "ctx_node": {
+    "message": "复制为 Node.js fetch"
+  },
+  "ctx_har": {
+    "message": "复制为 HAR"
+  },
+  "ctx_allCurl": {
+    "message": "全部复制为 cURL (bash)"
+  },
+  "ctx_allHar": {
+    "message": "全部复制为 HAR"
+  },
+  "ctx_save": {
+    "message": "将响应另存为…"
+  },
+  "ctx_replay": {
+    "message": "重放请求"
+  },
+  "ctx_blockUrl": {
+    "message": "拦截此地址"
+  },
+  "ctx_blockDomain": {
+    "message": "拦截此域名"
+  },
+  "replay_done": {
+    "message": "请求已重新发送。"
+  },
+  "replay_failed": {
+    "message": "无法重新发送请求：$MESSAGE$",
+    "placeholders": {
+      "MESSAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "replay_needsRecording": {
+    "message": "请先录制该标签页：只有正在录制的标签页才能重放请求。"
+  },
+  "tab_summary": {
+    "message": "摘要"
+  },
+  "summary_note": {
+    "message": "Extmu 会读取此标签页的文字，并用浏览器的 AI（Gemini Nano）写出简短摘要。它在这台电脑上运行：文字不会发送到任何地方。第一次使用时，Chrome 会下载模型，需要一些可用磁盘空间。"
+  },
+  "summary_run": {
+    "message": "生成摘要"
+  },
+  "summary_cancel": {
+    "message": "取消"
+  },
+  "summary_type_key_points": {
+    "message": "要点"
+  },
+  "summary_type_tldr": {
+    "message": "简而言之"
+  },
+  "summary_ready": {
+    "message": "已就绪。"
+  },
+  "summary_downloadNeeded": {
+    "message": "第一次使用时，Chrome 会下载 AI 模型。点击“生成摘要”开始。"
+  },
+  "summary_downloading": {
+    "message": "正在下载浏览器的模型… $PERCENT$%",
+    "placeholders": {
+      "PERCENT": {
+        "content": "$1"
+      }
+    }
+  },
+  "summary_reading": {
+    "message": "正在读取页面…"
+  },
+  "summary_writing": {
+    "message": "正在写摘要…"
+  },
+  "summary_part": {
+    "message": "正在总结第 $PART$ 部分，共 $PARTS$ 部分…",
+    "placeholders": {
+      "PART": {
+        "content": "$1"
+      },
+      "PARTS": {
+        "content": "$2"
+      }
+    }
+  },
+  "summary_unsupported": {
+    "message": "此浏览器没有内置的摘要功能。它需要电脑上的 Chrome 138 或更新版本。"
+  },
+  "summary_unavailable": {
+    "message": "这台电脑无法运行浏览器的摘要功能（需要足够的内存和可用磁盘空间）。"
+  },
+  "summary_unreadable": {
+    "message": "无法读取此页面（浏览器页面及其应用商店页面不允许扩展读取）。"
+  },
+  "summary_empty": {
+    "message": "此页面的文字太少，无法生成摘要。"
+  },
+  "summary_failed": {
+    "message": "摘要失败：$ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "media_filter": {
+    "message": "类型"
+  },
+  "media_filter_all": {
+    "message": "所有类型"
+  },
+  "media_filter_video": {
+    "message": "视频"
+  },
+  "media_filter_audio": {
+    "message": "音频"
+  },
+  "media_filter_image": {
+    "message": "图片"
+  },
+  "media_noMatch": {
+    "message": "此标签页上没有找到这种类型的内容。"
+  },
+  "tab_translate": {
+    "message": "翻译"
+  },
+  "translate_note": {
+    "message": "Extmu 会读取此标签页的文字，并用 Chrome 内置的翻译器翻译。它在这台电脑上运行：文字不会发送到任何地方。每个语言对第一次使用时，Chrome 会下载一个小模型。"
+  },
+  "translate_target": {
+    "message": "翻译成"
+  },
+  "translate_run": {
+    "message": "翻译"
+  },
+  "translate_cancel": {
+    "message": "取消"
+  },
+  "translate_reading": {
+    "message": "正在读取页面…"
+  },
+  "translate_detecting": {
+    "message": "正在判断页面语言…"
+  },
+  "translate_downloading": {
+    "message": "正在下载浏览器的模型… $PERCENT$%",
+    "placeholders": {
+      "PERCENT": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_progress": {
+    "message": "已翻译 $DONE$ / $TOTAL$ 段…",
+    "placeholders": {
+      "DONE": {
+        "content": "$1"
+      },
+      "TOTAL": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_done": {
+    "message": "已从$FROM$翻译成$TO$。",
+    "placeholders": {
+      "FROM": {
+        "content": "$1"
+      },
+      "TO": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_same": {
+    "message": "此页面已经是$LANGUAGE$。",
+    "placeholders": {
+      "LANGUAGE": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_unknown": {
+    "message": "Extmu 无法判断此页面的语言。"
+  },
+  "translate_unsupported": {
+    "message": "此浏览器没有内置翻译器。它需要电脑上的 Chrome 138 或更新版本。"
+  },
+  "translate_unavailable": {
+    "message": "此浏览器无法从$FROM$翻译成$TO$。",
+    "placeholders": {
+      "FROM": {
+        "content": "$1"
+      },
+      "TO": {
+        "content": "$2"
+      }
+    }
+  },
+  "translate_unreadable": {
+    "message": "无法读取此页面（浏览器页面及其应用商店页面不允许扩展读取）。"
+  },
+  "translate_empty": {
+    "message": "此页面没有可翻译的文字。"
+  },
+  "translate_failed": {
+    "message": "翻译失败：$ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "translate_timeout": {
+    "message": "浏览器的翻译器没有响应。请重试，或查看 chrome://on-device-internals 确认模型是否就绪。"
+  },
+  "translate_preparing": {
+    "message": "正在准备翻译器…"
+  },
+  "translate_press": {
+    "message": "需要先下载此语言对的模型。请再点一次“翻译”开始下载。"
+  }
+}
