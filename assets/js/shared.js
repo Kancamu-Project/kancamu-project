@@ -828,8 +828,10 @@ function menu({ anchor, point, items, align, scroll = false }) {
         button.type = "button";
         button.setAttribute("role", "menuitem");
         button.disabled = !!entry.disabled;
-        if (entry.icon) button.appendChild(icon(entry.icon));
-        button.appendChild(element("span", "", entry.label));
+        if (entry.checked !== undefined) button.appendChild(entry.checked ? icon("check") : element("span", "menu-blank"));
+        else if (entry.icon) button.appendChild(icon(entry.icon));
+        button.appendChild(element("span", "menu-label", entry.label));
+        if (entry.hint) button.appendChild(element("span", "menu-hint", entry.hint));
         button.addEventListener("click", () => {
             const keep = entry.onSelect?.({ button, close: () => handle.close(true) }) === false;
             if (!keep) handle.close(true);

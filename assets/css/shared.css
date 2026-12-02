@@ -1393,6 +1393,25 @@ input.radio:disabled {
     color: var(--fg-1);
 }
 
+.menu-blank {
+    flex: none;
+    width: var(--icon-size-small);
+    height: var(--icon-size-small);
+}
+
+.menu-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.menu-hint {
+    margin-inline-start: var(--gap-extra-large);
+    color: var(--fg-1);
+    font-size: var(--font-size-extra-small);
+    white-space: nowrap;
+}
+
 .menu-item.danger {
     color: var(--danger);
 }

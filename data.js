@@ -877,6 +877,34 @@ export default {
       ]
     },
     {
+      "id": "notemu",
+      "name": {
+        "en-US": "Note{highlight}"
+      },
+      "description": {
+        "en-US": "A notepad in your browser.",
+        "zh-CN": "浏览器里的记事本。",
+        "ar-SA": "مفكرة في متصفحك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "notemu/",
+      "icon": "notemu/favicon.png",
+      "color": "#1782db",
+      "tags": [
+        "official",
+        "mobile",
+        "tools",
+        "productivity"
+      ],
+      "alternatives": [
+        "Notepad",
+        "Notepad++"
+      ]
+    },
+    {
       "id": "hashmu",
       "name": {
         "en-US": "Hash{highlight}"
@@ -1727,43 +1755,48 @@ export default {
         32,
         16
       ],
-      "hashmu": [
+      "notemu": [
         48,
+        32,
+        16
+      ],
+      "hashmu": [
+        64,
         32,
         16
       ],
       "searchmu": [
-        64,
-        32,
-        16
-      ],
-      "homu": [
         0,
         48,
         16
       ],
-      "youmu": [
+      "homu": [
         16,
         48,
         16
       ],
-      "assetmu": [
+      "youmu": [
         32,
         48,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         48,
         48,
         16
       ],
-      "muai": [
+      "kitmu": [
         64,
         48,
         16
       ],
-      "kancamu-desktop": [
+      "muai": [
         0,
+        64,
+        16
+      ],
+      "kancamu-desktop": [
+        16,
         64,
         16
       ],

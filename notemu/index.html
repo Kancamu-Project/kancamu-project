@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notemu — A notepad in your browser.</title>
+<meta name="description" content="A notepad in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Notemu">
+<meta property="og:description" content="A notepad in your browser.">
+<meta property="og:url" content="https://kancamu.site/notemu/">
+<meta property="og:image" content="https://kancamu.site/notemu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Notemu: A notepad in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/notemu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Notemu","url":"https://kancamu.site/notemu/","description":"A notepad in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/notemu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Notemu</h1>
+  <p>A notepad in your browser.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header"></kit-header>
+<div id="main" class="main">
+  <div id="menu-bar" class="menu-bar" role="menubar"></div>
+  <div class="tab-bar">
+    <div id="tabs" class="tab-strip" role="tablist"></div>
+    <button id="new-tab-button" class="square" type="button" data-i18n-title="tab.new" data-i18n-label="tab.new"><span class="icon icon-plus"></span></button>
+  </div>
+  <div id="find-bar" class="find-bar hidden">
+    <div class="find-row">
+      <input id="find-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.placeholder" data-i18n-label="find.label">
+      <button id="find-previous-button" class="square" type="button" data-i18n-title="find.previous" data-i18n-label="find.previous"><span class="icon icon-arrow-up"></span></button>
+      <button id="find-next-button" class="square" type="button" data-i18n-title="find.next" data-i18n-label="find.next"><span class="icon icon-arrow-down"></span></button>
+      <label class="find-option"><input id="find-case" class="checkbox" type="checkbox"><span data-i18n="find.matchCase"></span></label>
+      <label class="find-option"><input id="find-word" class="checkbox" type="checkbox"><span data-i18n="find.wholeWord"></span></label>
+      <label class="find-option"><input id="find-wrap" class="checkbox" type="checkbox" checked><span data-i18n="find.wrap"></span></label>
+      <button id="find-close-button" class="square" type="button" data-i18n-title="find.close" data-i18n-label="find.close"><span class="icon icon-close"></span></button>
+    </div>
+    <div id="replace-row" class="find-row hidden">
+      <input id="replace-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="replace.placeholder" data-i18n-label="replace.label">
+      <button id="replace-one-button" type="button"><span data-i18n="replace.one"></span></button>
+      <button id="replace-all-button" type="button"><span data-i18n="replace.all"></span></button>
+    </div>
+  </div>
+  <div id="editors" class="editors"></div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<input id="file-input" type="file" multiple hidden>
+<div id="popups" class="popups"></div>
+</body>
+</html>

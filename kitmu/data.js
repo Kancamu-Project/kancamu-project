@@ -546,9 +546,9 @@ export default {
       "ar-SA": "ما يُفتح فوق الصفحة: القوائم والنوافذ الصغيرة والتلميحات والبطاقات. اللوحة الجانبية والدرج والأوامر والحوارات في «النوافذ المنبثقة»."
     },
     "components.dropdownMenu.text": {
-      "en-US": "A menu under a button: components.menu with anchor and items (label, icon, danger, onSelect, or a separator). Arrows move, Escape closes, a second click on the button closes too.",
-      "zh-CN": "按钮下方的菜单：components.menu，参数为 anchor 和 items（label、icon、danger、onSelect 或分隔线）。方向键移动，Esc 关闭，再次点击按钮也会关闭。",
-      "ar-SA": "قائمة تحت زر: components.menu مع anchor وitems (label وicon وdanger وonSelect أو فاصل). الأسهم تتحرك وEscape يغلق والنقر الثاني على الزر يغلق أيضا."
+      "en-US": "A menu under a button: components.menu with anchor and items (label, icon, danger, hint, checked, onSelect, or a separator). Arrows move, Escape closes, a second click on the button closes too.",
+      "zh-CN": "按钮下方的菜单：components.menu，参数为 anchor 和 items（label、icon、danger、hint、checked、onSelect 或分隔线）。方向键移动，Esc 关闭，再次点击按钮也会关闭。",
+      "ar-SA": "قائمة تحت زر: components.menu مع anchor وitems (label وicon وdanger وhint وchecked وonSelect أو فاصل). الأسهم تتحرك وEscape يغلق والنقر الثاني على الزر يغلق أيضا."
     },
     "components.contextMenu.text": {
       "en-US": "The same menu at the point of a click (point instead of anchor), for the right button.",

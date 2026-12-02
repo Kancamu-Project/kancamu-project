@@ -374,10 +374,10 @@ function historyData({ app, t, ask, toast, announce }) {
     return panel(t("set.history.label"), t("set.history.hint"), clear);
 }
 
-function shotData({ app, t, ask, toast, announce }) {
+function storeData({ app, t, ask, toast, announce }, { store, prefix, message }) {
     const open = () => new Promise((resolve, reject) => {
         const request = indexedDB.open(app);
-        request.onupgradeneeded = () => request.result.createObjectStore("shots", { keyPath: "id" });
+        request.onupgradeneeded = () => request.result.createObjectStore(store, { keyPath: "id" });
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
     });
@@ -385,24 +385,27 @@ function shotData({ app, t, ask, toast, announce }) {
         const database = await open();
         try {
             return await new Promise((resolve, reject) => {
-                const transaction = database.transaction("shots", mode);
-                const request = work(transaction.objectStore("shots"));
+                const transaction = database.transaction(store, mode);
+                const request = work(transaction.objectStore(store));
                 transaction.oncomplete = () => resolve(request.result);
                 transaction.onerror = () => reject(transaction.error);
             });
         } finally { database.close(); }
     };
-    const count = () => run("readonly", (store) => store.count()).catch(() => 0);
-    const clear = button("trash", t("shots.delete"), "danger");
+    const count = () => run("readonly", (objects) => objects.count()).catch(() => 0);
+    const clear = button("trash", t(`${prefix}.delete`), "danger");
     clear.addEventListener("click", async () => {
         const n = await count();
-        if (!n) return toast(t("shots.none"), { kind: "warning" });
-        if (!(await ask({ text: t("shots.confirm", { n }), ok: t("shots.delete") }))) return;
-        await run("readwrite", (store) => store.clear());
-        announce({ type: "shotsChanged" });
-        toast(t("shots.deleted"));
+        if (!n) return toast(t(`${prefix}.none`), { kind: "warning" });
+        if (!(await ask({ text: t(`${prefix}.confirm`, { n }), ok: t(`${prefix}.delete`) }))) return;
+        await run("readwrite", (objects) => objects.clear());
+        announce({ type: message });
+        toast(t(`${prefix}.deleted`));
     });
-    return panel(t("shots.title"), t("shots.hint"), clear);
+    return panel(t(`${prefix}.title`), t(`${prefix}.hint`), clear);
 }
 
-export const panels = { webgpu, modelList, chatData, bookmarkData, historyData, shotData, restoreDefaults, driveUsage, driveReset, progressReset };
+const shotData = (context) => storeData(context, { store: "shots", prefix: "shots", message: "shotsChanged" });
+const tabData = (context) => storeData(context, { store: "tabs", prefix: "tabs", message: "tabsChanged" });
+
+export const panels = { webgpu, modelList, chatData, bookmarkData, historyData, shotData, tabData, restoreDefaults, driveUsage, driveReset, progressReset };
