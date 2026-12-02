@@ -24,9 +24,9 @@ Plain HTML, CSS, and JavaScript. No framework, no build step, no special server.
 | muOS | A complete desktop that runs in the browser | `muos/` |
 | Drivemu | File storage that keeps its data in the user's own GitHub repository | `drivemu/` |
 | Gallemu | A gallery of the images and videos in the user's Drive | `gallemu/` |
-| Guyonmu | Short posts, replies, likes, and follows (the server is a Cloudflare Worker with a D1 database, `assets/tools/guyonmu/`) | `guyonmu/` |
+| Guyonmu | Short posts, replies, likes, and follows (the server is a Cloudflare Worker with a D1 database, `guyonmu/tools/`) | `guyonmu/` |
 | Spotimu | A music player for the audio files in the user's Drive | `spotimu/` |
-| Steamu | Searches the games of the Steam store with the filters of the store (the tags, the price, the number of players, the features, the controller, the accessibility, the Steam Deck, the system, and the language), sorts and lists them like the store, and opens a game with its trailers, screenshots, requirements, and reviews; the data comes from `steamu-api`, a small Rust program that runs on the computer | `steamu/` |
+| Steamu | Searches the games of the Steam store with the filters of the store (the tags, the price, the number of players, the features, the controller, the accessibility, the Steam Deck, the system, and the language), sorts and lists them like the store, and opens a game with its trailers, screenshots, requirements, and reviews; the data comes from `steamu tools`, a small Rust program that runs on the computer | `steamu/` |
 | muJS | Lessons that teach JavaScript, with an editor that runs the code in a sandbox and checks it with tests; the progress is kept on the user's account | `mujs/` |
 | Lingomu | Short lessons that teach the words of a language (hearts, XP, daily goal, streak); the progress is kept on the user's account | `lingomu/` |
 | Studiomu | Removes the background of an image or a video, upscales it (x2 and x4) with models that run on the graphics card (WebGPU), compresses it (quality, format, size; the video with WebCodecs), and converts it between many formats (images, animated GIFs, videos, and audio); the tools are in its sidebar | `studiomu/` |
@@ -39,7 +39,7 @@ Plain HTML, CSS, and JavaScript. No framework, no build step, no special server.
 | Youmu | The sign-in, the profile, and the settings of every app | `youmu/` |
 | Assetmu | Shows every asset of the apps: colours (they follow the theme), the colour and icon of each app, icons, fonts, sizes, and files | `assetmu/` |
 | Kitmu | The UI kit of the apps: the templates, the helpers, and the popups, each with the code to copy and a way to try it | `kitmu/` |
-| muAI | AI models that run directly in the browser, or an OpenAI-compatible API (OpenAI, OpenRouter, Ollama, LM Studio…) that works as an agent: with `muai-helper` it plans a long task and does it step by step, listing, searching, reading, writing, and editing files in one folder of your PC | `muai/` |
+| muAI | AI models that run directly in the browser, or an OpenAI-compatible API (OpenAI, OpenRouter, Ollama, LM Studio…) that works as an agent: with `muai tools` it plans a long task and does it step by step, listing, searching, reading, writing, and editing files in one folder of your PC | `muai/` |
 | ArtCraft | Seven creative and productivity apps: DeckCraft, EffectCraft, FilmCraft, GridCraft, PhotoCraft, VectorCraft, WordCraft | `artcraft/<name>/` |
 
 The directory also lists TraceDraw, an open source vector editor from another publisher. TraceDraw is an outside site, so it is only linked.
@@ -61,11 +61,11 @@ assets/          Shared assets, in folders
   data/          What the scripts read
     data.js      One file, a named export for each part: brand (the id, the name, and the highlighted word, the one place they are written; texts say {brand} and {highlight}), popup (the texts of the buttons of the popups), kit (the texts of the tags kit-*), appearance (the Appearance page of the account app: the splash screen and the effects), auth (the sign-in with GitHub: the account app, the client id, the scope, and the address of the Worker), drive (the app whose folder holds the drive of the storage), and cleanup (the keys, databases, and caches that older versions left in the browser and that are deleted)
   fonts/         Inter (woff2), used by every app, and JetBrains Mono (woff2), used by muOS
-  images/        The images that are content of the site (the splash screen): WebP, compressed, with the original beside each as <name>_raw; splash.webp and icons.png are the sprites (see assets/tools/sprites.mjs), the single files stay
+  images/        The images that are content of the site (the splash screen): WebP, compressed, with the original beside each as <name>_raw; splash.webp and icons.png are the sprites (see tools/scripts/sprites.mjs), the single files stay
   icons/         icons.js: every SVG icon of the apps, in one file (universal names); shared.js makes a variable --icon-<name> of each
 favicon.png      Site icon
-assets/tools/    What helps to make the project: og-cards.mjs makes the preview.png of the main website and of every app from their cards (node assets/tools/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; muai-helper/ is the Rust program that lets muAI work with the files of one folder of your PC (one command in a terminal downloads and runs it, and muAI connects by itself: see its README), with its install scripts, its programs (`bin/`), and the workflow that builds them for every system (`.github/workflows/muai-helper-release.yml`); sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node assets/tools/sprites.mjs); seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node assets/tools/seo.mjs); repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node assets/tools/repo-card.mjs); extmu/ is the browser extension Extmu, which records the network activity of a tab and saves it as HAR, JSON, or CSV (see its README; extmu-sync.mjs copies the shared look into it); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (mu)); desktop/ is the website in its own window (Tauri, Rust), which can install the native ArtCraft apps (see Desktop app); camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node assets/tools/camu-pixel-pets.mjs); prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the desktop app (see Before a commit); auth/ is the sign-in with GitHub (a Cloudflare Worker) that keeps the client secret a static site cannot keep (see its README); guyonmu/ is the server of Guyonmu (a Cloudflare Worker with a D1 database; see its README)
-preview.png      Open Graph image (1200x630): the card of the main website, which is its splash screen (node assets/tools/og-cards.mjs kancamu), made again when the splash changes, with the number after ?v= raised in the og:image of index.html
+tools/    What helps to make the project: scripts/og-cards.mjs makes the preview.png of the main website and of every app from their cards (node tools/scripts/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; the tool of a web app is in the folder `tools` of that app (`muai/tools` is muai tools, which lets muAI work with the files of one folder of your PC; `steamu/tools` is steamu tools, which gives Steamu the data of the Steam store; `guyonmu/tools` is the server of Guyonmu; `youmu/tools` is the sign-in worker), and the terminal script of a tool is the file `run` in the root of its project (`steamu/run.ps1`, `muai/run.ps1`, `muai/run.sh`, `tools/mu/run.ps1`): one command in a terminal downloads and runs the program, and the app connects by itself (see their READMEs); `.github/workflows/muai-release.yml` builds muai for every system; scripts/sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node tools/scripts/sprites.mjs); scripts/seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node tools/scripts/seo.mjs); scripts/repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node tools/scripts/repo-card.mjs); extmu/ is the browser extension Extmu, which records the network activity of a tab and saves it as HAR, JSON, or CSV (see its README; scripts/extmu-sync.mjs copies the shared look into it); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (mu)); desktop/ is the website in its own window (Tauri, Rust), which can install the native ArtCraft apps (see Desktop app); scripts/camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node tools/scripts/camu-pixel-pets.mjs); scripts/prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the desktop app (see Before a commit); the sign-in with GitHub (a Cloudflare Worker that keeps the client secret a static site cannot keep, `youmu/tools/`) and the server of Guyonmu (a Cloudflare Worker with a D1 database, `guyonmu/tools/`) are the tools of their apps (see their READMEs)
+preview.png      Open Graph image (1200x630): the card of the main website, which is its splash screen (node tools/scripts/og-cards.mjs kancamu), made again when the splash changes, with the number after ?v= raised in the og:image of index.html
 RULES.md         Project rules
 assetmu/         Assetmu: shows every asset (colours, icons, fonts, sizes, files) and the colour and icon of each app
 kitmu/          Kitmu: the UI kit (templates of assets/css/shared.css, helpers and popups of assets/js/shared.js)
@@ -78,15 +78,15 @@ youmu/       The account app, shown in a dialog by every other app; the query st
 artcraft/        The eight ArtCraft apps (downloaded by update.ps1)
 drivemu/         File storage on GitHub
 gallemu/        Gallery of the images and videos of the Drive (reads the Drive, read only)
-guyonmu/        Social app of short posts, with images (when R2 is on), edits, quotes, pinned posts, an Explore page (who to follow and trending tags), a banner of new posts, endless scrolling, drafts, profile tabs (posts, replies, likes), lists of followers, replies, likes, reposts, saved posts, links to share, notifications, blocks, mutes, and reports for the moderators (the posts, likes, reposts, saves, and follows are on the server of assets/tools/guyonmu, signed in with the GitHub account of the account app; opens on the timeline, the address keeps ?tab, ?user, ?post, ?q)
+guyonmu/        Social app of short posts, with images (when R2 is on), edits, quotes, pinned posts, an Explore page (who to follow and trending tags), a banner of new posts, endless scrolling, drafts, profile tabs (posts, replies, likes), lists of followers, replies, likes, reposts, saved posts, links to share, notifications, blocks, mutes, and reports for the moderators (the posts, likes, reposts, saves, and follows are on the server of guyonmu/tools, signed in with the GitHub account of the account app; opens on the timeline, the address keeps ?tab, ?user, ?post, ?q)
 spotimu/        Music player for the audio files of the Drive (reads the Drive, read only)
-steamu/         The search of the Steam store (reads it through steamu-api, a program on the computer; nothing is kept but the country of the prices and the number of results)
+steamu/         The search of the Steam store (reads it through steamu tools, a program on the computer; nothing is kept but the country of the prices and the number of results)
 mujs/           JavaScript lessons (units, lessons and tests are in data.js; the code runs in a sandboxed frame, sandbox.js; the progress is in the mujs folder)
 lingomu/        Language lessons (courses, units and lessons are in data.js; the progress is in the lingomu folder)
 studiomu/       Images and videos in the browser (nothing is uploaded), four tools in a sidebar: convert (an image to PNG, JPEG, WebP, GIF, BMP, ICO, or PDF; a video to MP4, WebM, GIF, MP3, M4A, WAV, Opus, or one frame as an image; an animated GIF to MP4 or WebM; an audio file to MP3, M4A, WAV, or Opus; encoders in convert.js), compress (an image is made again as WebP, JPEG, or PNG at the quality and the size that the user chooses, and the result is seen at once; a video is made again with WebCodecs and written as MP4 (H.264) or WebM (VP9), with its audio, at the quality, resolution, and frame rate that the user chooses), remove the background (RMBG 1.4, BiRefNet lite, MODNet) and upscale (Swin2SR, x2 and x4, a tile at a time); images and videos (frame by frame, saved as WebM, MP4, GIF or a ZIP of PNG frames; a removed background is transparent, white, black or any colour); can take a file from the Drive and save the result to it; every tool has its own model, chosen in the page or in the account app
 picmu/          Only a page that sends the visitor to studiomu/ (the old address of Studiomu, which was called Picmu); it can be deleted when nobody uses the old address
 transmu/        Translator in the browser (Transformers.js; Opus-MT, NLLB-200 or M2M100, chosen in a select; nothing is uploaded); Opus-MT uses English as the bridge between two other languages
-muai/            AI in the browser, or through an OpenAI-compatible API; the key of the API and the token of muai-helper stay in this browser (localStorage), never in the synced settings
+muai/            AI in the browser, or through an OpenAI-compatible API; the key of the API and the token of muai tools stay in this browser (localStorage), never in the synced settings
 muos/            Desktop in the browser
 CNAME            The kancamu.site domain for GitHub Pages
 ```
@@ -108,10 +108,10 @@ Icons live in one place, `assets/icons/`, and are used as CSS masks so their col
 
 ## Desktop app
 
-`assets/tools/desktop/` is a small Tauri app (Rust) that opens https://kancamu.site in a window. The website knows it runs there, and then the menu (the three dots) of an ArtCraft project also offers to install the native app, to update it, to open it, and to remove it. The window is only a window: everything else is the website.
+`tools/desktop/` is a small Tauri app (Rust) that opens https://kancamu.site in a window. The website knows it runs there, and then the menu (the three dots) of an ArtCraft project also offers to install the native app, to update it, to open it, and to remove it. The window is only a window: everything else is the website.
 
 ```
-cd assets/tools/desktop
+cd tools/desktop
 cargo run
 ```
 
@@ -120,37 +120,37 @@ On Windows it needs Rust with the MSVC toolchain (`rustup toolchain install stab
 - The list of downloads: the button with the list icon in the header opens the page Downloads (`?page=downloads`, one of the `pages` of `data.js`). A section of a page that has `latest` (the address of a `latest.txt`) shows the files of that file: the system (`downloadSystems`), the version, the size, the SHA-256, and a Download link. Today the page Downloads is only about Kancamu Desktop (the muAI helper is installed by muAI with its own command and is not listed), and it says "Not published yet" when a `latest.txt` cannot be read.
 - The download: the card Kancamu Desktop in the list of projects (it has `page: "downloads"` and `pinned: true`): its Open button opens the page Downloads, a landing page whose button downloads the first file of the `latest.txt` of the desktop app. In the browser the file is saved by the browser itself; in the desktop app it goes through the list of downloads. When the file is not published yet, the page says so. Windows warns about a program that is not signed, so the page says what to choose.
 - How the website knows: `desktop.available` (assets/js/shared.js, part desktop) is true when the window gives the page the global of Tauri. It is a test of what exists, never of the name of a browser, and it is false in every ordinary browser.
-- What the website may ask: five commands (`native_status`, `native_install`, `native_cancel`, `native_open`, `native_remove`), and to listen to the events of the app, and only from the addresses in `assets/tools/desktop/capabilities/site.json` (https://kancamu.site and http://localhost:5173). From any other address the app answers that the command is not allowed.
+- What the website may ask: five commands (`native_status`, `native_install`, `native_cancel`, `native_open`, `native_remove`), and to listen to the events of the app, and only from the addresses in `tools/desktop/capabilities/site.json` (https://kancamu.site and http://localhost:5173). From any other address the app answers that the command is not allowed.
 - What a command takes: the id of an app (`"native": "deckcraft"` in the data.js of the main website), never an address. The app looks the id up in its own list (`catalog.rs`), so the page cannot make it download anything else.
 - What an install does: it asks GitHub for the latest release of that app, picks the file for this computer (the portable zip when there is one, because it needs no administrator, else the MSI), checks it against the SHA-256 that the release publishes (a release without one is not installed), and unpacks or runs it. The apps are kept in `%LOCALAPPDATA%\site.kancamu.app`, with their list in `state.json`.
-- The icon: the only file is `assets/tools/desktop/icons/icon.ico`, which is the `favicon.png` of the site made bigger, pixel by pixel (the logo is a pixel icon). Windows needs it to build the app (the build stops without it); the window takes its icon from it too, so there is no png.
+- The icon: the only file is `tools/desktop/icons/icon.ico`, which is the `favicon.png` of the site made bigger, pixel by pixel (the logo is a pixel icon). Windows needs it to build the app (the build stops without it); the window takes its icon from it too, so there is no png.
 - The progress: while `native_install` works, the app emits the event `native-progress` (`{ id, stage, received, total }`, stage is `resolving`, `downloading`, or `installing`; at most about ten times a second), and the website listens to it with `desktop.listen`. The button with the list icon in the header (only in the desktop app; on the web the browser shows its own downloads and the files are saved directly) opens the list of downloads: every install, update, and file download of this session is a row with its progress bar, a Cancel button (a download can be cancelled until it is installing: `native_cancel`), and, when it is done, Open and Remove.
 - Not done yet: the other systems.
 
-To try the site that is on your PC in the window, change `url` of the window and `frontendDist` in `assets/tools/desktop/tauri.conf.json` to `http://localhost:5173/` and serve the folder there; change it back before you commit.
+To try the site that is on your PC in the window, change `url` of the window and `frontendDist` in `tools/desktop/tauri.conf.json` to `http://localhost:5173/` and serve the folder there; change it back before you commit.
 
-There is no workflow for the app: `node assets/tools/prepare.mjs` (see Before a commit) tests it, builds it, and makes the installer of Windows (2 MB, needs `tauri-cli`, see the README of that folder) and puts it in `assets/tools/desktop/bin/` with its SHA-256 in `latest.txt`, and then it is committed with the rest (see the README of that folder).
+There is no workflow for the app: `node tools/scripts/prepare.mjs` (see Before a commit) tests it, builds it, and makes the installer of Windows (2 MB, needs `tauri-cli`, see the README of that folder) and puts it in `tools/desktop/bin/` with its SHA-256 in `latest.txt`, and then it is committed with the rest (see the README of that folder).
 
 ## Browser extension (Extmu)
 
-`Extmu` records the network activity of a tab and saves it as HAR (the file that the DevTools of every browser open), JSON, or CSV. It is a Manifest V3 extension for Chrome, Edge, Brave, and the other Chromium browsers, in `assets/tools/extmu/` (see its README): open `chrome://extensions`, turn on Developer mode, press Load unpacked, and choose that folder. Nothing leaves the browser.
+`Extmu` records the network activity of a tab and saves it as HAR (the file that the DevTools of every browser open), JSON, or CSV. It is a Manifest V3 extension for Chrome, Edge, Brave, and the other Chromium browsers, in `tools/extmu/` (see its README): open `chrome://extensions`, turn on Developer mode, press Load unpacked, and choose that folder. Nothing leaves the browser.
 
 ## Command line (mu)
 
-`mu` installs, updates, and runs the tools of Kancamu from a terminal (the native ArtCraft apps, Kancamu Desktop, and the muAI helper). It is a Rust program in `assets/tools/mu/` (see its README), separate from the desktop app. One command installs it (Windows, PowerShell):
+`mu` installs, updates, and runs the tools of Kancamu from a terminal (the native ArtCraft apps and Kancamu Desktop). It is a Rust program in `tools/mu/` (see its README), separate from the desktop app. It is not kept on the computer: one command downloads it, runs it with what you ask, and removes it (Windows, PowerShell):
 
 ```powershell
-irm https://kancamu.site/assets/tools/mu/install.ps1 | iex
+& ([scriptblock]::Create((irm https://kancamu.site/tools/mu/run.ps1))) list
 ```
 
-Then `mu` in any new terminal: `mu list`, `mu install <tool>`, `mu update`, `mu run <tool>`, `mu self-update`, and more (`mu help`). It lives in `C:\Users\<you>\mu`.
+After the command go the words of mu: `list`, `install <tool>`, `update`, `run <tool>`, and more (`help`). What mu installs, and its state, are kept in `C:\Users\<you>\kancamu\mu`.
 
-## Program of Steamu (steamu-api)
+## Steamu tools
 
-`steamu-api` gives Steamu the data of the Steam store: a web page cannot read the store by itself, so Steamu asks this small Rust program on the computer, in `assets/tools/steamu-api/` (see its README). One command downloads it, checks it, and runs it (Windows, PowerShell):
+The steamu tools give Steamu the data of the Steam store: a web page cannot read the store by itself, so Steamu asks this small Rust program on the computer, in `steamu/tools/` (see its README). One command downloads it, checks it, and runs it (Windows, PowerShell):
 
 ```powershell
-irm https://kancamu.site/assets/tools/steamu-api/install.ps1 | iex
+irm https://kancamu.site/steamu/run.ps1 | iex
 ```
 
 The command downloads the program into a temporary folder, runs it, and deletes it when it stops (Ctrl+C): nothing stays on the computer. Steamu finds the program by itself and shows the command while it is not there.
@@ -158,7 +158,7 @@ The command downloads the program into a temporary folder, runs it, and deletes 
 ## Before a commit
 
 ```
-node assets/tools/prepare.mjs
+node tools/scripts/prepare.mjs
 ```
 
 It makes everything that has to be made before a change is committed and pushed, in this order, and stops at the first thing that is wrong:
@@ -169,19 +169,19 @@ It makes everything that has to be made before a change is committed and pushed,
 4. `sprites`: the sprite of the icons (`assets/images/icons.webp`) and its cells in `data.js`, and the sprite of the splash screen (`assets/images/splash.webp`) when the originals (`assets/images/*_raw.*`, which are not in git) are on this computer. It says for each file whether it is the same as in the last commit.
 5. `previews`: the preview card of each app whose files changed, the card of the website (`preview.png`), and the image of the repository (`.github/social-preview.png`). When a card is different from the one of the last commit, the number after `?v=` in its `og:image` is raised once (so a second run does not raise it again). `--all` makes the card of every app.
 6. `desktop`: tests the desktop app, builds its installer, and writes it, its SHA-256, and `latest.txt`. If nothing in the app changed since the version in `latest.txt`, the program is kept (no new installer in the history); `--force` builds it again. To make a new version, raise `version` in `Cargo.toml` and in `tauri.conf.json`.
-7. `mu`: tests the command line mu, builds it, and writes it, its SHA-256, and `latest.txt` in `assets/tools/mu/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-8. `steamu`: tests steamu-api, builds it, and writes it, its SHA-256, and `latest.txt` in `assets/tools/steamu-api/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+7. `mu`: tests the command line mu, builds it, and writes it, its SHA-256, and `latest.txt` in `tools/mu/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+8. `steamu`: tests steamu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `steamu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
 9. `report`: what changed, and a warning for a file bigger than 20 MB.
 
-`--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai-helper, which needs one machine for each system.
+`--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai tools, which needs one machine for each system.
 
 ## Files that are never committed
 
 `.gitignore` keeps these out, and a new kind of secret is added to it in the same change:
 
-- `.dev.vars`, `.env`, `.env.*`, `*.secret`: the client secret of the sign-in (`assets/tools/auth/.dev.vars`), the session secret of Guyonmu (`assets/tools/guyonmu/.dev.vars`), and any other secret.
+- `.dev.vars`, `.env`, `.env.*`, `*.secret`: the client secret of the sign-in (`youmu/tools/.dev.vars`), the session secret of Guyonmu (`guyonmu/tools/.dev.vars`), and any other secret.
 - `*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.keystore`, `*.jks`: keys and certificates, such as the signing of the desktop app.
-- `node_modules/`, `target/`, `assets/tools/desktop/gen/`, `.wrangler/`: what is built or kept by a tool.
+- `node_modules/`, `target/`, `tools/desktop/gen/`, `.wrangler/`: what is built or kept by a tool.
 - `assets/images/*_raw.*`: the originals of the images of the splash.
 - `muos/_references/`, `.claude/`, `.vscode/`, `.idea/`, logs, and the files of the operating system.
 
@@ -492,19 +492,19 @@ The account (assets/js/shared.js) must be signed in.
 
 ### assets/js/shared.js, part desktop
 
-`desktop` is one object, written once, for what only the desktop app (`assets/tools/desktop/`) can do. `desktop.available` says whether the page runs in it (the global of Tauri is there), and `desktop.call(command, args)` asks the app and gives a promise: the answer, or an error that says why not (the address is not allowed, the app is not in the list, it is not installed). An app of the website asks `desktop.available` first, and shows the extra only when it is true. Today only the menu of the main website uses it (`nativeItems` in its app.js), for a project that has `"native"` in its data.js.
+`desktop` is one object, written once, for what only the desktop app (`tools/desktop/`) can do. `desktop.available` says whether the page runs in it (the global of Tauri is there), and `desktop.call(command, args)` asks the app and gives a promise: the answer, or an error that says why not (the address is not allowed, the app is not in the list, it is not installed). An app of the website asks `desktop.available` first, and shows the extra only when it is true. Today only the menu of the main website uses it (`nativeItems` in its app.js), for a project that has `"native"` in its data.js.
 
-### assets/tools/seo.mjs
+### tools/scripts/seo.mjs
 
 ```
 Makes what a search engine reads in the pages of Kancamu (RULES.md, HTML 10): sitemap.xml, robots.txt, and, in the index.html of every project that has a folder (the main website too: its entry in data.js has the url ./),
 the title, the canonical address, the structured data (JSON-LD), and a text for the visitors without JavaScript (<noscript>, with the link to the main website). It is the same for every project: the folder comes from the url of the entry.
 Everything comes from the main data.js (the name, the description, the tags), so it follows an app that changes or is added. It is safe to run again: its parts are between markers.
-  node assets/tools/seo.mjs
+  node tools/scripts/seo.mjs
 It needs Node 20 or newer. The address of the website is in CNAME.
 ```
 
-### assets/tools/og-cards.mjs
+### tools/scripts/og-cards.mjs
 
 ```
 Makes the preview image of the main website and of every app of Kancamu (preview.png, 1200x630): the images that the Open Graph tags point to (RULES.md, HTML 9).
@@ -512,23 +512,23 @@ The images are not drawn here. Their source is the cards of the section Previews
 opens each card in Chrome, in a window of 1200 x 630, and takes its picture. (The button "Save as image" of Assetmu makes the same image from the same card.)
 Run it again when the name, the description, the icon, or the colour of an app changes, or the first image of the splash screen, and raise the number of "?v=" in the og:image
 of the app, so the sites that keep the old image in their cache ask for the new one.
-  node assets/tools/og-cards.mjs            the main website and every app
-  node assets/tools/og-cards.mjs hashmu     one of them, by its id (kancamu is the main website)
+  node tools/scripts/og-cards.mjs            the main website and every app
+  node tools/scripts/og-cards.mjs hashmu     one of them, by its id (kancamu is the main website)
 It needs Node 20 or newer and Chrome (the address of chrome.exe is in the variable CHROME when it is not at its usual place).
 ```
 
-### assets/tools/repo-card.mjs
+### tools/scripts/repo-card.mjs
 
 ```
 Makes the social preview of the repository, .github/social-preview.png (1280x640, the size that GitHub asks for), from the data of the site: the logo and the name with its highlighted word (assets/data/data.js), the line of the splash screen (the "splash.tagline" of data.js), the license, and the icons of the apps made here.
 Everything important is inside a border of 80 px (40 pt), so nothing is cropped. The image is drawn by Chrome from a page that the script writes in a temporary folder.
-  node assets/tools/repo-card.mjs                  makes .github/social-preview.png
-  node assets/tools/repo-card.mjs <file>           makes it at another place (the path is from the root of the repository)
+  node tools/scripts/repo-card.mjs                  makes .github/social-preview.png
+  node tools/scripts/repo-card.mjs <file>           makes it at another place (the path is from the root of the repository)
 It needs Node 20 or newer and Chrome (the address of chrome.exe is in the variable CHROME when it is not at its usual place).
 GitHub does not read this file from the repository: upload it in the Settings of the repository, General, Social preview.
 ```
 
-### assets/tools/sprites.mjs
+### tools/scripts/sprites.mjs
 
 ```
 Makes the sprites of the main website: one file with many images, so a page asks for one file and not for one for every image (RULES.md, Images).
@@ -537,9 +537,9 @@ Makes the sprites of the main website: one file with many images, so a page asks
                               and the icons of other makers (ArtCraft, TraceDraw: made smaller, 48 px at most, smoothly, in cells of 48 px). Each block is a grid as square as it can be.
 The favicon.png of each app stays: it is the favicon of its app. The splash has no single files: its images are in the sprite, and their originals (<name>_raw) are the source.
 It also writes in data.js what app.js needs to cut the sprites ("splash.sprite" and "iconSprite"), so run it again when an image or an app is added.
-  node assets/tools/sprites.mjs            both
-  node assets/tools/sprites.mjs icons      only the icons
-  node assets/tools/sprites.mjs splash     only the splash (it needs the originals: assets/images/<name>_raw.png or .jpg, which are not kept in the repository)
+  node tools/scripts/sprites.mjs            both
+  node tools/scripts/sprites.mjs icons      only the icons
+  node tools/scripts/sprites.mjs splash     only the splash (it needs the originals: assets/images/<name>_raw.png or .jpg, which are not kept in the repository)
 The pictures are made by Chrome (a page of this script, with a canvas), so it needs Node 20 or newer and Chrome (the variable CHROME has the address of chrome.exe
 when it is not at its usual place). Nothing is installed.
 ```

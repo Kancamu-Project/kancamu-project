@@ -229,7 +229,7 @@ export const offline = {
     "https://cdn.jsdelivr.net"
   ],
   "skip": [
-    "/assets/tools/desktop/bin/",
+    "/tools/desktop/bin/",
     "/latest.txt"
   ],
   "shell": [

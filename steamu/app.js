@@ -187,7 +187,7 @@ function buildGroup(group) {
       setPrice(stop.price === null ? "" : String(stop.price));
     });
     group.refresh = show;
-    body.append(text, slider);
+    body.append(text, slider, ...(group.options ?? []).map((item, index) => checkRow(group, item, index)));
     show();
   } else {
     const rows = group.options.map((item, index) => checkRow(group, item, index));

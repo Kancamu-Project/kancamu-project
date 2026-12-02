@@ -879,19 +879,8 @@ button.square {
     background: var(--bg-1);
     border-width: 0;
     border-radius: var(--border-radius-medium);
-    border-inline-start: var(--border-width-thick) solid var(--green);
     color: var(--fg);
     font-size: var(--font-size-small);
-}
-
-.section-toggle:hover {
-    background: var(--bg-1);
-    border-inline-start-color: var(--green);
-}
-
-.section-toggle[aria-expanded="false"],
-.section-toggle[aria-expanded="false"]:hover {
-    border-inline-start-color: var(--red);
 }
 
 .section-toggle > .icon {

@@ -534,14 +534,14 @@ export default {
       "ar-SA": "ملفات هذا الجهاز"
     },
     "conn.helper.hint": {
-      "en-US": "Paste a command in a terminal. It downloads muai-helper and starts it by itself; this window finds it and connects at once. Then choose the project folder here: it is the only folder the AI can use. Only the API models can use it.",
-      "zh-CN": "在终端中粘贴一条命令。它会下载并自动启动 muai-helper；此窗口会找到它并立即连接。然后在这里选择项目文件夹：它是 AI 唯一能使用的文件夹。只有 API 模型可以使用它。",
-      "ar-SA": "الصق أمرًا في الطرفية. ينزّل muai-helper ويشغّله تلقائيًا؛ وتجده هذه النافذة وتتصل به فورًا. ثم اختر مجلد المشروع هنا: هو المجلد الوحيد الذي يستطيع الذكاء الاصطناعي استخدامه. نماذج API فقط تستطيع استخدامه."
+      "en-US": "Paste a command in a terminal. It downloads muai tools and starts it by itself; this window finds it and connects at once. Then choose the project folder here: it is the only folder the AI can use. Only the API models can use it.",
+      "zh-CN": "在终端中粘贴一条命令。它会下载并自动启动 muai tools；此窗口会找到它并立即连接。然后在这里选择项目文件夹：它是 AI 唯一能使用的文件夹。只有 API 模型可以使用它。",
+      "ar-SA": "الصق أمرًا في الطرفية. ينزّل muai tools ويشغّله تلقائيًا؛ وتجده هذه النافذة وتتصل به فورًا. ثم اختر مجلد المشروع هنا: هو المجلد الوحيد الذي يستطيع الذكاء الاصطناعي استخدامه. نماذج API فقط تستطيع استخدامه."
     },
     "conn.helperUrl": {
-      "en-US": "Address of muai-helper",
-      "zh-CN": "muai-helper 的地址",
-      "ar-SA": "عنوان muai-helper"
+      "en-US": "Address of muai tools",
+      "zh-CN": "muai tools 的地址",
+      "ar-SA": "عنوان muai tools"
     },
     "conn.helperToken": {
       "en-US": "Token",
@@ -559,9 +559,9 @@ export default {
       "ar-SA": "تم الاتصال. المجلد هو {folder}"
     },
     "conn.test.failed": {
-      "en-US": "It cannot reach muai-helper at {url}. Is it running, and does it allow this page (--origin {origin})? ({message})",
-      "zh-CN": "无法连接到 {url} 的 muai-helper。它在运行吗？它是否允许此页面（--origin {origin}）？（{message}）",
-      "ar-SA": "تعذّر الوصول إلى muai-helper على {url}. هل هو يعمل، وهل يسمح بهذه الصفحة (--origin {origin})؟ ({message})"
+      "en-US": "It cannot reach muai tools at {url}. Is it running, and does it allow this page (--origin {origin})? ({message})",
+      "zh-CN": "无法连接到 {url} 的 muai tools。它在运行吗？它是否允许此页面（--origin {origin}）？（{message}）",
+      "ar-SA": "تعذّر الوصول إلى muai tools على {url}. هل هو يعمل، وهل يسمح بهذه الصفحة (--origin {origin})؟ ({message})"
     },
     "conn.save": {
       "en-US": "Save",
@@ -624,9 +624,9 @@ export default {
       "ar-SA": "لقد رفضت."
     },
     "tool.noHelper": {
-      "en-US": "muai-helper is not set. Open the connections and give its address and token.",
-      "zh-CN": "未设置 muai-helper。请打开连接并填入它的地址和令牌。",
-      "ar-SA": "لم يُضبط muai-helper. افتح الاتصالات وأدخل عنوانه ورمزه."
+      "en-US": "muai tools is not set. Open the connections and give its address and token.",
+      "zh-CN": "未设置 muai tools。请打开连接并填入它的地址和令牌。",
+      "ar-SA": "لم يُضبط muai tools. افتح الاتصالات وأدخل عنوانه ورمزه."
     },
     "tool.write_file": {
       "en-US": "Wrote {path}",
@@ -774,49 +774,49 @@ export default {
       "ar-SA": "العنوان والرمز يدويًا"
     },
     "helper.connected": {
-      "en-US": "muai-helper is connected. Folder: {folder}",
-      "zh-CN": "muai-helper 已连接。文件夹：{folder}",
-      "ar-SA": "تم الاتصال بـ muai-helper. المجلد: {folder}"
+      "en-US": "muai tools is connected. Folder: {folder}",
+      "zh-CN": "muai tools 已连接。文件夹：{folder}",
+      "ar-SA": "تم الاتصال بـ muai tools. المجلد: {folder}"
     },
     "helper.notFound": {
-      "en-US": "muai-helper is not running. Paste a command below in a terminal.",
-      "zh-CN": "muai-helper 没有运行。请在终端中粘贴下面的一条命令。",
-      "ar-SA": "muai-helper لا يعمل. الصق أحد الأوامر أدناه في الطرفية."
+      "en-US": "muai tools is not running. Paste a command below in a terminal.",
+      "zh-CN": "muai tools 没有运行。请在终端中粘贴下面的一条命令。",
+      "ar-SA": "muai tools لا يعمل. الصق أحد الأوامر أدناه في الطرفية."
     },
     "helper.approve": {
-      "en-US": "muai-helper was started with --confirm: look at the terminal where it runs and type y.",
-      "zh-CN": "muai-helper 是以 --confirm 启动的：请查看它运行的终端并输入 y。",
-      "ar-SA": "تم تشغيل muai-helper بخيار --confirm: انظر إلى الطرفية التي يعمل فيها واكتب y."
+      "en-US": "muai tools was started with --confirm: look at the terminal where it runs and type y.",
+      "zh-CN": "muai tools 是以 --confirm 启动的：请查看它运行的终端并输入 y。",
+      "ar-SA": "تم تشغيل muai tools بخيار --confirm: انظر إلى الطرفية التي يعمل فيها واكتب y."
     },
     "helper.denied": {
-      "en-US": "muai-helper did not allow this page. Start it again to allow it, or press Connect.",
-      "zh-CN": "muai-helper 未允许此页面。重新启动它并允许，或点击“连接”。",
-      "ar-SA": "لم يسمح muai-helper بهذه الصفحة. شغّله من جديد واسمح بها، أو اضغط اتصال."
+      "en-US": "muai tools did not allow this page. Start it again to allow it, or press Connect.",
+      "zh-CN": "muai tools 未允许此页面。重新启动它并允许，或点击“连接”。",
+      "ar-SA": "لم يسمح muai tools بهذه الصفحة. شغّله من جديد واسمح بها، أو اضغط اتصال."
     },
     "helper.title": {
-      "en-US": "muai-helper",
-      "zh-CN": "muai-helper",
-      "ar-SA": "muai-helper"
+      "en-US": "muai tools",
+      "zh-CN": "muai tools",
+      "ar-SA": "muai tools"
     },
     "helper.waiting": {
-      "en-US": "Looking for muai-helper… (this window looks every second)",
-      "zh-CN": "正在查找 muai-helper…（此窗口每秒查找一次）",
-      "ar-SA": "جارٍ البحث عن muai-helper… (تبحث هذه النافذة كل ثانية)"
+      "en-US": "Looking for muai tools… (this window looks every second)",
+      "zh-CN": "正在查找 muai tools…（此窗口每秒查找一次）",
+      "ar-SA": "جارٍ البحث عن muai tools… (تبحث هذه النافذة كل ثانية)"
     },
     "helper.connectedShort": {
-      "en-US": "muai-helper {version} is connected.",
-      "zh-CN": "muai-helper {version} 已连接。",
-      "ar-SA": "تم الاتصال بـ muai-helper {version}."
+      "en-US": "muai tools {version} is connected.",
+      "zh-CN": "muai tools {version} 已连接。",
+      "ar-SA": "تم الاتصال بـ muai tools {version}."
     },
     "helper.connectedNoFolder": {
-      "en-US": "muai-helper is connected. No project folder yet.",
-      "zh-CN": "muai-helper 已连接。还没有项目文件夹。",
-      "ar-SA": "تم الاتصال بـ muai-helper. لا يوجد مجلد مشروع بعد."
+      "en-US": "muai tools is connected. No project folder yet.",
+      "zh-CN": "muai tools 已连接。还没有项目文件夹。",
+      "ar-SA": "تم الاتصال بـ muai tools. لا يوجد مجلد مشروع بعد."
     },
     "helper.old": {
-      "en-US": "This muai-helper is an old version: paste the command again to get the new one.",
-      "zh-CN": "这个 muai-helper 是旧版本：再次粘贴命令即可获取新版本。",
-      "ar-SA": "هذا الإصدار من muai-helper قديم: الصق الأمر مرة أخرى للحصول على الجديد."
+      "en-US": "This muai tools is an old version: paste the command again to get the new one.",
+      "zh-CN": "这个 muai tools 是旧版本：再次粘贴命令即可获取新版本。",
+      "ar-SA": "هذا الإصدار من muai tools قديم: الصق الأمر مرة أخرى للحصول على الجديد."
     },
     "folder.choose": {
       "en-US": "Choose the project folder",
@@ -834,9 +834,9 @@ export default {
       "ar-SA": "لم يُختر مجلد بعد."
     },
     "folder.locked": {
-      "en-US": "The folder was fixed when muai-helper was started (--dir): muAI cannot change it.",
-      "zh-CN": "文件夹在启动 muai-helper 时已固定（--dir）：muAI 无法更改。",
-      "ar-SA": "تم تثبيت المجلد عند تشغيل muai-helper (--dir): لا يستطيع muAI تغييره."
+      "en-US": "The folder was fixed when muai tools was started (--dir): muAI cannot change it.",
+      "zh-CN": "文件夹在启动 muai tools 时已固定（--dir）：muAI 无法更改。",
+      "ar-SA": "تم تثبيت المجلد عند تشغيل muai tools (--dir): لا يستطيع muAI تغييره."
     },
     "explorer.title": {
       "en-US": "Project folder",

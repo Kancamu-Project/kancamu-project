@@ -1561,7 +1561,7 @@ export default {
             "zh-CN": "在独立窗口中打开的网站，还可以安装原生的 ArtCraft 应用。由于程序尚未签名，Windows 可能会发出警告：请选择“更多信息”，然后选择“仍要运行”。",
             "ar-SA": "الموقع في نافذة خاصة به، ويمكنه أيضًا تثبيت تطبيقات ArtCraft الأصلية. قد يحذّرك Windows لأن البرنامج غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
           },
-          "latest": "assets/tools/desktop/latest.txt"
+          "latest": "tools/desktop/latest.txt"
         }
       },
       "sections": [

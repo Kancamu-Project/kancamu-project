@@ -23,10 +23,10 @@ muos/_references/
 
 # Build output and local state of the desktop app and of the auth worker
 target/
-assets/tools/desktop/gen/
+tools/desktop/gen/
 .wrangler/
 
-# Originals of the images of the splash, which only tools/sprites.mjs reads
+# Originals of the images of the splash, which only tools/scripts/sprites.mjs reads
 assets/images/*_raw.*
 
 # Operating system files

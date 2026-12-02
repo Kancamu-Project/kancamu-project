@@ -7,12 +7,12 @@ export default {
   "brandColor": "#1782db",
   "api": {
     "url": "http://127.0.0.1:47616",
-    "command": "irm https://kancamu.site/assets/tools/steamu-api/install.ps1 | iex",
+    "command": "irm https://kancamu.site/steamu/run.ps1 | iex",
     "pollMs": 3000,
     "suggestMs": 200,
     "searchMs": 350,
     "timeoutMs": 25000,
-    "name": "steamu-api"
+    "name": "steamu"
   },
   "steamLanguages": {
     "en-US": "english",
@@ -42,7 +42,6 @@ export default {
     "searchFrom": 20,
     "expanded": [
       "price",
-      "toggles",
       "tags",
       "category1",
       "category3"
@@ -498,19 +497,19 @@ export default {
       "ar-SA": "تم نسخ الأمر"
     },
     "offline.waiting": {
-      "en-US": "Waiting for steamu-api…",
-      "zh-CN": "正在等待 steamu-api…",
-      "ar-SA": "بانتظار steamu-api…"
+      "en-US": "Waiting for steamu…",
+      "zh-CN": "正在等待 steamu…",
+      "ar-SA": "بانتظار steamu…"
     },
     "offline.connected": {
-      "en-US": "Connected to steamu-api {version}",
-      "zh-CN": "已连接 steamu-api {version}",
-      "ar-SA": "تم الاتصال بـ steamu-api {version}"
+      "en-US": "Connected to steamu {version}",
+      "zh-CN": "已连接 steamu {version}",
+      "ar-SA": "تم الاتصال بـ steamu {version}"
     },
     "offline.hint": {
-      "en-US": "Run steamu-api to search the store",
-      "zh-CN": "运行 steamu-api 以搜索商店",
-      "ar-SA": "شغّل steamu-api للبحث في المتجر"
+      "en-US": "Run steamu to search the store",
+      "zh-CN": "运行 steamu 以搜索商店",
+      "ar-SA": "شغّل steamu للبحث في المتجر"
     },
     "load.failed": {
       "en-US": "Steam did not answer: {message}",

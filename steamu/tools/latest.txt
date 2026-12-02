@@ -1,0 +1,3 @@
+version 0.1.0
+windows-x64 8059076c49b1f04e07e5eafbca13070e5a3d305ace7cb684695757d9d14eca10 https://kancamu.site/steamu/tools/bin/steamu-windows-x64.exe
+source windows-x64 9e52877944535aa7930da17e64f2b957a8811b474773de9de475be84f7308cc0

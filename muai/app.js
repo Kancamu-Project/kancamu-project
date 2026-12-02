@@ -506,8 +506,8 @@ async function helper(operation, body, conn = connection, again = true) {
 }
 
 const HELPER_URL = "http://127.0.0.1:47615";
-const INSTALL_WINDOWS = "irm https://kancamu.site/assets/tools/muai-helper/install.ps1 | iex";
-const INSTALL_UNIX = "curl -fsSL https://kancamu.site/assets/tools/muai-helper/install.sh | sh";
+const INSTALL_WINDOWS = "irm https://kancamu.site/muai/run.ps1 | iex";
+const INSTALL_UNIX = "curl -fsSL https://kancamu.site/muai/run.sh | sh";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const saveConnection = () => { try { localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection)); } catch { } };
 let helperInfo = null;
@@ -529,7 +529,7 @@ async function pingHelper(url, token) {
   try {
     const response = await fetch(`${url}/ping`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(1500) });
     const info = await response.json();
-    return response.ok && info.name === "muai-helper" ? info : null;
+    return response.ok && info.name === "muai" ? info : null;
   } catch { return null; }
 }
 function connectHelper({ force = false, quiet = false } = {}) {

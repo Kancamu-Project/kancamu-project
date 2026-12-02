@@ -341,9 +341,9 @@ export default {
       "ar-SA": "أزرار متجاورة يكون أحدها مفعّلا (الصنف on) مثل عرض القائمة والشبكة."
     },
     "components.collapsible.text": {
-      "en-US": "A button with a title and an arrow, and a body that opens and closes, as the tag kit-collapsible: heading is the title, and open starts it open. The line at its start is green when it is open and red when it is closed. The settings use it.",
-      "zh-CN": "带标题和箭头的按钮，以及可展开收起的内容，用标签 kit-collapsible：heading 是标题，open 表示初始展开。展开时起始处的线为绿色，收起时为红色。设置页面使用它。",
-      "ar-SA": "زر بعنوان وسهم، ومحتوى يُفتح ويُغلق، بالوسم kit-collapsible: heading هو العنوان وopen يبدؤه مفتوحا. الخط في بدايته أخضر عند الفتح وأحمر عند الإغلاق. تستخدمه صفحة الإعدادات."
+      "en-US": "A button with a title and an arrow, and a body that opens and closes, as the tag kit-collapsible: heading is the title, and open starts it open. The settings use it.",
+      "zh-CN": "带标题和箭头的按钮，以及可展开收起的内容，用标签 kit-collapsible：heading 是标题，open 表示初始展开。设置页面使用它。",
+      "ar-SA": "زر بعنوان وسهم، ومحتوى يُفتح ويُغلق، بالوسم kit-collapsible: heading هو العنوان وopen يبدؤه مفتوحا. تستخدمه صفحة الإعدادات."
     },
     "components.empty.text": {
       "en-US": "What a list shows when it has nothing: an icon, a title, a line to say what to do, and a button.",

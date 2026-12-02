@@ -1,0 +1,3 @@
+version 0.5.0
+windows-x64 be4582899043f70f10cb7a994c58e4c6b508408f8cff94d02911cf3f65ecd445 https://kancamu.site/muai/tools/bin/muai-windows-x64.exe
+source windows-x64 362362396d2b7fc9297b9028147e5942be4d328da0cdc348f8779a51ea72583b

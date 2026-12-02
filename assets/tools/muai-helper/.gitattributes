@@ -1,3 +1,0 @@
-install.sh text eol=lf
-latest.txt text eol=lf
-bin/* binary
