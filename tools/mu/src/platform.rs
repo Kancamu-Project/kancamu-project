@@ -45,6 +45,84 @@ pub fn key() -> &'static str {
     if current_arch() == Arch::Arm64 { "windows-arm64" } else { "windows-x64" }
 }
 
+#[cfg(windows)]
+pub fn hide(command: &mut std::process::Command) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    command.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
+}
+
+#[cfg(not(windows))]
+pub fn hide(_command: &mut std::process::Command) {}
+
+#[cfg(windows)]
+pub fn spawn_detached(exe: &std::path::Path, arguments: &[String]) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+
+    #[repr(C)]
+    struct StartupInfo {
+        size: u32,
+        reserved: *mut u16,
+        desktop: *mut u16,
+        title: *mut u16,
+        x: u32,
+        y: u32,
+        width: u32,
+        height: u32,
+        columns: u32,
+        rows: u32,
+        fill: u32,
+        flags: u32,
+        show: u16,
+        reserved_two: u16,
+        reserved_three: *mut u8,
+        input: isize,
+        output: isize,
+        error: isize,
+    }
+
+    #[repr(C)]
+    struct ProcessInformation {
+        process: isize,
+        thread: isize,
+        process_id: u32,
+        thread_id: u32,
+    }
+
+    unsafe extern "system" {
+        fn CreateProcessW(application: *const u16, command: *mut u16, process: *const u8, thread: *const u8, inherit: i32, flags: u32, environment: *const u8, directory: *const u16, startup: *const StartupInfo, information: *mut ProcessInformation) -> i32;
+        fn CloseHandle(handle: isize) -> i32;
+    }
+
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let quote = |text: &str| -> Result<String, String> { if text.contains('"') { Err("an argument has a quote".to_string()) } else { Ok(format!("\"{text}\"")) } };
+    let mut line = quote(&exe.to_string_lossy())?;
+    for argument in arguments {
+        line.push(' ');
+        line.push_str(&quote(argument)?);
+    }
+    let mut command: Vec<u16> = std::ffi::OsStr::new(&line).encode_wide().chain(std::iter::once(0)).collect();
+    let startup = StartupInfo { size: std::mem::size_of::<StartupInfo>() as u32, reserved: std::ptr::null_mut(), desktop: std::ptr::null_mut(), title: std::ptr::null_mut(), x: 0, y: 0, width: 0, height: 0, columns: 0, rows: 0, fill: 0, flags: 0, show: 0, reserved_two: 0, reserved_three: std::ptr::null_mut(), input: 0, output: 0, error: 0 };
+    let mut information = ProcessInformation { process: 0, thread: 0, process_id: 0, thread_id: 0 };
+    let done = unsafe { CreateProcessW(std::ptr::null(), command.as_mut_ptr(), std::ptr::null(), std::ptr::null(), 0, CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, std::ptr::null(), std::ptr::null(), &startup, &mut information) };
+    if done == 0 {
+        return Err(std::io::Error::last_os_error().to_string());
+    }
+    unsafe {
+        CloseHandle(information.thread);
+        CloseHandle(information.process);
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn spawn_detached(exe: &std::path::Path, arguments: &[String]) -> Result<(), String> {
+    std::process::Command::new(exe).args(arguments).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map(|_| ()).map_err(|error| error.to_string())
+}
+
 pub fn can_install() -> bool {
     cfg!(target_os = "windows")
 }
@@ -154,7 +232,7 @@ mod tests {
 
     #[test]
     fn the_kind_of_a_file_of_the_site_comes_from_the_list() {
-        let tool = |kind: &str| Tool { id: "a".into(), name: "A".into(), description: String::new(), github: None, latest: Some("x".into()), kind: Some(kind.into()), exe: None, uninstall: None, terminal: false };
+        let tool = |kind: &str| Tool { id: "a".into(), name: "A".into(), description: String::new(), github: None, latest: Some("x".into()), kind: Some(kind.into()), exe: None, uninstall: None, terminal: false, service: None };
         let release = Release { version: "1.0.0".into(), assets: assets(&["a.exe"]) };
         assert_eq!(pick(&tool("installer"), &release).unwrap().1, Kind::Installer);
         assert_eq!(pick(&tool("program"), &release).unwrap().1, Kind::Program);

@@ -286,7 +286,7 @@ mod tests {
     }
 
     fn tool(id: &str, name: &str) -> Tool {
-        Tool { id: id.into(), name: name.into(), description: String::new(), github: Some(format!("o/{id}")), latest: None, kind: None, exe: None, uninstall: None, terminal: false }
+        Tool { id: id.into(), name: name.into(), description: String::new(), github: Some(format!("o/{id}")), latest: None, kind: None, exe: None, uninstall: None, terminal: false, service: None }
     }
 
     #[test]

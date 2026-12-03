@@ -1,9 +1,9 @@
 [package]
 name = "mu"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 authors = ["Yuxie"]
-description = "The command line of Kancamu: installs, updates, and runs its tools from a terminal"
+description = "The command line of Kancamu: installs, updates, and runs its tools, and keeps the ones that web apps use running in the background"
 license = "AGPL-3.0-or-later"
 
 [dependencies]
@@ -11,6 +11,7 @@ semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+tiny_http = "0.12"
 ureq = { version = "2", features = ["json"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
 

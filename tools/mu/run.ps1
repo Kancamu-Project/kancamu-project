@@ -6,10 +6,18 @@ function Invoke-Mu {
     $temporary = [IO.Path]::GetTempPath()
     $folder = Join-Path $temporary ("mu-" + [guid]::NewGuid().ToString("N"))
     $exe = Join-Path $folder "mu.exe"
+    $root = if ($env:MU_HOME) { $env:MU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "mu" }
+    $resident = Join-Path (Join-Path $root "bin") "mu.exe"
 
     function Get-Sha256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
 
     try {
+        if (Test-Path $resident) {
+            [string[]]$words = if ($args.Count) { $args } else { "start" }
+            & $resident @words
+            return
+        }
+
         foreach ($old in Get-ChildItem -Path $temporary -Directory -Filter "mu-*" -ErrorAction SilentlyContinue) {
             if (Test-Path (Join-Path $old.FullName "mu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
         }
@@ -35,7 +43,8 @@ function Invoke-Mu {
         $got = Get-Sha256 $exe
         if ($got -ne $expected) { throw "The program that was downloaded is not the expected one (SHA-256 $got, expected $expected). It was not run." }
 
-        & $exe @args
+        [string[]]$words = if ($args.Count) { $args } else { "setup" }
+        & $exe @words
     } catch {
         Write-Host "mu: $($_.Exception.Message)" -ForegroundColor Red
     } finally {

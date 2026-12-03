@@ -6,8 +6,6 @@ export default {
   },
   "brandColor": "#1782db",
   "api": {
-    "url": "http://127.0.0.1:47616",
-    "command": "irm https://kancamu.site/steamu/run.ps1 | iex",
     "pollMs": 3000,
     "suggestMs": 200,
     "searchMs": 350,
@@ -472,14 +470,14 @@ export default {
       "ar-SA": "حاول مرة أخرى"
     },
     "offline.title": {
-      "en-US": "Steamu needs its program",
-      "zh-CN": "Steamu 需要它的程序",
-      "ar-SA": "يحتاج Steamu إلى برنامجه"
+      "en-US": "Steamu needs mu",
+      "zh-CN": "Steamu 需要 mu",
+      "ar-SA": "يحتاج Steamu إلى mu"
     },
     "offline.text": {
-      "en-US": "Paste the command in a terminal to connect Steamu to the Steam store.",
-      "zh-CN": "把命令粘贴到终端，即可让 Steamu 连接 Steam 商店。",
-      "ar-SA": "الصق الأمر في الطرفية لربط Steamu بمتجر Steam."
+      "en-US": "Paste the command in a terminal to install mu. It runs by itself.",
+      "zh-CN": "把命令粘贴到终端以安装 mu。它会自动运行。",
+      "ar-SA": "الصق الأمر في الطرفية لتثبيت mu. يعمل تلقائيًا."
     },
     "offline.command": {
       "en-US": "Show the command",
@@ -502,19 +500,19 @@ export default {
       "ar-SA": "تم نسخ الأمر"
     },
     "offline.waiting": {
-      "en-US": "Waiting for steamu…",
-      "zh-CN": "正在等待 steamu…",
-      "ar-SA": "بانتظار steamu…"
+      "en-US": "Waiting for mu…",
+      "zh-CN": "正在等待 mu…",
+      "ar-SA": "بانتظار mu…"
     },
     "offline.connected": {
-      "en-US": "Connected to steamu {version}",
-      "zh-CN": "已连接 steamu {version}",
-      "ar-SA": "تم الاتصال بـ steamu {version}"
+      "en-US": "Connected to mu",
+      "zh-CN": "已连接 mu",
+      "ar-SA": "تم الاتصال بـ mu"
     },
     "offline.hint": {
-      "en-US": "Run steamu to search the store",
-      "zh-CN": "运行 steamu 以搜索商店",
-      "ar-SA": "شغّل steamu للبحث في المتجر"
+      "en-US": "Install mu to search the store",
+      "zh-CN": "安装 mu 以搜索商店",
+      "ar-SA": "ثبّت mu للبحث في المتجر"
     },
     "load.failed": {
       "en-US": "Steam did not answer: {message}",

@@ -204,6 +204,12 @@ export const popup = {
   }
 };
 
+export const mu = {
+  "name": "mu",
+  "url": "http://127.0.0.1:8192",
+  "command": "irm https://kancamu.site/tools/mu/run.ps1 | iex"
+};
+
 export const drive = {
   "app": "drivemu"
 };

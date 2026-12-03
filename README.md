@@ -143,23 +143,23 @@ There is no workflow for the app: `node tools/scripts/prepare.mjs` (see Before a
 
 ## Command line (mu)
 
-`mu` installs, updates, and runs the tools of Kancamu from a terminal (the native ArtCraft apps and Kancamu Desktop). It is a Rust program in `tools/mu/` (see its README), separate from the desktop app. It is not kept on the computer: one command downloads it, runs it with what you ask, and removes it (Windows, PowerShell):
+`mu` installs, updates, and runs the tools of Kancamu from a terminal (the native ArtCraft apps and Kancamu Desktop). It is a Rust program in `tools/mu/` (see its README), separate from the desktop app. Without `setup` it is not kept on the computer: one command downloads it, runs it with what you ask, and removes it (Windows, PowerShell):
 
 ```powershell
 & ([scriptblock]::Create((irm https://kancamu.site/tools/mu/run.ps1))) list
 ```
 
-After the command go the words of mu: `list`, `install <tool>`, `update`, `run <tool>`, and more (`help`). What mu installs, and its state, are kept in `C:\Users\<you>\kancamu\mu`.
+After the command go the words of mu: `list`, `install <tool>`, `update`, `run <tool>`, and more (`help`). `setup` keeps mu running in the background and starts it with the system (see the next section). What mu installs, and its state, are kept in `C:\Users\<you>\kancamu\mu`.
 
-## Steamu tools
+## Steamu tools and muai tools
 
-The steamu tools give Steamu the data of the Steam store: a web page cannot read the store by itself, so Steamu asks this small Rust program on the computer, in `steamu/tools/` (see its README). One command downloads it, checks it, and runs it (Windows, PowerShell):
+A web page cannot read the Steam store by itself, nor write the files of your computer, so Steamu and muAI ask small Rust programs on the computer: `steamu/tools/` and `muai/tools/` (see their READMEs). You install no program by hand: install mu once and it does the rest (Windows, PowerShell):
 
 ```powershell
-irm https://kancamu.site/steamu/run.ps1 | iex
+irm https://kancamu.site/tools/mu/run.ps1 | iex
 ```
 
-The command downloads the program into a temporary folder, runs it, and deletes it when it stops (Ctrl+C): nothing stays on the computer. Steamu finds the program by itself and, while it is not there, offers a button that opens a popup with the command.
+mu starts with the system and runs in the background, on `127.0.0.1:8192`. The first time an app needs a tool, mu installs it, starts it, and passes the request; a tool that is not used for ten minutes is stopped. The apps find mu by themselves and, while it is not there, offer a button that opens a popup with this command.
 
 ## Before a commit
 

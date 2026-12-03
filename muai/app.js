@@ -1,4 +1,4 @@
-import { i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
+import { mu, i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
 import appData from "./data.js";
 
 try {
@@ -505,8 +505,9 @@ async function helper(operation, body, conn = connection, again = true) {
   return data;
 }
 
-const HELPER_URL = "http://127.0.0.1:47615";
-const INSTALL_WINDOWS = "irm https://kancamu.site/muai/run.ps1 | iex";
+const HELPER_URL = `${mu.url}/muai`;
+const HELPER_LEGACY_URL = "http://127.0.0.1:47615";
+const INSTALL_WINDOWS = mu.command;
 const INSTALL_UNIX = "curl -fsSL https://kancamu.site/muai/run.sh | sh";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const saveConnection = () => { try { localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection)); } catch { } };
@@ -532,18 +533,24 @@ async function pingHelper(url, token) {
     return response.ok && info.name === "muai" ? info : null;
   } catch { return null; }
 }
-function connectHelper({ force = false, quiet = false } = {}) {
+function connectHelper({ force = false, quiet = false, install = false } = {}) {
   if (helperPairing) return helperPairing;
   if (helperDenied && !force) return Promise.resolve(false);
   if (force) helperDenied = false;
   helperPairing = (async () => {
     try {
       let url = "", info = null;
-      for (const candidate of [...new Set([trimUrl(connection.helperUrl || ""), HELPER_URL].filter(Boolean))]) {
+      for (const candidate of [...new Set([trimUrl(connection.helperUrl || ""), HELPER_URL, HELPER_LEGACY_URL].filter(Boolean))]) {
         info = await pingHelper(candidate, connection.helperToken.trim());
         if (info) { url = candidate; break; }
       }
       if (!info) { showHelper(null); return false; }
+      if (info.installed === false) {
+        if (!install || url !== HELPER_URL) { showHelper(null); return false; }
+        try { if (!(await fetch(`${mu.url}/install/muai`, { method: "POST" })).ok) { showHelper(null); return false; } } catch { showHelper(null); return false; }
+        info = await pingHelper(url, connection.helperToken.trim());
+        if (!info) { showHelper(null); return false; }
+      }
       if (info.authorized) { showHelper(info); return true; }
       for (let attempt = 0; attempt < 60; attempt++) {
         let data = {};
@@ -564,10 +571,11 @@ function connectHelper({ force = false, quiet = false } = {}) {
   })();
   return helperPairing;
 }
-let watchTimer = 0, watchDelay = 2000;
+let watchTimer = 0, watchDelay = 2000, installTried = false;
 async function watchHelper() {
   if (!document.hidden) {
-    const connected = await connectHelper();
+    const connected = await connectHelper({ install: !installTried });
+    installTried = true;
     watchDelay = connected ? 10000 : Math.min(Math.round(watchDelay * 1.6), 30000);
   }
   watchTimer = setTimeout(watchHelper, watchDelay);
@@ -890,7 +898,7 @@ function openHelper() {
   onHelperChange = draw;
   draw();
   const timer = setInterval(() => connectHelper({ quiet: true }), 1000);
-  connectHelper({ quiet: true });
+  connectHelper({ quiet: true, install: true });
   popups.sheet({ title: tr("helper.title"), node: box, side: "end" }).then(() => {
     clearInterval(timer);
     if (onHelperChange === draw) onHelperChange = null;

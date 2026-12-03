@@ -8,6 +8,16 @@ use crate::store;
 pub const SITE: &str = "https://kancamu.site";
 pub const LIST: &str = "tools/mu/tools.json";
 const MAX_LIST: u64 = 1024 * 1024;
+const RESERVED: [&str; 3] = ["ping", "install", "stop"];
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Service {
+    pub port_argument: String,
+    pub origin_argument: String,
+    #[serde(default)]
+    pub arguments: Vec<String>,
+}
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct Tool {
@@ -22,6 +32,7 @@ pub struct Tool {
     pub uninstall: Option<String>,
     #[serde(default)]
     pub terminal: bool,
+    pub service: Option<Service>,
 }
 
 #[derive(Deserialize)]
@@ -60,7 +71,7 @@ pub fn parse(text: &str) -> Result<Vec<Tool>, String> {
 
 fn valid(tool: &Tool) -> bool {
     let id_ok = !tool.id.is_empty() && tool.id.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
-    id_ok && tool.github.is_some() != tool.latest.is_some()
+    id_ok && !RESERVED.contains(&tool.id.as_str()) && tool.github.is_some() != tool.latest.is_some()
 }
 
 pub fn find<'a>(tools: &'a [Tool], id: &str) -> Option<&'a Tool> {

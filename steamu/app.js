@@ -1,4 +1,4 @@
-import { i18n, popups, account, settings, urlState, autocomplete, components } from "../assets/js/shared.js";
+import { mu, i18n, popups, account, settings, urlState, autocomplete, components } from "../assets/js/shared.js";
 import appData from "./data.js";
 
 await i18n.load(appData);
@@ -53,7 +53,7 @@ const later = (work, wait) => {
 };
 
 async function request(path, query = {}) {
-  const url = new URL(path, api.url);
+  const url = new URL(`/${api.name}${path}`, mu.url);
   const common = { cc: preferences().country, l: steamLanguages[i18n.lang] ?? "english", ...query };
   for (const [name, value] of Object.entries(common)) if (value !== "" && value !== undefined) url.searchParams.set(name, value);
   const response = await fetch(url, { signal: AbortSignal.timeout(api.timeoutMs) });
@@ -407,7 +407,7 @@ async function connect() {
   }
   if (state.phase === "ready") return;
   Object.assign(state, { phase: "ready", info });
-  popups.toast(tr("offline.connected", { version: info.version }), { kind: "success" });
+  popups.toast(tr("offline.connected"), { kind: "success" });
   try {
     await loadFilters();
   } catch (error) {
@@ -624,9 +624,9 @@ async function openApp(id, name = "") {
 }
 
 async function showCommand() {
-  if (!(await popups.ask({ title: tr("offline.title"), text: tr("offline.paste"), code: api.command, ok: tr("offline.copy") }))) return;
+  if (!(await popups.ask({ title: tr("offline.title"), text: tr("offline.paste"), code: mu.command, ok: tr("offline.copy") }))) return;
   try {
-    await navigator.clipboard.writeText(api.command);
+    await navigator.clipboard.writeText(mu.command);
     popups.toast(tr("offline.copied"));
   } catch (error) {
     popups.toast(error.message, { kind: "error" });

@@ -1,3 +1,3 @@
-version 0.3.0
-windows-x64 8bc82ec80ee906a01a566152c9037019b9aeb5d9eddaad07217ecaa353a2f50a https://kancamu.site/tools/mu/bin/mu-windows-x64.exe
-source windows-x64 be4e0f67bd6a3cd6be54e58eb93702571188060a938d25a2e32ffdc818694fc2
+version 0.4.0
+windows-x64 e46591e93df72bee0774a5d93f570fc7ee56058032da0980c7f3374cf6fd1a01 https://kancamu.site/tools/mu/bin/mu-windows-x64.exe
+source windows-x64 e5fe34aff0ee42fd35442baadb979ce418c4fb73ba72aaaeec80ac0ded0188d3

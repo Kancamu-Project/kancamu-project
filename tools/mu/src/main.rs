@@ -2,6 +2,8 @@ mod catalog;
 mod install;
 mod platform;
 mod release;
+mod resident;
+mod serve;
 mod store;
 mod version;
 
@@ -24,19 +26,24 @@ Commands:
   update [tool]...     Update the installed tools (all of them when none is named)
   remove <tool>...     Remove tools
   run <tool> [args]    Run a tool, and install it first when it is not installed (`mu <tool>` does the same)
+  setup                Keep mu on this computer: it starts with the system and runs in the background, so the web apps of Kancamu use their tools by themselves
+  start                Start mu in the background (when it is not running)
+  stop                 Stop mu in the background
+  status               Whether mu runs in the background, on which port, and its tools
   doctor               Check the folder and the connections
   version              The version of mu
   help                 This text
 
 Options:
   -f, --force          Install again even when the version is the same
+  -o, --origin <site>  Another address of a web page that may use mu (setup, start, serve)
   -h, --help           This text
   -V, --version        The version of mu
 
 Aliases: ls, add, upgrade, rm, uninstall, open
 
-mu is not kept on the computer: the command downloads it, runs it, and removes it.
-What it keeps (what is installed) is in the folder kancamu/mu of your home folder; set MU_HOME to use another one.";
+Without `setup`, mu is not kept on the computer: the command downloads it, runs it, and removes it.
+What it keeps (what is installed, and mu itself after `setup`) is in the folder kancamu/mu of your home folder; set MU_HOME to use another one.";
 
 enum Failure {
     Usage(String),
@@ -68,7 +75,7 @@ fn main() {
 
 fn run(arguments: Vec<String>) -> Done {
     let force = arguments.iter().any(|item| item == "-f" || item == "--force");
-    let words: Vec<String> = arguments.iter().filter(|item| *item != "-f" && *item != "--force").cloned().collect();
+    let (words, origins) = split_options(&arguments);
     let Some(command) = words.first().map(String::as_str) else {
         return summary();
     };
@@ -83,6 +90,11 @@ fn run(arguments: Vec<String>) -> Done {
         "update" | "upgrade" => update(rest, force),
         "remove" | "uninstall" | "rm" => each(rest, "remove", |_, tools, id| remove(tools, id)),
         "run" | "open" => launch(one(&rest[..rest.len().min(1)], "run")?, &rest[1..]),
+        "setup" => setup(&origins, rest.iter().any(|item| item == "--remove")),
+        "serve" => serve::serve(&origins).map_err(Failure::Other),
+        "start" => start(&origins),
+        "stop" => stop(),
+        "status" => status(),
         "doctor" => doctor(),
         other if other.starts_with('-') => Err(Failure::Usage(format!("unknown option {other}"))),
         other => {
@@ -91,6 +103,67 @@ fn run(arguments: Vec<String>) -> Done {
             if catalog::find(&tools, other).is_some() { launch(other, rest) } else { Err(Failure::Usage(format!("unknown command or tool {other}"))) }
         }
     }
+}
+
+fn split_options(arguments: &[String]) -> (Vec<String>, Vec<String>) {
+    let mut words = Vec::new();
+    let mut origins = Vec::new();
+    let mut iter = arguments.iter();
+    while let Some(item) = iter.next() {
+        match item.as_str() {
+            "-f" | "--force" => {}
+            "-o" | "--origin" => origins.extend(iter.next().cloned()),
+            _ => words.push(item.clone()),
+        }
+    }
+    (words, origins)
+}
+
+fn setup(origins: &[String], remove: bool) -> Done {
+    if remove {
+        resident::remove()?;
+        println!("mu no longer starts with the system and is removed from {}.", resident::program().display());
+        return Ok(());
+    }
+    let (port, autostart) = resident::setup(origins)?;
+    println!("mu is running in the background on http://127.0.0.1:{port}.");
+    match autostart {
+        Ok(()) => println!("It starts with the system. The apps of Kancamu use their tools by themselves."),
+        Err(error) => println!("It does not start with the system: {error}"),
+    }
+    println!("Stop it with `mu stop`, and remove it with `mu setup --remove`.");
+    Ok(())
+}
+
+fn start(origins: &[String]) -> Done {
+    let exe = if resident::program().exists() { resident::program() } else { std::env::current_exe().map_err(|error| error.to_string())? };
+    let port = resident::start(&exe, origins)?;
+    println!("mu is running on http://127.0.0.1:{port}.");
+    Ok(())
+}
+
+fn stop() -> Done {
+    if resident::stop()? {
+        println!("mu is stopped.");
+    } else {
+        println!("mu was not running.");
+    }
+    Ok(())
+}
+
+fn status() -> Done {
+    let Some(port) = serve::running_port() else {
+        println!("mu is not running in the background (`mu setup` keeps it running).");
+        return Ok(());
+    };
+    let info = serve::ping(port).unwrap_or_default();
+    println!("mu {} is running on http://127.0.0.1:{port}.", info["version"].as_str().unwrap_or("?"));
+    println!("Starts with the system: {}", if resident::autostart_is_on() { "yes" } else { "no" });
+    for tool in info["tools"].as_array().into_iter().flatten() {
+        let mark = |key: &str| if tool[key] == true { "yes" } else { "no" };
+        println!("  {}  installed: {}  running: {}", tool["id"].as_str().unwrap_or("?"), mark("installed"), mark("running"));
+    }
+    Ok(())
 }
 
 fn one<'a>(rest: &'a [String], command: &str) -> Result<&'a str, Failure> {

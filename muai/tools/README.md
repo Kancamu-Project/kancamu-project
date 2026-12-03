@@ -4,32 +4,20 @@ A small program for your PC that lets **muAI** (`https://kancamu.site/muai/`) wr
 
 A web page cannot write to your disk by itself, so muAI asks this program. It listens on `127.0.0.1` only (this PC, never the network). Only the models of the **OpenAI-compatible API** in muAI can use it (they are the ones that can ask for tools); the models that run in the browser cannot.
 
-## Run it (one command)
+## Use it
 
-Open a terminal (in any folder) and paste the command; **it downloads the program, runs it right away, and removes it when you stop it**: the program is not kept on your computer. In muAI, press the button *muai tools*: the window shows the commands while the program is not there, looks for it every second, and shows when it is connected.
+On Windows you do not run it yourself: **mu** (`tools/mu/`) installs it when you press the button *muai tools* in muAI, starts it in the background, and stops it when it is idle. Install mu once (PowerShell); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/muai/run.ps1 | iex
+irm https://kancamu.site/tools/mu/run.ps1 | iex
 ```
 
-on Windows (PowerShell), or
+muAI talks to mu on `127.0.0.1:8192` (the route `/muai/...`), and mu passes the request to this program on a port that it chooses, with the origins that mu allows. There is **no question to answer**: the program gives its token at once to a page of an allowed origin (`https://kancamu.site`; others only with `--origin`), and refuses every other page. When the program is started again it has a new token, and muAI takes it by itself. If you want one more step, start it with `--confirm`: it then asks in its terminal (`y`) before an origin gets the token, and keeps the answer in its folder of data, `C:\Users\<you>\kancamu\muai\allowed-origins.json` (or `~/kancamu/muai/allowed-origins.json`). That folder also keeps the last project folder (`last-folder.txt`); it is the only thing that the program writes outside the folder that you chose, and you can delete it at any time.
 
-```sh
-curl -fsSL https://kancamu.site/muai/run.sh | sh
-```
-
-on macOS and Linux. Every time, the script:
-
-- stops at once if muai is already running (muAI connects to it by itself);
-- reads `latest.txt` from kancamu.site (the version, and the SHA-256 and address of the program for your system);
-- downloads the program (from kancamu.site, the folder `bin/` of this one) into a new folder of the temporary folder of your system, checks that it has the SHA-256 of `latest.txt` (it stops and runs nothing if it has not), and runs it;
-- deletes that folder when the program stops (Ctrl+C, or when it ends). A folder that a closed terminal left is deleted by the next run (Windows).
-
-muAI looks for the program by itself (every few seconds, on `127.0.0.1:47615`) and connects: **you copy no address and no token**. There is **no question to answer**: the program gives its token at once to a page of an allowed origin (`https://kancamu.site`; others only with `--origin`), and refuses every other page. When the program is started again it has a new token, and muAI takes it by itself. If you want one more step, start it with `--confirm`: it then asks in its terminal (`y`) before an origin gets the token, and keeps the answer in its folder of data, `C:\Users\<you>\kancamu\muai\allowed-origins.json` (or `~/kancamu/muai/allowed-origins.json`). That folder also keeps the last project folder (`last-folder.txt`); it is the only thing that the program writes outside the folder that you chose, and you can delete it at any time.
+On macOS and Linux, mu does not run yet: one command downloads the program, runs it, and removes it when you stop it (`muai/run.sh`, short and made to be read: `curl -fsSL https://kancamu.site/muai/run.sh | sh`). muAI looks for it on `127.0.0.1:47615`.
 
 **The project folder is chosen in muAI.** When it is connected, a button of the project folder shows in the bar of the chat: it opens a file explorer (the names of the folders of this PC, which the program reads), and the folder that you pick with *Use this folder* is the one folder that the AI can use. It is kept for the next start. The root of a drive and your home folder are refused (too much for an AI). The AI gets its tools only after a folder is chosen. To fix the folder from the terminal instead, start the program with `--dir <folder>` (or set `MUAI_DIR` before the command): muAI cannot change it then.
 
-The scripts are short and made to be read: `run.ps1` and `run.sh` in the root of the app (`muai/`); this folder has only the code, the README, `bin/`, and `latest.txt`. They change nothing (no setting, no registry, no PATH) and keep nothing between two runs; the data of the program (the two files above) is in `kancamu/muai` of your home folder. If you do not want to run a script from the internet, read it first (`irm <address>` without `| iex` shows it), or build the program yourself:
 
 ## Build it yourself
 

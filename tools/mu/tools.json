@@ -1,6 +1,8 @@
 {
   "tools": [
     { "id": "kancamu-desktop", "name": "Kancamu Desktop", "description": "The Kancamu website in its own window, with a list of downloads.", "latest": "tools/desktop/latest.txt", "kind": "installer", "exe": "%LOCALAPPDATA%/Kancamu/Kancamu.exe", "uninstall": "%LOCALAPPDATA%/Kancamu/uninstall.exe" },
+    { "id": "steamu", "name": "Steamu", "description": "Gives Steamu the data of the Steam store.", "latest": "steamu/tools/latest.txt", "kind": "program", "service": { "portArgument": "--port", "originArgument": "--origin" } },
+    { "id": "muai", "name": "muAI", "description": "Lets muAI read and write the files of one folder.", "latest": "muai/tools/latest.txt", "kind": "program", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "photocraft", "name": "PhotoCraft", "github": "storytold/photocraft" },
     { "id": "vectorcraft", "name": "VectorCraft", "github": "storytold/vectorcraft" },
     { "id": "filmcraft", "name": "FilmCraft", "github": "storytold/filmcraft" },

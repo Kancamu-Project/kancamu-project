@@ -4,22 +4,15 @@ A small program for your PC that gives **Steamu** (`https://kancamu.site/steamu/
 
 A web page cannot read the Steam store by itself (the store does not allow it), so Steamu asks this program. It listens on `127.0.0.1` only (this PC, never the network), answers only `GET`, and asks only the hosts of Steam.
 
-## Run it (one command)
+## Use it
 
-Open a terminal (in any folder) and paste the command; **it downloads the program, runs it right away, and removes it when you stop it**: nothing stays on your computer. Steamu looks for the program by itself (every few seconds, on `127.0.0.1:47616`) and connects: you copy no address and no token.
+You do not run it yourself: **mu** (`tools/mu/`) installs it the first time Steamu needs it, starts it in the background, and stops it when it is idle. Install mu once (Windows, PowerShell); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/steamu/run.ps1 | iex
+irm https://kancamu.site/tools/mu/run.ps1 | iex
 ```
 
-on Windows (PowerShell). Every time, the script:
-
-- stops at once if steamu tools is already running (Steamu connects to it by itself);
-- reads `latest.txt` from kancamu.site (the version, and the SHA-256 and address of the program);
-- downloads the program (from kancamu.site, the folder `bin/` of this one) into a new folder of the temporary folder of your system (`steamu-<random>`, never in your own folders), checks that it has the SHA-256 of `latest.txt` (it stops and runs nothing if it has not), and runs it;
-- deletes that folder when the program stops (Ctrl+C, or when it ends). A folder that a closed terminal left is deleted by the next run.
-
-It changes nothing else: no setting, no registry, no PATH, and no file in your own folders. Nothing is kept between two runs, so there is nothing to update or to remove. If you do not want to run a script from the internet, read it first (`irm <address>` without `| iex` shows it), or build the program yourself:
+Steamu talks to mu on `127.0.0.1:8192` (the route `/steamu/...`), and mu passes the request to this program on a port that it chooses. mu downloads the program from kancamu.site (the folder `bin/` of this one), checks the SHA-256 of `latest.txt`, and keeps it in `C:\Users\<you>\kancamu\mu`.
 
 ## Build it yourself
 
@@ -34,7 +27,7 @@ Options:
 
 | Option | What it does |
 | --- | --- |
-| `--port <number>` | The port (default `47616`, the one Steamu looks at; the variable `STEAMU_PORT` does the same). |
+| `--port <number>` | The port (default `47616`; mu always gives it one that is free; the variable `STEAMU_PORT` does the same). |
 | `--origin <address>` | Another web page that may use it, for example `--origin http://127.0.0.1:5173` to try Steamu on your own computer (the variable `STEAMU_ORIGINS`, with addresses separated by commas, does the same). `https://kancamu.site` is always in the list. |
 
 ## For the maker: a new version
