@@ -186,6 +186,11 @@ export default {
       "zh-CN": "点击或按任意键继续",
       "ar-SA": "انقر أو اضغط أي مفتاح للمتابعة"
     },
+    "sitemap.title": {
+      "en-US": "Sitemap",
+      "zh-CN": "站点地图",
+      "ar-SA": "خريطة الموقع"
+    },
     "about.title": {
       "en-US": "About",
       "zh-CN": "关于",
@@ -1489,20 +1494,11 @@ export default {
             "zh-CN": "启动画面的图片来自 Civitai，由下列作者制作，版权归其作者所有。",
             "ar-SA": "صور شاشة البداية من Civitai وهي من صنع المؤلفين أدناه، وهي ملك لأصحابها."
           },
-          "links": [
-            {
-              "label": "purplelady (Civitai)",
-              "url": "https://civitai.com/images/136992675"
-            },
-            {
-              "label": "SIBERIUS (Civitai)",
-              "url": "https://civitai.com/images/141201050"
-            },
-            {
-              "label": "Cinnadust (Civitai)",
-              "url": "https://civitai.com/images/141462600"
-            }
-          ]
+          "linksFrom": {
+            "list": "splash.images",
+            "label": "{author} (Civitai)",
+            "url": "source"
+          }
         }
       ]
     },

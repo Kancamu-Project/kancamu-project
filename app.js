@@ -397,6 +397,11 @@ async function fillHero(box, address, project) {
     }
 }
 
+function linksOf({ list, label, url }) {
+    const items = list.split(".").reduce((value, key) => value[key], i18n.data);
+    return items.map((item) => ({ label: label.replace(/\{(\w+)\}/g, (match, name) => item[name]), url: item[url] }));
+}
+
 function sectionNodes(section) {
     const nodes = [createElement("span", "page-heading", pickText(section.heading)), createElement("span", "page-text selectable", pickText(section.text))];
     if (section.latest) {
@@ -404,9 +409,10 @@ function sectionNodes(section) {
         nodes.push(list);
         fillDownloads(list, section.latest, pickText(section.heading));
     }
-    if (section.links) {
+    const linkList = section.links ?? (section.linksFrom ? linksOf(section.linksFrom) : null);
+    if (linkList) {
         const links = createElement("div", "page-links");
-        links.append(...section.links.map(({ label, url }) => Object.assign(createElement("a", "page-link", label), { href: url, target: "_blank", rel: "noopener noreferrer" })));
+        links.append(...linkList.map(({ label, url }) => Object.assign(createElement("a", "page-link", label), { href: url, target: "_blank", rel: "noopener noreferrer" })));
         nodes.push(links);
     }
     return nodes;
