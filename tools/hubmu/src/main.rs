@@ -14,37 +14,26 @@ use store::State;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const HELP: &str = "Hubmu: install, update, and run the tools of Kancamu
+const HELP: &str = "Hubmu: the tools of Kancamu
 
-Usage: mu <command> [tool] [options]
+Usage: mu <command>
 
-Commands:
-  list                 The tools, and which are installed
-  outdated             The installed tools that have a newer version
-  info <tool>          Details of a tool
-  install <tool>...    Download, check, and install tools
-  update [tool]...     Update the installed tools (all of them when none is named)
-  remove <tool>...     Remove tools
-  run <tool> [args]    Run a tool, and install it first when it is not installed (`mu <tool>` does the same)
-  web [app]            Open the website of Kancamu (or one of its apps) in the browser
-  setup                Keep Hubmu on this computer: it starts with the system and runs in the background, so the web apps of Kancamu use their tools by themselves
-  start                Start Hubmu in the background (when it is not running)
-  stop                 Stop Hubmu in the background
-  status               Whether Hubmu runs in the background, on which port, and its tools
-  doctor               Check the folder and the connections
-  version              The version of mu
-  help                 This text
+  setup            Keep Hubmu running in the background (also updates it)
+  start            Start Hubmu
+  stop             Stop Hubmu
+  status           Show Hubmu and its tools
+  web [app]        Open the website, or one app of it
+  list             Show the tools
+  install <tool>   Install a tool
+  update [tool]    Update the tools
+  remove <tool>    Remove a tool
+  run <tool>       Run a tool (it is installed first when needed)
+  info <tool>      Show a tool
+  outdated         Show the tools that have an update
+  doctor           Check the connections
+  version, help
 
-Options:
-  -f, --force          Install again even when the version is the same
-  -o, --origin <site>  Another address of a web page that may use mu (setup, start, serve)
-  -h, --help           This text
-  -V, --version        The version of mu
-
-Aliases: ls, add, upgrade, rm, uninstall, open, site
-
-Without `setup`, Hubmu is not kept on the computer: the command downloads it, runs it, and removes it.
-What it keeps (what is installed, and Hubmu itself after `setup`) is in the folder kancamu/hubmu of your home folder; set HUBMU_HOME to use another one.";
+Options: -f, --force   -o, --origin <site>";
 
 enum Failure {
     Usage(String),
@@ -139,30 +128,27 @@ fn web(app: Option<&str>) -> Done {
 fn setup(origins: &[String], remove: bool) -> Done {
     if remove {
         if resident::remove()? {
-            println!("Hubmu no longer starts with the system, is out of the PATH, and is removed from {}.", resident::program().display());
+            println!("Hubmu is removed.");
         } else {
-            println!("Hubmu no longer starts with the system and is out of the PATH. This copy is in use, so delete {} when this terminal is closed.", resident::program().display());
+            println!("Hubmu is removed. Delete {} when this terminal is closed.", resident::program().display());
         }
         return Ok(());
     }
     let done = resident::setup(origins)?;
-    println!("Hubmu is running in the background on http://127.0.0.1:{}.", done.port);
-    match done.path {
-        Ok(()) => println!("Type `mu` here (when the command of the site ran) or in a new terminal: the folder of Hubmu is now in the PATH of your user."),
-        Err(error) => println!("It is not in the PATH: {error}"),
+    println!("Hubmu {VERSION} is running.");
+    if let Err(error) = done.autostart {
+        println!("It does not start with the system: {error}");
     }
-    match done.autostart {
-        Ok(()) => println!("It starts with the system. The apps of Kancamu use their tools by themselves."),
-        Err(error) => println!("It does not start with the system: {error}"),
+    if let Err(error) = done.path {
+        println!("It is not in the PATH: {error}");
     }
-    println!("Stop it with `mu stop`, and remove it with `mu setup --remove`.");
     Ok(())
 }
 
 fn start(origins: &[String]) -> Done {
     let exe = if resident::program().exists() { resident::program() } else { std::env::current_exe().map_err(|error| error.to_string())? };
-    let port = resident::start(&exe, origins)?;
-    println!("Hubmu is running on http://127.0.0.1:{port}.");
+    resident::start(&exe, origins)?;
+    println!("Hubmu is running.");
     Ok(())
 }
 
@@ -170,23 +156,27 @@ fn stop() -> Done {
     if resident::stop()? {
         println!("Hubmu is stopped.");
     } else {
-        println!("Hubmu was not running.");
+        println!("Hubmu is not running.");
     }
     Ok(())
 }
 
 fn status() -> Done {
     let Some(port) = serve::running_port() else {
-        println!("Hubmu is not running in the background (`mu setup` keeps it running).");
+        println!("Hubmu is not running. Run `mu setup`.");
         return Ok(());
     };
     let info = serve::ping(port).unwrap_or_default();
-    println!("Hubmu {} is running on http://127.0.0.1:{port}.", info["version"].as_str().unwrap_or("?"));
-    println!("Starts with the system: {}", if resident::autostart_is_on() { "yes" } else { "no" });
-    println!("In the PATH of this terminal: {}", if resident::program().parent().is_some_and(resident::in_path) { "yes" } else { "no" });
+    println!("Hubmu {} is running on 127.0.0.1:{port}", info["version"].as_str().unwrap_or("?"));
+    let yes = |value: bool| if value { "yes" } else { "no" };
+    println!("autostart {}, PATH {}", yes(resident::autostart_is_on()), yes(resident::program().parent().is_some_and(resident::in_path)));
     for tool in info["tools"].as_array().into_iter().flatten() {
-        let mark = |key: &str| if tool[key] == true { "yes" } else { "no" };
-        println!("  {}  installed: {}  running: {}", tool["id"].as_str().unwrap_or("?"), mark("installed"), mark("running"));
+        let state = match (tool["installed"] == true, tool["running"] == true) {
+            (true, true) => "running",
+            (true, false) => "installed",
+            _ => "not installed",
+        };
+        println!("{:8} {state}", tool["id"].as_str().unwrap_or("?"));
     }
     Ok(())
 }
@@ -216,9 +206,7 @@ fn known<'a>(tools: &'a [Tool], id: &str) -> Result<&'a Tool, String> {
 }
 
 fn summary() -> Done {
-    println!("Hubmu {VERSION}\n");
-    println!("{HELP}\n");
-    println!("Installed: {} (folder {})", store::load().installed.len(), store::root().display());
+    println!("{HELP}");
     Ok(())
 }
 
@@ -235,7 +223,6 @@ fn list() -> Done {
         let mark = state.installed.get(&tool.id).map_or_else(|| "-".to_string(), |item| item.version.clone());
         println!("{:width$}  {:10} {}", tool.id, mark, if tool.description.is_empty() { &tool.name } else { &tool.description });
     }
-    println!("\n{} tools, {} installed.", tools.len(), state.installed.len());
     Ok(())
 }
 
@@ -313,12 +300,12 @@ fn install(agent: &ureq::Agent, tools: &[Tool], id: &str, force: bool) -> Result
     let release = release::fetch(agent, tool)?;
     if let Some(installed) = state.installed.get(&tool.id) {
         if !force && !version::is_newer(&release.version, &installed.version) {
-            println!("{} {} is already installed and up to date (use --force to install it again).", tool.name, installed.version);
+            println!("{} {} is up to date.", tool.name, installed.version);
             return Ok(());
         }
     }
     let previous = state.installed.get(&tool.id).cloned();
-    println!("Installing {} {}...", tool.name, release.version);
+    println!("Installing {} {}", tool.name, release.version);
     let installed = install::install(tool, &release, previous.as_ref(), &bar());
     if std::io::stderr().is_terminal() {
         eprintln!();

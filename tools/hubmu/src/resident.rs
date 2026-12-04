@@ -106,7 +106,6 @@ pub fn stop() -> Result<bool, String> {
 }
 
 pub struct Setup {
-    pub port: u16,
     pub autostart: Result<(), String>,
     pub path: Result<(), String>,
 }
@@ -124,8 +123,8 @@ pub fn setup(extra: &[String]) -> Result<Setup, String> {
     }
     let autostart = autostart_on(&target);
     let path = path_add(target.parent().ok_or("no folder for mu")?);
-    let port = start(&target, extra)?;
-    Ok(Setup { port, autostart, path })
+    start(&target, extra)?;
+    Ok(Setup { autostart, path })
 }
 
 pub fn remove() -> Result<bool, String> {

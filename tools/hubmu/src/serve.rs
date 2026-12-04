@@ -394,8 +394,7 @@ pub fn serve(extra: &[String]) -> Result<(), String> {
         running: Mutex::new(HashMap::new()),
         starting: Mutex::new(()),
     });
-    println!("mu {} is running on http://127.0.0.1:{port}", env!("CARGO_PKG_VERSION"));
-    println!("Origins: {}", shared.config.origins.join(", "));
+    println!("Hubmu {} on 127.0.0.1:{port}", env!("CARGO_PKG_VERSION"));
     let server = Arc::new(server);
     let loader = shared.clone();
     std::thread::spawn(move || {
