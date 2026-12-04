@@ -14,7 +14,7 @@ use store::State;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const HELP: &str = "mu: install, update, and run the tools of Kancamu
+const HELP: &str = "Hubmu: install, update, and run the tools of Kancamu
 
 Usage: mu <command> [tool] [options]
 
@@ -26,10 +26,10 @@ Commands:
   update [tool]...     Update the installed tools (all of them when none is named)
   remove <tool>...     Remove tools
   run <tool> [args]    Run a tool, and install it first when it is not installed (`mu <tool>` does the same)
-  setup                Keep mu on this computer: it starts with the system and runs in the background, so the web apps of Kancamu use their tools by themselves
-  start                Start mu in the background (when it is not running)
-  stop                 Stop mu in the background
-  status               Whether mu runs in the background, on which port, and its tools
+  setup                Keep Hubmu on this computer: it starts with the system and runs in the background, so the web apps of Kancamu use their tools by themselves
+  start                Start Hubmu in the background (when it is not running)
+  stop                 Stop Hubmu in the background
+  status               Whether Hubmu runs in the background, on which port, and its tools
   doctor               Check the folder and the connections
   version              The version of mu
   help                 This text
@@ -42,8 +42,8 @@ Options:
 
 Aliases: ls, add, upgrade, rm, uninstall, open
 
-Without `setup`, mu is not kept on the computer: the command downloads it, runs it, and removes it.
-What it keeps (what is installed, and mu itself after `setup`) is in the folder kancamu/mu of your home folder; set MU_HOME to use another one.";
+Without `setup`, Hubmu is not kept on the computer: the command downloads it, runs it, and removes it.
+What it keeps (what is installed, and Hubmu itself after `setup`) is in the folder kancamu/hubmu of your home folder; set HUBMU_HOME to use another one.";
 
 enum Failure {
     Usage(String),
@@ -121,14 +121,17 @@ fn split_options(arguments: &[String]) -> (Vec<String>, Vec<String>) {
 
 fn setup(origins: &[String], remove: bool) -> Done {
     if remove {
-        resident::remove()?;
-        println!("mu no longer starts with the system, is out of the PATH, and is removed from {}.", resident::program().display());
+        if resident::remove()? {
+            println!("Hubmu no longer starts with the system, is out of the PATH, and is removed from {}.", resident::program().display());
+        } else {
+            println!("Hubmu no longer starts with the system and is out of the PATH. This copy is in use, so delete {} when this terminal is closed.", resident::program().display());
+        }
         return Ok(());
     }
     let done = resident::setup(origins)?;
-    println!("mu is running in the background on http://127.0.0.1:{}.", done.port);
+    println!("Hubmu is running in the background on http://127.0.0.1:{}.", done.port);
     match done.path {
-        Ok(()) => println!("Open a new terminal and type `mu` (its folder is now in the PATH of your user)."),
+        Ok(()) => println!("Open a new terminal and type `mu` (the folder of Hubmu is now in the PATH of your user)."),
         Err(error) => println!("It is not in the PATH: {error}"),
     }
     match done.autostart {
@@ -142,26 +145,26 @@ fn setup(origins: &[String], remove: bool) -> Done {
 fn start(origins: &[String]) -> Done {
     let exe = if resident::program().exists() { resident::program() } else { std::env::current_exe().map_err(|error| error.to_string())? };
     let port = resident::start(&exe, origins)?;
-    println!("mu is running on http://127.0.0.1:{port}.");
+    println!("Hubmu is running on http://127.0.0.1:{port}.");
     Ok(())
 }
 
 fn stop() -> Done {
     if resident::stop()? {
-        println!("mu is stopped.");
+        println!("Hubmu is stopped.");
     } else {
-        println!("mu was not running.");
+        println!("Hubmu was not running.");
     }
     Ok(())
 }
 
 fn status() -> Done {
     let Some(port) = serve::running_port() else {
-        println!("mu is not running in the background (`mu setup` keeps it running).");
+        println!("Hubmu is not running in the background (`mu setup` keeps it running).");
         return Ok(());
     };
     let info = serve::ping(port).unwrap_or_default();
-    println!("mu {} is running on http://127.0.0.1:{port}.", info["version"].as_str().unwrap_or("?"));
+    println!("Hubmu {} is running on http://127.0.0.1:{port}.", info["version"].as_str().unwrap_or("?"));
     println!("Starts with the system: {}", if resident::autostart_is_on() { "yes" } else { "no" });
     println!("In the PATH of this terminal: {}", if resident::program().parent().is_some_and(resident::in_path) { "yes" } else { "no" });
     for tool in info["tools"].as_array().into_iter().flatten() {
@@ -196,14 +199,14 @@ fn known<'a>(tools: &'a [Tool], id: &str) -> Result<&'a Tool, String> {
 }
 
 fn summary() -> Done {
-    println!("mu {VERSION}\n");
+    println!("Hubmu {VERSION}\n");
     println!("{HELP}\n");
     println!("Installed: {} (folder {})", store::load().installed.len(), store::root().display());
     Ok(())
 }
 
 fn show_version() -> Done {
-    println!("mu {VERSION}");
+    println!("Hubmu {VERSION}");
     Ok(())
 }
 

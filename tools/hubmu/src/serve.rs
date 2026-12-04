@@ -23,7 +23,7 @@ const START_STEP: Duration = Duration::from_millis(100);
 const TOOL_TIMEOUT: Duration = Duration::from_secs(60);
 const MAX_BODY: u64 = 8 * 1024 * 1024;
 const MAX_ANSWER: u64 = 32 * 1024 * 1024;
-const NAME: &str = "mu";
+const NAME: &str = "hubmu";
 const PING: &str = "ping";
 const INSTALL: &str = "install";
 const RUN: &str = "run";
@@ -50,7 +50,7 @@ struct Shared {
 
 pub fn origins(extra: &[String]) -> Vec<String> {
     let mut origins = vec![catalog::site()];
-    if let Ok(list) = std::env::var("MU_ORIGINS") {
+    if let Ok(list) = std::env::var("HUBMU_ORIGINS") {
         origins.extend(list.split(',').map(str::to_string));
     }
     origins.extend(extra.iter().cloned());
@@ -389,7 +389,7 @@ pub fn serve(extra: &[String]) -> Result<(), String> {
     let shared = Arc::new(Shared {
         config: Config { origins: origins(extra) },
         port,
-        agent: ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(5)).timeout(TOOL_TIMEOUT).user_agent(concat!("mu/", env!("CARGO_PKG_VERSION"))).build(),
+        agent: ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(5)).timeout(TOOL_TIMEOUT).user_agent(concat!("hubmu/", env!("CARGO_PKG_VERSION"))).build(),
         list: Mutex::new((Vec::new(), None)),
         running: Mutex::new(HashMap::new()),
         starting: Mutex::new(()),

@@ -470,14 +470,14 @@ export default {
       "ar-SA": "حاول مرة أخرى"
     },
     "offline.title": {
-      "en-US": "Steamu needs mu",
-      "zh-CN": "Steamu 需要 mu",
-      "ar-SA": "يحتاج Steamu إلى mu"
+      "en-US": "Steamu needs Hubmu",
+      "zh-CN": "Steamu 需要 Hubmu",
+      "ar-SA": "يحتاج Steamu إلى Hubmu"
     },
     "offline.text": {
-      "en-US": "Paste the command in a terminal to install mu. It runs by itself.",
-      "zh-CN": "把命令粘贴到终端以安装 mu。它会自动运行。",
-      "ar-SA": "الصق الأمر في الطرفية لتثبيت mu. يعمل تلقائيًا."
+      "en-US": "Paste the command in a terminal to install Hubmu. It runs by itself.",
+      "zh-CN": "把命令粘贴到终端以安装 Hubmu。它会自动运行。",
+      "ar-SA": "الصق الأمر في الطرفية لتثبيت Hubmu. يعمل تلقائيًا."
     },
     "offline.command": {
       "en-US": "Show the command",
@@ -500,19 +500,19 @@ export default {
       "ar-SA": "تم نسخ الأمر"
     },
     "offline.waiting": {
-      "en-US": "Waiting for mu…",
-      "zh-CN": "正在等待 mu…",
-      "ar-SA": "بانتظار mu…"
+      "en-US": "Waiting for Hubmu…",
+      "zh-CN": "正在等待 Hubmu…",
+      "ar-SA": "بانتظار Hubmu…"
     },
     "offline.connected": {
-      "en-US": "Connected to mu",
-      "zh-CN": "已连接 mu",
-      "ar-SA": "تم الاتصال بـ mu"
+      "en-US": "Connected to Hubmu",
+      "zh-CN": "已连接 Hubmu",
+      "ar-SA": "تم الاتصال بـ Hubmu"
     },
     "offline.hint": {
-      "en-US": "Install mu to search the store",
-      "zh-CN": "安装 mu 以搜索商店",
-      "ar-SA": "ثبّت mu للبحث في المتجر"
+      "en-US": "Install Hubmu to search the store",
+      "zh-CN": "安装 Hubmu 以搜索商店",
+      "ar-SA": "ثبّت Hubmu للبحث في المتجر"
     },
     "load.failed": {
       "en-US": "Steam did not answer: {message}",

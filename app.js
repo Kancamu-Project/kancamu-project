@@ -1,4 +1,4 @@
-import { mu, i18n, popups, account, settings, storage, autocomplete, components, desktop } from "./assets/js/shared.js";
+import { hubmu, i18n, popups, account, settings, storage, autocomplete, components, desktop } from "./assets/js/shared.js";
 import appData from "./data.js";
 
 const PINS = "pins";
@@ -602,7 +602,7 @@ async function showMenu(anchor, project) {
 }
 
 async function callMu(path, timeout) {
-    const response = await fetch(`${mu.url}${path}`, { method: "POST", signal: AbortSignal.timeout(timeout) });
+    const response = await fetch(`${hubmu.url}${path}`, { method: "POST", signal: AbortSignal.timeout(timeout) });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error ?? String(response.status));
     return body;
@@ -613,11 +613,11 @@ async function runNative(project) {
     const name = pickText(project.name);
     let info = null;
     try {
-        info = await (await fetch(`${mu.url}/ping`, { signal: AbortSignal.timeout(pingMs) })).json();
+        info = await (await fetch(`${hubmu.url}/ping`, { signal: AbortSignal.timeout(pingMs) })).json();
     } catch {
         info = null;
     }
-    const app = info?.name === mu.name ? info.apps?.find((item) => item.id === project.native) : null;
+    const app = info?.name === hubmu.name ? info.apps?.find((item) => item.id === project.native) : null;
     if (!app) return showRun(project);
     try {
         if (!app.installed) {

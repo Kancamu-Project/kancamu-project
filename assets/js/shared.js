@@ -1,7 +1,7 @@
-import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, kit as kitData, mu as muData, offline as offlineData, popup as popupTexts } from "../data/data.js";
+import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, hubmu as hubmuData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
 import { icons } from "../icons/icons.js";
 
-export const mu = muData;
+export const hubmu = hubmuData;
 export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage, desktop;
 
 {

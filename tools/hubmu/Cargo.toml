@@ -1,9 +1,9 @@
 [package]
-name = "mu"
+name = "hubmu"
 version = "0.4.0"
 edition = "2024"
 authors = ["Yuxie"]
-description = "The command line of Kancamu: installs, updates, and runs its tools, and keeps the ones that web apps use running in the background"
+description = "Hubmu: installs, updates, and runs the tools of Kancamu (the command is mu), and keeps the ones that web apps use running in the background"
 license = "AGPL-3.0-or-later"
 
 [dependencies]

@@ -6,13 +6,13 @@ A web page cannot read the Steam store by itself (the store does not allow it), 
 
 ## Use it
 
-You do not run it yourself: **mu** (`tools/mu/`) installs it the first time Steamu needs it, starts it in the background, and stops it when it is idle. Install mu once (Windows, PowerShell); it then starts with the system and runs in the background:
+You do not run it yourself: **Hubmu** (`tools/hubmu/`) installs it the first time Steamu needs it, starts it in the background, and stops it when it is idle. Install Hubmu once (Windows, PowerShell); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/tools/mu/run.ps1 | iex
+irm https://kancamu.site/tools/hubmu/run.ps1 | iex
 ```
 
-Steamu talks to mu on `127.0.0.1:8192` (the route `/steamu/...`), and mu passes the request to this program on a port that it chooses. mu downloads the program from kancamu.site (the folder `bin/` of this one), checks the SHA-256 of `latest.txt`, and keeps it in `C:\Users\<you>\kancamu\mu`.
+Steamu talks to Hubmu on `127.0.0.1:8192` (the route `/steamu/...`), and Hubmu passes the request to this program on a port that it chooses. Hubmu downloads the program from kancamu.site (the folder `bin/` of this one), checks the SHA-256 of `latest.txt`, and keeps it in `C:\Users\<you>\kancamu\hubmu`.
 
 ## Build it yourself
 
@@ -27,8 +27,8 @@ Options:
 
 | Option | What it does |
 | --- | --- |
-| `--port <number>` | The port (default `47616`; mu always gives it one that is free; the variable `STEAMU_PORT` does the same). |
-| `--origin <address>` | Another web page that may use it, for example `--origin http://127.0.0.1:5173` to try Steamu on your own computer (the variable `STEAMU_ORIGINS`, with addresses separated by commas, does the same). `https://kancamu.site` is always in the list. |
+| `--port <number>` | The port (default `47616`; Hubmu always gives it one that is free; the variable `STEAMU_PORT` does the same). |
+| `--origin <address>` | Another web page that may use it, for example `--origin http://127.0.0.1:5173` to try Steamu on your own computer (the variable `STEAHUBMU_ORIGINS`, with addresses separated by commas, does the same). `https://kancamu.site` is always in the list. |
 
 ## For the maker: a new version
 

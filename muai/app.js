@@ -1,4 +1,4 @@
-import { mu, i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
+import { hubmu, i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
 import appData from "./data.js";
 
 try {
@@ -505,9 +505,9 @@ async function helper(operation, body, conn = connection, again = true) {
   return data;
 }
 
-const HELPER_URL = `${mu.url}/muai`;
+const HELPER_URL = `${hubmu.url}/muai`;
 const HELPER_LEGACY_URL = "http://127.0.0.1:47615";
-const INSTALL_WINDOWS = mu.command;
+const INSTALL_WINDOWS = hubmu.command;
 const INSTALL_UNIX = "curl -fsSL https://kancamu.site/muai/run.sh | sh";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const saveConnection = () => { try { localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection)); } catch { } };
@@ -547,7 +547,7 @@ function connectHelper({ force = false, quiet = false, install = false } = {}) {
       if (!info) { showHelper(null); return false; }
       if (info.installed === false) {
         if (!install || url !== HELPER_URL) { showHelper(null); return false; }
-        try { if (!(await fetch(`${mu.url}/install/muai`, { method: "POST" })).ok) { showHelper(null); return false; } } catch { showHelper(null); return false; }
+        try { if (!(await fetch(`${hubmu.url}/install/muai`, { method: "POST" })).ok) { showHelper(null); return false; } } catch { showHelper(null); return false; }
         info = await pingHelper(url, connection.helperToken.trim());
         if (!info) { showHelper(null); return false; }
       }

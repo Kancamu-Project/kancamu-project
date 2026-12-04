@@ -1,12 +1,12 @@
-function Invoke-Mu {
+function Invoke-Hubmu {
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $site = if ($env:MU_SITE) { $env:MU_SITE.TrimEnd("/") } else { "https://kancamu.site" }
+    $site = if ($env:HUBMU_SITE) { $env:HUBMU_SITE.TrimEnd("/") } else { "https://kancamu.site" }
     $temporary = [IO.Path]::GetTempPath()
-    $folder = Join-Path $temporary ("mu-" + [guid]::NewGuid().ToString("N"))
-    $exe = Join-Path $folder "mu.exe"
-    $root = if ($env:MU_HOME) { $env:MU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "mu" }
+    $folder = Join-Path $temporary ("hubmu-" + [guid]::NewGuid().ToString("N"))
+    $exe = Join-Path $folder "hubmu.exe"
+    $root = if ($env:HUBMU_HOME) { $env:HUBMU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "hubmu" }
     $resident = Join-Path (Join-Path $root "bin") "mu.exe"
 
     function Get-Sha256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
@@ -14,16 +14,22 @@ function Invoke-Mu {
     try {
         if (Test-Path $resident) {
             [string[]]$words = if ($args.Count) { $args } else { "start" }
-            & $resident @words
+            $program = $resident
+            if ($words[0] -eq "setup") {
+                New-Item -ItemType Directory -Force -Path $folder | Out-Null
+                Copy-Item -LiteralPath $resident -Destination $exe
+                $program = $exe
+            }
+            & $program @words
             return
         }
 
-        foreach ($old in Get-ChildItem -Path $temporary -Directory -Filter "mu-*" -ErrorAction SilentlyContinue) {
-            if (Test-Path (Join-Path $old.FullName "mu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
+        foreach ($old in Get-ChildItem -Path $temporary -Directory -Filter "hubmu-*" -ErrorAction SilentlyContinue) {
+            if (Test-Path (Join-Path $old.FullName "hubmu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
         }
 
         try {
-            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/tools/mu/latest.txt").Content
+            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/tools/hubmu/latest.txt").Content
             if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
         } catch {
             throw "latest.txt cannot be read from $site ($($_.Exception.Message))."
@@ -46,9 +52,9 @@ function Invoke-Mu {
         [string[]]$words = if ($args.Count) { $args } else { "setup" }
         & $exe @words
     } catch {
-        Write-Host "mu: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "hubmu: $($_.Exception.Message)" -ForegroundColor Red
     } finally {
         if (Test-Path $folder) { Remove-Item -Recurse -Force $folder -ErrorAction SilentlyContinue }
     }
 }
-Invoke-Mu @args
+Invoke-Hubmu @args

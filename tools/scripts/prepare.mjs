@@ -204,7 +204,7 @@ step("desktop", "the desktop app: the program, its checksum, and latest.txt", as
 });
 
 const programs = [
-  { id: "mu", folder: "tools/mu", title: "the command line mu" },
+  { id: "hubmu", folder: "tools/hubmu", title: "Hubmu (the command mu)" },
   { id: "muai", folder: "muai/tools", title: "muai tools" },
   { id: "steamu", folder: "steamu/tools", title: "steamu tools" },
 ];
@@ -276,7 +276,7 @@ const chosen = steps.filter((item) => (!only.length || only.includes(item.name))
 if (flag("help") || flag("list")) {
   console.log("node tools/scripts/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
   for (const item of steps) console.log(`  ${item.name.padEnd(9)} ${item.title}`);
-  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build the desktop app and mu again even if nothing in them changed");
+  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build the desktop app and Hubmu again even if nothing in them changed");
   process.exit(0);
 }
 

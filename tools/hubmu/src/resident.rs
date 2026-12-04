@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use crate::{platform, serve, store};
 
 const AUTOSTART_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-const AUTOSTART_VALUE: &str = "Kancamu mu";
+const AUTOSTART_VALUE: &str = "Kancamu Hubmu";
 const WAIT: Duration = Duration::from_secs(30);
 const STEP: Duration = Duration::from_millis(150);
 
@@ -128,17 +128,21 @@ pub fn setup(extra: &[String]) -> Result<Setup, String> {
     Ok(Setup { port, autostart, path })
 }
 
-pub fn remove() -> Result<(), String> {
+pub fn remove() -> Result<bool, String> {
     stop()?;
     autostart_off().ok();
     let target = program();
     if let Some(folder) = target.parent() {
         path_remove(folder).ok();
     }
-    if target.exists() {
-        fs::remove_file(&target).map_err(|error| error.to_string())?;
+    if !target.exists() {
+        return Ok(true);
     }
-    Ok(())
+    match fs::remove_file(&target) {
+        Ok(()) => Ok(true),
+        Err(_) if std::env::current_exe().is_ok_and(|current| same_file(&current, &target)) => Ok(false),
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 #[cfg(test)]

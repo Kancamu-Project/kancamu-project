@@ -19,11 +19,11 @@ pub struct State {
 }
 
 pub fn root() -> PathBuf {
-    if let Some(path) = std::env::var_os("MU_HOME").filter(|path| !path.is_empty()) {
+    if let Some(path) = std::env::var_os("HUBMU_HOME").filter(|path| !path.is_empty()) {
         return PathBuf::from(path);
     }
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    home.join("kancamu").join("mu")
+    home.join("kancamu").join("hubmu")
 }
 
 pub fn load() -> State {
@@ -47,7 +47,7 @@ mod tests {
     fn the_state_survives_being_saved_and_loaded() {
         let dir = std::env::temp_dir().join(format!("mu-test-store-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        unsafe { std::env::set_var("MU_HOME", &dir) };
+        unsafe { std::env::set_var("HUBMU_HOME", &dir) };
         let mut state = State::default();
         state.installed.insert("a".to_string(), Installed { version: "1.0.0".to_string(), kind: "portable".to_string(), dir: None, exe: Some("x.exe".to_string()), package: None });
         save(&state).unwrap();

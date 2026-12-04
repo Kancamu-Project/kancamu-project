@@ -1918,7 +1918,7 @@ export default {
   },
   "nativeCommands": [
     {
-      "command": "& ([scriptblock]::Create((irm https://kancamu.site/tools/mu/run.ps1))) run {id}"
+      "command": "& ([scriptblock]::Create((irm https://kancamu.site/tools/hubmu/run.ps1))) run {id}"
     }
   ],
   "storageFolder": "kancamu"
