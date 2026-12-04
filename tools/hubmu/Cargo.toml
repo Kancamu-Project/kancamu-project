@@ -1,6 +1,6 @@
 [package]
 name = "hubmu"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 authors = ["Yuxie"]
 description = "Hubmu: installs, updates, and runs the tools of Kancamu (the command is mu), and keeps the ones that web apps use running in the background"

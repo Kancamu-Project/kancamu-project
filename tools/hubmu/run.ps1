@@ -18,6 +18,30 @@ function Invoke-Hubmu {
 
     function Get-Sha256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
 
+    function Read-Latest([bool]$required) {
+        try {
+            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/tools/hubmu/latest.txt").Content
+            if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
+        } catch {
+            if ($required) { throw "latest.txt cannot be read from $site ($($_.Exception.Message))." }
+            return $null
+        }
+        $line = ($content -split "\r?\n") | Where-Object { $_ -like "windows-x64 *" } | Select-Object -First 1
+        $entry = if ($line) { $line -split "\s+" } else { $null }
+        if (-not $entry -or $entry.Count -lt 3) {
+            if ($required) { throw "There is no program for this system in latest.txt." }
+            return $null
+        }
+        return @{ Hash = $entry[1].ToLower(); Address = $entry[2] }
+    }
+
+    function Get-Program($latest) {
+        New-Item -ItemType Directory -Force -Path $folder | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Uri $latest.Address -OutFile $exe
+        $got = Get-Sha256 $exe
+        if ($got -ne $latest.Hash) { throw "The program that was downloaded is not the expected one (SHA-256 $got, expected $($latest.Hash)). It was not run." }
+    }
+
     try {
         if (Test-Path $resident) {
             [string[]]$words = if ($args.Count) { $args } else { "start" }
@@ -26,6 +50,13 @@ function Invoke-Hubmu {
                 New-Item -ItemType Directory -Force -Path $folder | Out-Null
                 Copy-Item -LiteralPath $resident -Destination $exe
                 $program = $exe
+            } elseif (-not $args.Count) {
+                $latest = Read-Latest $false
+                if ($latest -and (Get-Sha256 $resident) -ne $latest.Hash) {
+                    Get-Program $latest
+                    [string[]]$words = "setup"
+                    $program = $exe
+                }
             }
             & $program @words
             Update-Path $words
@@ -36,27 +67,7 @@ function Invoke-Hubmu {
             if (Test-Path (Join-Path $old.FullName "hubmu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
         }
 
-        try {
-            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/tools/hubmu/latest.txt").Content
-            if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
-        } catch {
-            throw "latest.txt cannot be read from $site ($($_.Exception.Message))."
-        }
-        $latest = $content -split "\r?\n"
-        $entry = $null
-        foreach ($key in @("windows-x64")) {
-            $line = $latest | Where-Object { $_ -like "$key *" } | Select-Object -First 1
-            if ($line) { $entry = $line -split "\s+"; break }
-        }
-        if (-not $entry -or $entry.Count -lt 3) { throw "There is no program for this system in latest.txt." }
-        $expected = $entry[1].ToLower()
-        $address = $entry[2]
-
-        New-Item -ItemType Directory -Force -Path $folder | Out-Null
-        Invoke-WebRequest -UseBasicParsing -Uri $address -OutFile $exe
-        $got = Get-Sha256 $exe
-        if ($got -ne $expected) { throw "The program that was downloaded is not the expected one (SHA-256 $got, expected $expected). It was not run." }
-
+        Get-Program (Read-Latest $true)
         [string[]]$words = if ($args.Count) { $args } else { "setup" }
         & $exe @words
         Update-Path $words
