@@ -1,7 +1,8 @@
-import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, hubmu as hubmuData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
+import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, toolsmu as toolsmuData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
 import { icons } from "../icons/icons.js";
 
-export const hubmu = hubmuData;
+const unix = !/win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
+export const toolsmu = { ...toolsmuData, unix, command: toolsmuData.commands[unix ? "unix" : "windows"] };
 export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage;
 
 {

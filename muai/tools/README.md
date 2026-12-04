@@ -6,15 +6,17 @@ A web page cannot write to your disk by itself, so muAI asks this program. It li
 
 ## Use it
 
-On Windows you do not run it yourself: **Hubmu** (`hubmu/tools/`) installs it when you press the button *muai tools* in muAI, starts it in the background, and stops it when it is idle. Install Hubmu once (PowerShell); it then starts with the system and runs in the background:
+You do not run it yourself: **Toolsmu** (`toolsmu/tools/`) installs it when you press the button *muai tools* in muAI, starts it in the background, and stops it when it is idle. Install Toolsmu once (Windows, macOS, or Linux); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/hubmu/run.ps1 | iex
+irm https://kancamu.site/toolsmu/run.ps1 | iex
 ```
 
-muAI talks to Hubmu on `127.0.0.1:8192` (the route `/muai/...`), and Hubmu passes the request to this program on a port that it chooses, with the origins that Hubmu allows. There is **no question to answer**: the program gives its token at once to a page of an allowed origin (`https://kancamu.site`; others only with `--origin`), and refuses every other page. When the program is started again it has a new token, and muAI takes it by itself. If you want one more step, start it with `--confirm`: it then asks in its terminal (`y`) before an origin gets the token, and keeps the answer in its folder of data, `C:\Users\<you>\kancamu\hubmuai\allowed-origins.json` (or `~/kancamu/hubmuai/allowed-origins.json`). That folder also keeps the last project folder (`last-folder.txt`); it is the only thing that the program writes outside the folder that you chose, and you can delete it at any time.
+```sh
+curl -fsSL https://kancamu.site/toolsmu/run.sh | sh
+```
 
-On macOS and Linux, Hubmu does not run yet: one command downloads the program, runs it, and removes it when you stop it (`muai/run.sh`, short and made to be read: `curl -fsSL https://kancamu.site/muai/run.sh | sh`). muAI looks for it on `127.0.0.1:47615`.
+muAI talks to Toolsmu on `127.0.0.1:8192` (the route `/muai/...`), and Toolsmu passes the request to this program on a port that it chooses, with the origins that Toolsmu allows. There is **no question to answer**: the program gives its token at once to a page of an allowed origin (`https://kancamu.site`; others only with `--origin`), and refuses every other page. When the program is started again it has a new token, and muAI takes it by itself. If you want one more step, start it with `--confirm`: it then asks in its terminal (`y`) before an origin gets the token, and keeps the answer in its folder of data, `C:\Users\<you>\kancamu\toolsmuai\allowed-origins.json` (or `~/kancamu/toolsmuai/allowed-origins.json`). That folder also keeps the last project folder (`last-folder.txt`); it is the only thing that the program writes outside the folder that you chose, and you can delete it at any time.
 
 **The project folder is chosen in muAI.** When it is connected, a button of the project folder shows in the bar of the chat: it opens a file explorer (the names of the folders of this PC, which the program reads), and the folder that you pick with *Use this folder* is the one folder that the AI can use. It is kept for the next start. The root of a drive and your home folder are refused (too much for an AI). The AI gets its tools only after a folder is chosen. To fix the folder from the terminal instead, start the program with `--dir <folder>` (or set `MUAI_DIR` before the command): muAI cannot change it then.
 
@@ -43,14 +45,14 @@ Options:
 
 ## For the maker: a new version
 
-The programs are in `bin/` of this folder, and `latest.txt` has their version and SHA-256 (the scripts read it, and download the programs from kancamu.site itself). The Windows program is made by hand:
+The programs are in `bin/` of this folder, and `latest.txt` has their version and SHA-256 (Toolsmu reads it, and downloads the program from kancamu.site itself). The program of your system is made by hand:
 
 ```powershell
 cargo build --release
-node scripts/prepare.mjs --only=hubmuai
+node scripts/prepare.mjs --only=muai
 ```
 
-which tests it, builds it, copies it to `bin/muai-windows-x64.exe`, and writes its SHA-256 in the line `windows-x64` of `latest.txt`. The other systems (Linux, macOS) are made by GitHub: change `version` in `Cargo.toml`, commit, and push a tag `muai-v<version>` (or run the workflow `muai release` by hand in the tab Actions). It tests and builds for Windows, Linux (x64 and arm64), and macOS (arm64 and x64), puts the programs in `bin/`, and writes `latest.txt` on `main`. Every new version adds the programs to the history of the repository (about 0.6 MB each).
+which tests it, builds it for the system that you use, copies it to `bin/muai-<system>`, and writes its SHA-256 in the line of that system of `latest.txt`. The programs of every system (Windows, macOS, and Linux, x64 and ARM) are made by GitHub: change `version` in `Cargo.toml`, commit, and push a tag `muai-v<version>` (or run the workflow `release programs` by hand in the tab Actions, and choose muai). It tests and builds for the six systems and puts the programs and `latest.txt` on `main`.
 
 ## What keeps it safe
 

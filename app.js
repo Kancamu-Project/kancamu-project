@@ -1,4 +1,4 @@
-import { hubmu, i18n, popups, account, settings, storage, autocomplete, components } from "./assets/js/shared.js";
+import { toolsmu, i18n, popups, account, settings, storage, autocomplete, components } from "./assets/js/shared.js";
 import appData from "./data.js";
 
 const PINS = "pins";
@@ -461,7 +461,7 @@ async function showMenu(anchor, project) {
 }
 
 async function callMu(path, timeout) {
-    const response = await fetch(`${hubmu.url}${path}`, { method: "POST", signal: AbortSignal.timeout(timeout) });
+    const response = await fetch(`${toolsmu.url}${path}`, { method: "POST", signal: AbortSignal.timeout(timeout) });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error ?? String(response.status));
     return body;
@@ -472,11 +472,11 @@ async function runNative(project) {
     const name = pickText(project.name);
     let info = null;
     try {
-        info = await (await fetch(`${hubmu.url}/ping`, { signal: AbortSignal.timeout(pingMs) })).json();
+        info = await (await fetch(`${toolsmu.url}/ping`, { signal: AbortSignal.timeout(pingMs) })).json();
     } catch {
         info = null;
     }
-    const app = info?.name === hubmu.name ? info.apps?.find((item) => item.id === project.native) : null;
+    const app = info?.name === toolsmu.name ? info.apps?.find((item) => item.id === project.native) : null;
     if (!app) return showRun(project);
     try {
         if (!app.installed) {
@@ -501,8 +501,8 @@ async function showCommand({ title, text, code }) {
 }
 
 function showRun(project) {
-    const commands = i18n.data.nativeCommands.map(({ command }) => command.replaceAll("{id}", project.native)).join("\n");
-    return showCommand({ title: t("run.title", { name: pickText(project.name) }), text: t("run.text"), code: commands });
+    const command = i18n.data.nativeCommands[toolsmu.unix ? "unix" : "windows"].replaceAll("{id}", project.native);
+    return showCommand({ title: t("run.title", { name: pickText(project.name) }), text: t("run.text"), code: command });
 }
 
 function createProjectCard(project) {
@@ -880,21 +880,21 @@ document.addEventListener("drop", () => { clearDropTargets(); stopWaiting(); });
 
 account.bind(document.getElementById("account-button"));
 
-const hubmuButton = document.getElementById("hubmu-button");
+const toolsmuButton = document.getElementById("toolsmu-button");
 
-async function checkHubmu() {
+async function checkToolsmu() {
     try {
-        const response = await fetch(`${hubmu.url}/ping`, { signal: AbortSignal.timeout(appData.nativeService.pingMs) });
-        hubmuButton.hidden = (await response.json()).name === hubmu.name;
+        const response = await fetch(`${toolsmu.url}/ping`, { signal: AbortSignal.timeout(appData.nativeService.pingMs) });
+        toolsmuButton.hidden = (await response.json()).name === toolsmu.name;
     } catch {
-        hubmuButton.hidden = false;
+        toolsmuButton.hidden = false;
     }
 }
 
-hubmuButton.addEventListener("click", () => showCommand({ title: t("hubmu.title"), text: t("hubmu.text"), code: hubmu.command }));
-document.addEventListener("visibilitychange", () => !document.hidden && checkHubmu());
-window.addEventListener("focus", checkHubmu);
-checkHubmu();
+toolsmuButton.addEventListener("click", () => showCommand({ title: t("toolsmu.title"), text: t("toolsmu.text"), code: toolsmu.command }));
+document.addEventListener("visibilitychange", () => !document.hidden && checkToolsmu());
+window.addEventListener("focus", checkToolsmu);
+checkToolsmu();
 
 document.getElementById("publisher-filter").addEventListener("change", (event) => {
     state.publisher = event.target.value;

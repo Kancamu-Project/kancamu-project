@@ -17,9 +17,6 @@ const MAX_FILE: u64 = 4 * 1024 * 1024 * 1024;
 pub type Progress<'a> = &'a dyn Fn(u64, u64);
 
 pub fn install(tool: &Tool, release: &Release, previous: Option<&Installed>, progress: Progress) -> Result<Installed, String> {
-    if !platform::can_install() {
-        return Err("Installing works on Windows only for now".to_string());
-    }
     let (asset, kind) = platform::pick(tool, release).ok_or("This release has no build for this computer")?;
     let hash = asset.sha256.as_deref().ok_or("The release publishes no checksum, so it is not installed")?;
     let version = release.version.clone();
@@ -32,6 +29,8 @@ pub fn install(tool: &Tool, release: &Release, previous: Option<&Installed>, pro
     let installed = match kind {
         Kind::Portable => install_portable(tool, &version, &file),
         Kind::Msi => install_msi(tool, &version, &file),
+        Kind::AppImage => install_appimage(tool, &version, &file, &asset.name),
+        Kind::Dmg => install_dmg(tool, &version, &file),
         Kind::Program => install_program(tool, &version, &file, &asset.name),
     };
     if kind != Kind::Msi {
@@ -46,7 +45,7 @@ pub fn install(tool: &Tool, release: &Release, previous: Option<&Installed>, pro
 
 pub fn uninstall(tool: &Tool, installed: &Installed) -> Result<(), String> {
     match Kind::from_label(&installed.kind) {
-        Some(Kind::Portable | Kind::Program) => {
+        Some(Kind::Portable | Kind::Program | Kind::AppImage | Kind::Dmg) => {
             if let Some(dir) = &installed.dir {
                 fs::remove_dir_all(dir).or_else(|error| if Path::new(dir).exists() { Err(error) } else { Ok(()) }).map_err(|error| error.to_string())?;
                 if let Some(parent) = Path::new(dir).parent().filter(|parent| parent.ends_with(&tool.id)) {
@@ -152,7 +151,55 @@ fn install_program(tool: &Tool, version: &str, file: &Path, name: &str) -> Resul
     fs::create_dir_all(&target).map_err(|error| error.to_string())?;
     let exe = target.join(safe_file_name(name));
     fs::copy(file, &exe).map_err(|error| error.to_string())?;
+    make_executable(&exe)?;
     Ok(Installed { version: version.to_string(), kind: Kind::Program.label().to_string(), dir: Some(path_text(&target)), exe: Some(path_text(&exe)), package: None })
+}
+
+#[cfg(unix)]
+fn make_executable(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).map_err(|error| error.to_string())
+}
+
+#[cfg(not(unix))]
+fn make_executable(_path: &Path) -> Result<(), String> {
+    Ok(())
+}
+
+fn install_appimage(tool: &Tool, version: &str, file: &Path, name: &str) -> Result<Installed, String> {
+    let target = app_dir(tool, version);
+    fs::create_dir_all(&target).map_err(|error| error.to_string())?;
+    let exe = target.join(safe_file_name(name));
+    fs::copy(file, &exe).map_err(|error| error.to_string())?;
+    make_executable(&exe)?;
+    Ok(Installed { version: version.to_string(), kind: Kind::AppImage.label().to_string(), dir: Some(path_text(&target)), exe: Some(path_text(&exe)), package: None })
+}
+
+pub fn macos_executable(app: &Path) -> Option<PathBuf> {
+    let folder = app.join("Contents").join("MacOS");
+    let stem = app.file_stem()?.to_string_lossy().to_ascii_lowercase();
+    let mut files: Vec<PathBuf> = fs::read_dir(folder).ok()?.flatten().map(|entry| entry.path()).filter(|path| path.is_file()).collect();
+    files.sort();
+    let named = files.iter().find(|path| path.file_name().is_some_and(|name| name.to_string_lossy().to_ascii_lowercase() == stem));
+    named.or(files.first()).cloned()
+}
+
+fn install_dmg(tool: &Tool, version: &str, file: &Path) -> Result<Installed, String> {
+    let target = app_dir(tool, version);
+    fs::create_dir_all(&target).map_err(|error| error.to_string())?;
+    let mount = target.join("mount");
+    fs::create_dir_all(&mount).map_err(|error| error.to_string())?;
+    let attach = run_wait("hdiutil", &["attach", "-nobrowse", "-readonly", "-noverify", "-mountpoint", &path_text(&mount), &path_text(file)]);
+    let copied = attach.and_then(|()| {
+        let app = fs::read_dir(&mount).map_err(|error| error.to_string())?.flatten().map(|entry| entry.path()).find(|path| path.extension().is_some_and(|extension| extension == "app")).ok_or("The disk image has no app")?;
+        run_wait("cp", &["-R", &path_text(&app), &path_text(&target)])?;
+        Ok(target.join(app.file_name().ok_or("The app has no name")?))
+    });
+    let _ = run_wait("hdiutil", &["detach", &path_text(&mount), "-force"]);
+    let _ = fs::remove_dir(&mount);
+    let app = copied?;
+    let exe = macos_executable(&app).ok_or("The app has no program")?;
+    Ok(Installed { version: version.to_string(), kind: Kind::Dmg.label().to_string(), dir: Some(path_text(&target)), exe: Some(path_text(&exe)), package: None })
 }
 
 fn install_msi(tool: &Tool, version: &str, file: &Path) -> Result<Installed, String> {

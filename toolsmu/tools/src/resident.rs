@@ -1,12 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use crate::{platform, serve, store};
+use crate::{autostart, platform, serve, store};
 
-const AUTOSTART_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-const AUTOSTART_VALUE: &str = "Kancamu Hubmu";
 const WAIT: Duration = Duration::from_secs(30);
 const STEP: Duration = Duration::from_millis(150);
 
@@ -32,50 +29,12 @@ fn wait_for(mut condition: impl FnMut() -> bool) -> bool {
     condition()
 }
 
-fn registry(arguments: &[&str]) -> Result<bool, String> {
-    if !platform::can_install() {
-        return Err("The start with the system works on Windows only for now".to_string());
-    }
-    let mut command = Command::new("reg");
-    command.args(arguments).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    command.status().map(|status| status.success()).map_err(|error| error.to_string())
-}
-
-pub fn autostart_on(exe: &Path) -> Result<(), String> {
-    let command = format!("\"{}\" start", exe.display());
-    registry(&["add", AUTOSTART_KEY, "/v", AUTOSTART_VALUE, "/t", "REG_SZ", "/d", &command, "/f"])?.then_some(()).ok_or_else(|| "The entry that starts mu with the system could not be written".to_string())
-}
-
-pub fn autostart_off() -> Result<(), String> {
-    registry(&["delete", AUTOSTART_KEY, "/v", AUTOSTART_VALUE, "/f"]).map(|_| ())
-}
-
-const PATH_ADD: &str = "$d = $env:MU_BIN; $items = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ }); if ($items -notcontains $d) { [Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User') }";
-const PATH_REMOVE: &str = "$d = $env:MU_BIN; $items = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')";
-
-fn path_edit(script: &str, folder: &Path) -> Result<(), String> {
-    if !platform::can_install() {
-        return Err("The PATH is changed on Windows only for now".to_string());
-    }
-    let mut command = Command::new("powershell");
-    command.args(["-NoProfile", "-NonInteractive", "-Command", script]).env("MU_BIN", folder).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    command.status().map_err(|error| error.to_string()).and_then(|status| if status.success() { Ok(()) } else { Err("The PATH of your user could not be changed".to_string()) })
-}
-
-pub fn path_add(folder: &Path) -> Result<(), String> {
-    path_edit(PATH_ADD, folder)
-}
-
-pub fn path_remove(folder: &Path) -> Result<(), String> {
-    path_edit(PATH_REMOVE, folder)
-}
-
-pub fn in_path(folder: &Path) -> bool {
-    std::env::var_os("PATH").is_some_and(|value| std::env::split_paths(&value).any(|item| same_file(&item, folder)))
-}
-
 pub fn autostart_is_on() -> bool {
-    registry(&["query", AUTOSTART_KEY, "/v", AUTOSTART_VALUE]).unwrap_or(false)
+    autostart::is_on()
+}
+
+pub fn in_path() -> bool {
+    autostart::in_path(&program())
 }
 
 pub fn start(exe: &Path, extra: &[String]) -> Result<u16, String> {
@@ -121,19 +80,17 @@ pub fn setup(extra: &[String]) -> Result<Setup, String> {
         let _ = fs::remove_file(&target);
         fs::rename(&partial, &target).map_err(|error| error.to_string())?;
     }
-    let autostart = autostart_on(&target);
-    let path = path_add(target.parent().ok_or("no folder for mu")?);
+    let autostart = autostart::on(&target);
+    let path = autostart::path_add(&target);
     start(&target, extra)?;
     Ok(Setup { autostart, path })
 }
 
 pub fn remove() -> Result<bool, String> {
     stop()?;
-    autostart_off().ok();
+    autostart::off().ok();
     let target = program();
-    if let Some(folder) = target.parent() {
-        path_remove(folder).ok();
-    }
+    autostart::path_remove(&target).ok();
     if !target.exists() {
         return Ok(true);
     }

@@ -198,19 +198,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
-name = "hubmu"
-version = "0.5.0"
-dependencies = [
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tiny_http",
- "ureq",
- "zip",
-]
-
-[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -584,6 +571,19 @@ checksum = "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a"
 dependencies = [
  "displaydoc",
  "zerovec",
+]
+
+[[package]]
+name = "toolsmu"
+version = "0.6.0"
+dependencies = [
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tiny_http",
+ "ureq",
+ "zip",
 ]
 
 [[package]]

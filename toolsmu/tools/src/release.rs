@@ -41,7 +41,7 @@ struct ApiAsset {
 }
 
 pub fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(60)).user_agent(concat!("hubmu/", env!("CARGO_PKG_VERSION"))).build()
+    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(60)).user_agent(concat!("toolsmu/", env!("CARGO_PKG_VERSION"))).build()
 }
 
 pub fn fetch(agent: &ureq::Agent, tool: &Tool) -> Result<Release, String> {

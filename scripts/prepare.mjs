@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { outdated, readLatest, sourceOfProgram, system, writeLatest } from "./programs.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
@@ -131,52 +132,13 @@ step("previews", "the preview cards: the apps that changed, the website, and the
   console.log(`  .github/social-preview.png (the repository): ${status(".github/social-preview.png")}`);
 });
 
-const system = () => `${{ win32: "windows", darwin: "macos" }[process.platform] ?? "linux"}-${process.arch === "arm64" ? "arm64" : "x64"}`;
-const sourcesOf = (folder, folders, names) => {
-  const files = [];
-  const walk = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else files.push(full);
-    }
-  };
-  for (const name of folders) if (fs.existsSync(path.join(folder, name))) walk(path.join(folder, name));
-  for (const name of names) files.push(path.join(folder, name));
-  const hash = crypto.createHash("sha256");
-  for (const item of files.map(slash).sort()) hash.update(item.slice(slash(folder).length)).update(fs.readFileSync(item));
-  return hash.digest("hex");
-};
-const readLatest = (folder) => {
-  const file = path.join(folder, "latest.txt");
-  const table = { version: "", systems: new Map(), sources: new Map() };
-  if (!fs.existsSync(file)) return table;
-  for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
-    const [first, second, third] = line.split(" ");
-    if (first === "version") table.version = second;
-    else if (first === "source") table.sources.set(second, third);
-    else table.systems.set(first, line);
-  }
-  return table;
-};
-const writeLatest = (folder, version, latest, key, name, digest, source) => {
-  const systems = new Map(latest.version === version ? latest.systems : []);
-  const sources = new Map(latest.version === version ? latest.sources : []);
-  if (latest.version && latest.version !== version) console.log(`  version ${latest.version} became ${version}: the programs of the other systems are not kept`);
-  systems.set(key, `${key} ${digest} https://kancamu.site/${path.relative(root, folder).split(path.sep).join("/")}/bin/${name}`);
-  sources.set(key, source);
-  const lines = [`version ${version}`, ...[...systems.keys()].sort().map((item) => systems.get(item)), ...[...sources.keys()].sort().map((item) => `source ${item} ${sources.get(item)}`)];
-  fs.writeFileSync(path.join(folder, "latest.txt"), `${lines.join("\n")}\n`);
-  const attributes = path.join(folder, ".gitattributes");
-  if (!fs.existsSync(attributes)) fs.writeFileSync(attributes, "latest.txt text eol=lf\nbin/* binary\n");
-};
 const cargoToolchain = () => {
   const toolchains = spawnSync("rustup", ["toolchain", "list"], { encoding: "utf8" }).stdout ?? "";
   return process.platform === "win32" && toolchains.includes("stable-x86_64-pc-windows-msvc") ? ["+stable-x86_64-pc-windows-msvc"] : [];
 };
 
 const programs = [
-  { id: "hubmu", folder: "hubmu/tools", title: "Hubmu (the command mu)" },
+  { id: "toolsmu", folder: "toolsmu/tools", title: "Toolsmu (the command mu)" },
   { id: "muai", folder: "muai/tools", title: "muai tools" },
   { id: "steamu", folder: "steamu/tools", title: "steamu tools" },
 ];
@@ -189,8 +151,15 @@ for (const program of programs) {
     const name = `${program.id}-${key}${extension}`;
     const target = path.join(folder, "bin", name);
     const latest = readLatest(folder);
-    const source = sourcesOf(folder, ["src"], ["Cargo.toml", "Cargo.lock"]);
-    if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) return console.log(`  nothing changed in ${program.id} since version ${crate}: the program is kept`);
+    const source = sourceOfProgram(folder);
+    const warn = () => {
+      const old = outdated(folder, source).filter((item) => item !== key);
+      if (old.length) console.log(`  the programs of ${old.join(", ")} were made from older code: run the workflow "release programs" for ${program.id} to make them again`);
+    };
+    if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) {
+      console.log(`  nothing changed in ${program.id} since version ${crate}: the program is kept`);
+      return warn();
+    }
 
     const cargo = cargoToolchain();
     run("cargo", [...cargo, "test", "--locked"], { cwd: folder });
@@ -201,6 +170,7 @@ for (const program of programs) {
     fs.copyFileSync(built, target);
     const digest = sha256(fs.readFileSync(target));
     writeLatest(folder, crate, latest, key, name, digest, source);
+    warn();
     console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
   });
 }
@@ -248,7 +218,7 @@ const chosen = steps.filter((item) => (!only.length || only.includes(item.name))
 if (flag("help") || flag("list")) {
   console.log("node scripts/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
   for (const item of steps) console.log(`  ${item.name.padEnd(9)} ${item.title}`);
-  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build Hubmu again even if nothing in them changed");
+  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build Toolsmu again even if nothing in them changed");
   process.exit(0);
 }
 

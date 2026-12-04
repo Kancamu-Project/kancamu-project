@@ -1,0 +1,95 @@
+name: release programs
+
+on:
+  push:
+    tags: ["toolsmu-v*", "steamu-v*", "muai-v*"]
+  workflow_dispatch:
+    inputs:
+      program:
+        description: The program to build for every system
+        required: true
+        type: choice
+        options: [toolsmu, steamu, muai]
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      program: ${{ steps.plan.outputs.program }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then program="${GITHUB_REF_NAME%%-v*}"; else program="${{ inputs.program }}"; fi
+          case "$program" in toolsmu | steamu | muai) ;; *) echo "There is no program named $program"; exit 1 ;; esac
+          crate="$(grep -m1 '^version' "$program/tools/Cargo.toml" | cut -d'"' -f2)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME#${program}-v}" != "$crate" ]; then echo "The tag is ${GITHUB_REF_NAME#${program}-v} but Cargo.toml says $crate"; exit 1; fi
+          echo "program=$program" >> "$GITHUB_OUTPUT"
+          echo "version=$crate" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { key: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, ext: ".exe", test: true }
+          - { key: windows-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, ext: ".exe", test: false }
+          - { key: linux-x64, os: ubuntu-latest, target: x86_64-unknown-linux-gnu, ext: "", test: true }
+          - { key: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, ext: "", test: true }
+          - { key: macos-arm64, os: macos-latest, target: aarch64-apple-darwin, ext: "", test: true }
+          - { key: macos-x64, os: macos-latest, target: x86_64-apple-darwin, ext: "", test: false }
+    runs-on: ${{ matrix.os }}
+    env:
+      PROGRAM: ${{ needs.plan.outputs.program }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust target
+        run: rustup target add ${{ matrix.target }}
+      - name: Test
+        if: ${{ matrix.test }}
+        working-directory: ${{ needs.plan.outputs.program }}/tools
+        run: cargo test --target ${{ matrix.target }}
+      - name: Build
+        working-directory: ${{ needs.plan.outputs.program }}/tools
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Name the program
+        shell: bash
+        run: |
+          mkdir out
+          cp "$PROGRAM/tools/target/${{ matrix.target }}/release/$PROGRAM${{ matrix.ext }}" "out/$PROGRAM-${{ matrix.key }}${{ matrix.ext }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.program }}-${{ matrix.key }}
+          path: out/*
+
+  release:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: The programs and the checksums on main
+        env:
+          PROGRAM: ${{ needs.plan.outputs.program }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          node scripts/release.mjs "$PROGRAM" out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$PROGRAM/tools/bin" "$PROGRAM/tools/latest.txt"
+          git commit -m "$PROGRAM $VERSION: the programs and their checksums"
+          git push origin HEAD:main

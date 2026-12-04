@@ -239,13 +239,13 @@ body {
     background-color: var(--bg-1);
 }
 
-#header > :is(#hubmu-button, #theme-button, #account-button) {
+#header > :is(#toolsmu-button, #theme-button, #account-button) {
     width: calc(var(--unit) * 14);
     padding: 0;
     border-inline-start: var(--border-width) solid var(--border);
 }
 
-#header > #hubmu-button + select {
+#header > #toolsmu-button + select {
     border-inline-start: var(--border-width) solid var(--border);
 }
 

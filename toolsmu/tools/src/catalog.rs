@@ -6,7 +6,7 @@ use serde::Deserialize;
 use crate::store;
 
 pub const SITE: &str = "https://kancamu.site";
-pub const LIST: &str = "hubmu/tools/tools.json";
+pub const LIST: &str = "toolsmu/tools/tools.json";
 const MAX_LIST: u64 = 1024 * 1024;
 const RESERVED: [&str; 4] = ["ping", "install", "run", "stop"];
 
@@ -36,7 +36,7 @@ struct List {
 }
 
 pub fn site() -> String {
-    std::env::var("HUBMU_SITE").ok().filter(|text| !text.is_empty()).map_or_else(|| SITE.to_string(), |text| text.trim_end_matches('/').to_string())
+    std::env::var("TOOLSMU_SITE").ok().filter(|text| !text.is_empty()).map_or_else(|| SITE.to_string(), |text| text.trim_end_matches('/').to_string())
 }
 
 pub fn load(agent: &ureq::Agent) -> Result<Vec<Tool>, String> {

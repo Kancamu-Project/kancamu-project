@@ -470,14 +470,14 @@ export default {
       "ar-SA": "حاول مرة أخرى"
     },
     "offline.title": {
-      "en-US": "Steamu needs Hubmu",
-      "zh-CN": "Steamu 需要 Hubmu",
-      "ar-SA": "يحتاج Steamu إلى Hubmu"
+      "en-US": "Steamu needs Toolsmu",
+      "zh-CN": "Steamu 需要 Toolsmu",
+      "ar-SA": "يحتاج Steamu إلى Toolsmu"
     },
     "offline.text": {
-      "en-US": "Paste the command in a terminal to install Hubmu. It runs by itself.",
-      "zh-CN": "把命令粘贴到终端以安装 Hubmu。它会自动运行。",
-      "ar-SA": "الصق الأمر في الطرفية لتثبيت Hubmu. يعمل تلقائيًا."
+      "en-US": "Paste the command in a terminal to install Toolsmu. It runs by itself.",
+      "zh-CN": "把命令粘贴到终端以安装 Toolsmu。它会自动运行。",
+      "ar-SA": "الصق الأمر في الطرفية لتثبيت Toolsmu. يعمل تلقائيًا."
     },
     "offline.command": {
       "en-US": "Show the command",
@@ -485,9 +485,9 @@ export default {
       "ar-SA": "اعرض الأمر"
     },
     "offline.paste": {
-      "en-US": "Copy and paste this command into PowerShell:",
-      "zh-CN": "复制并粘贴此命令到 PowerShell：",
-      "ar-SA": "انسخ هذا الأمر والصقه في PowerShell:"
+      "en-US": "Copy and paste this command into a terminal:",
+      "zh-CN": "复制并粘贴此命令到终端：",
+      "ar-SA": "انسخ هذا الأمر والصقه في الطرفية:"
     },
     "offline.copy": {
       "en-US": "Copy the command",
@@ -500,19 +500,19 @@ export default {
       "ar-SA": "تم نسخ الأمر"
     },
     "offline.waiting": {
-      "en-US": "Waiting for Hubmu…",
-      "zh-CN": "正在等待 Hubmu…",
-      "ar-SA": "بانتظار Hubmu…"
+      "en-US": "Waiting for Toolsmu…",
+      "zh-CN": "正在等待 Toolsmu…",
+      "ar-SA": "بانتظار Toolsmu…"
     },
     "offline.connected": {
-      "en-US": "Connected to Hubmu",
-      "zh-CN": "已连接 Hubmu",
-      "ar-SA": "تم الاتصال بـ Hubmu"
+      "en-US": "Connected to Toolsmu",
+      "zh-CN": "已连接 Toolsmu",
+      "ar-SA": "تم الاتصال بـ Toolsmu"
     },
     "offline.hint": {
-      "en-US": "Install Hubmu to search the store",
-      "zh-CN": "安装 Hubmu 以搜索商店",
-      "ar-SA": "ثبّت Hubmu للبحث في المتجر"
+      "en-US": "Install Toolsmu to search the store",
+      "zh-CN": "安装 Toolsmu 以搜索商店",
+      "ar-SA": "ثبّت Toolsmu للبحث في المتجر"
     },
     "load.failed": {
       "en-US": "Steam did not answer: {message}",

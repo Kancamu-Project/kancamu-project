@@ -152,9 +152,9 @@ export default {
       "ar-SA": "نزّل {name} وافتحه"
     },
     "run.text": {
-      "en-US": "Copy and paste this command into PowerShell:",
-      "zh-CN": "复制并粘贴此命令到 PowerShell：",
-      "ar-SA": "انسخ هذا الأمر والصقه في PowerShell:"
+      "en-US": "Copy and paste this command into a terminal:",
+      "zh-CN": "复制并粘贴此命令到终端：",
+      "ar-SA": "انسخ هذا الأمر والصقه في الطرفية:"
     },
     "run.copy": {
       "en-US": "Copy the command",
@@ -271,15 +271,15 @@ export default {
       "zh-CN": "无法同步固定项：{message}",
       "ar-SA": "تعذّرت مزامنة العناصر المثبّتة: {message}"
     },
-    "hubmu.title": {
-      "en-US": "Install Hubmu",
-      "zh-CN": "安装 Hubmu",
-      "ar-SA": "تثبيت Hubmu"
+    "toolsmu.title": {
+      "en-US": "Install Toolsmu",
+      "zh-CN": "安装 Toolsmu",
+      "ar-SA": "تثبيت Toolsmu"
     },
-    "hubmu.text": {
-      "en-US": "Paste the command in a terminal to install Hubmu. It runs by itself.",
-      "zh-CN": "把命令粘贴到终端以安装 Hubmu。它会自动运行。",
-      "ar-SA": "الصق الأمر في الطرفية لتثبيت Hubmu. يعمل تلقائيًا."
+    "toolsmu.text": {
+      "en-US": "Paste the command in a terminal to install Toolsmu. It runs by itself.",
+      "zh-CN": "把命令粘贴到终端以安装 Toolsmu。它会自动运行。",
+      "ar-SA": "الصق الأمر في الطرفية لتثبيت Toolsmu. يعمل تلقائيًا."
     }
   },
   "tagColors": {
@@ -818,9 +818,9 @@ export default {
       ]
     },
     {
-      "id": "hubmu",
+      "id": "toolsmu",
       "name": {
-        "en-US": "Hub{highlight}"
+        "en-US": "Tools{highlight}"
       },
       "description": {
         "en-US": "The tools behind the apps, installed once.",
@@ -831,8 +831,8 @@ export default {
         "en-US": "{highlight}"
       },
       "publisher": "{brand}",
-      "url": "hubmu/",
-      "icon": "hubmu/favicon.png",
+      "url": "toolsmu/",
+      "icon": "toolsmu/favicon.png",
       "color": "#1cc93d",
       "pinned": true,
       "tags": [
@@ -1615,7 +1615,7 @@ export default {
         32,
         16
       ],
-      "hubmu": [
+      "toolsmu": [
         0,
         48,
         16
@@ -1716,10 +1716,9 @@ export default {
     "pingMs": 1500,
     "installMs": 900000
   },
-  "nativeCommands": [
-    {
-      "command": "& ([scriptblock]::Create((irm https://kancamu.site/hubmu/run.ps1))) run {id}"
-    }
-  ],
+  "nativeCommands": {
+    "windows": "& ([scriptblock]::Create((irm https://kancamu.site/toolsmu/run.ps1))) run {id}",
+    "unix": "curl -fsSL https://kancamu.site/toolsmu/run.sh | sh -s -- run {id}"
+  },
   "storageFolder": "kancamu"
 };

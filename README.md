@@ -12,7 +12,7 @@ Free, open source, and made to run in your browser.
 [![No build step](https://img.shields.io/badge/build-none-1cc93d?style=flat-square)](docs/development.md)
 [![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%C2%B7%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-f89520?style=flat-square)](docs/development.md)
 
-[Website](https://kancamu.site) &nbsp;·&nbsp; [Apps](#apps) &nbsp;·&nbsp; [Hubmu](#hubmu) &nbsp;·&nbsp; [Run it](#run-it-on-your-computer) &nbsp;·&nbsp; [Documentation](#documentation) &nbsp;·&nbsp; [Contribute](#contribute)
+[Website](https://kancamu.site) &nbsp;·&nbsp; [Apps](#apps) &nbsp;·&nbsp; [Toolsmu](#toolsmu) &nbsp;·&nbsp; [Run it](#run-it-on-your-computer) &nbsp;·&nbsp; [Documentation](#documentation) &nbsp;·&nbsp; [Contribute](#contribute)
 
 </div>
 
@@ -23,7 +23,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 - **Plain HTML, CSS, and JavaScript.** No framework, no build step, no special server: serve the folder and it works.
 - **Your data stays yours.** Apps keep what they save in your browser, or in a private GitHub repository that you own. The apps made here have no ads and no trackers.
 - **Works offline** after the first visit, and in **English, 简体中文, and العربية** (right to left), with dark and light themes.
-- **Tools that need your computer** (the Steam store, local files) are installed and started for you by [Hubmu](#hubmu), one small program.
+- **Tools that need your computer** (the Steam store, local files) are installed and started for you by [Toolsmu](#toolsmu), one small program for Windows, macOS, and Linux.
 
 ## Apps
 
@@ -75,7 +75,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 
 | | App | What it does |
 |:-:|---|---|
-| <img src="hubmu/favicon.png" width="20" height="20" alt=""> | [**Hubmu**](https://kancamu.site/hubmu/) | The tools behind the apps, installed once. |
+| <img src="toolsmu/favicon.png" width="20" height="20" alt=""> | [**Toolsmu**](https://kancamu.site/toolsmu/) | The tools behind the apps, installed once. |
 | <img src="muos/favicon.png" width="20" height="20" alt=""> | [**muOS**](https://kancamu.site/muos/) | Web-Based Operating System. |
 | <img src="youmu/favicon.png" width="20" height="20" alt=""> | [**Youmu**](https://kancamu.site/youmu/) | Your sign-in, your profile, and the settings of every app. |
 | <img src="assetmu/favicon.png" width="20" height="20" alt=""> | [**Assetmu**](https://kancamu.site/assetmu/) | Every colour, icon, font, and size of the apps, in one place. |
@@ -101,28 +101,34 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 
 The same list, with more detail on each app, is in [docs/apps.md](docs/apps.md).
 
-## Hubmu
+## Toolsmu
 
-A web page cannot read the Steam store or write the files of your computer. **Hubmu** is the small program that does it for the apps that need it: install it once and it starts with your computer, runs in the background, installs each tool the first time an app asks for it, and stops the tools when they are idle. It is written in Rust, listens only on `127.0.0.1`, and answers only the pages of Kancamu.
+A web page cannot read the Steam store or write the files of your computer. **Toolsmu** is the small program that does it for the apps that need it: install it once and it starts with your computer, runs in the background, installs each tool the first time an app asks for it, and stops the tools when they are idle. It is written in Rust, runs on Windows, macOS, and Linux (x64 and ARM), listens only on `127.0.0.1`, and answers only the pages of Kancamu.
 
 Windows, in PowerShell:
 
 ```powershell
-irm https://kancamu.site/hubmu/run.ps1 | iex
+irm https://kancamu.site/toolsmu/run.ps1 | iex
+```
+
+macOS and Linux, in a terminal:
+
+```sh
+curl -fsSL https://kancamu.site/toolsmu/run.sh | sh
 ```
 
 The same command installs it and updates it. Then open a terminal and type `mu`:
 
 | Command | What it does |
 |---|---|
-| `mu status` | Shows Hubmu and its tools |
+| `mu status` | Shows Toolsmu and its tools |
 | `mu web [app]` | Opens the website, or one app of it |
 | `mu list` | Shows the tools that can be installed |
 | `mu install <tool>` | Installs a tool, such as a native app |
 | `mu update` | Updates what is installed |
-| `mu setup --remove` | Removes Hubmu from your computer |
+| `mu setup --remove` | Removes Toolsmu from your computer |
 
-Its page, [kancamu.site/hubmu](https://kancamu.site/hubmu/), shows whether it runs, its tools, and the native apps that it can install and open. Everything about the program is in [hubmu/tools](hubmu/tools/README.md).
+Its page, [kancamu.site/toolsmu](https://kancamu.site/toolsmu/), shows whether it runs, its tools, and the native apps that it can install and open. Everything about the program is in [toolsmu/tools](toolsmu/tools/README.md).
 
 ## Run it on your computer
 
@@ -143,7 +149,7 @@ index.html  app.js  data.js  layout.css     the directory, which is the main web
 <app>/                                      one folder for each app, with the same four files
 assets/                                     the shared code, styles, fonts, icons, and images
 scripts/                                    the scripts that make the project: checks, sprites, previews, and the files for search engines
-<app>/tools                                 the program, extension, or worker of an app: hubmu, extmu, steamu, muai, guyonmu, youmu
+<app>/tools                                 the program, extension, or worker of an app: toolsmu, extmu, steamu, muai, guyonmu, youmu
 ```
 
 Every app has its own folder with an `index.html`, a `layout.css`, an `app.js`, and a `data.js` that holds its texts in the three languages. What differs between apps is data, not code.
@@ -156,7 +162,7 @@ Every app has its own folder with an `index.html`, a `layout.css`, an `app.js`, 
 | [Reference](docs/reference.md) | What the shared code offers: popups, components, settings, storage, and the scripts |
 | [RULES.md](RULES.md) | The rules that every change follows |
 | [ASSETS.md](ASSETS.md) | The images, icons, and fonts, and who made them |
-| [hubmu/tools](hubmu/tools/README.md) | Hubmu, the program behind the apps that need your computer |
+| [toolsmu/tools](toolsmu/tools/README.md) | Toolsmu, the program behind the apps that need your computer |
 
 ## Contribute
 

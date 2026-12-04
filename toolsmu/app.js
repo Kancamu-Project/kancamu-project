@@ -1,4 +1,4 @@
-import { hubmu, i18n, popups, account, components } from "../assets/js/shared.js";
+import { toolsmu, i18n, popups, account, components } from "../assets/js/shared.js";
 import appData from "./data.js";
 
 await i18n.load(appData);
@@ -7,16 +7,16 @@ const { element, landingCards, landingSteps, landingFaq } = components;
 const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
-  "main", "hero-install", "hero-command", "hero-copy", "hero-running", "hero-tools", "hero-badge", "terminal-body", "features", "steps", "live", "live-off", "tools", "tools-rows", "apps", "apps-rows", "commands-rows", "faq", "cta-copy", "status", "account-button",
+  "main", "hero-install", "hero-systems", "hero-command", "hero-copy", "hero-running", "hero-tools", "hero-badge", "terminal-body", "features", "steps", "live", "live-off", "tools", "tools-rows", "apps", "apps-rows", "commands-rows", "faq", "cta-copy", "status", "account-button",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { poll, features, steps, commands, faq } = i18n.data;
+const { poll, systems, features, steps, commands, faq } = i18n.data;
 const say = components.status(els.status);
-const state = { info: null, looked: false, busy: new Set() };
+const state = { info: null, looked: false, busy: new Set(), system: toolsmu.unix ? "unix" : "windows" };
 let timer = 0;
 
 async function ask(path, method = "GET", timeout = poll.timeoutMs) {
-  const response = await fetch(`${hubmu.url}${path}`, { method, signal: AbortSignal.timeout(timeout) });
+  const response = await fetch(`${toolsmu.url}${path}`, { method, signal: AbortSignal.timeout(timeout) });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error ?? String(response.status));
   return body;
@@ -26,7 +26,7 @@ async function look() {
   let info = null;
   try {
     const body = await ask("/ping");
-    info = body.name === hubmu.name ? body : null;
+    info = body.name === toolsmu.name ? body : null;
   } catch {
     info = null;
   }
@@ -114,10 +114,28 @@ function render() {
   els.apps.classList.toggle("hidden", !info?.apps?.length);
   els.toolsRows.replaceChildren(...(info?.tools ?? []).map(toolRow));
   els.appsRows.replaceChildren(...(info?.apps ?? []).map(appRow));
-  say(info ? tr("footer.running", { version: info.version, address: new URL(hubmu.url).host }) : state.looked ? tr("footer.off") : "");
+  say(info ? tr("footer.running", { version: info.version, address: new URL(toolsmu.url).host }) : state.looked ? tr("footer.off") : "");
+}
+
+const commandOf = () => toolsmu.commands[state.system];
+
+function renderSystems() {
+  els.heroSystems.replaceChildren(...systems.map(({ id, label }) => {
+    const node = element("button", id === state.system ? "on" : "", tr(label));
+    node.type = "button";
+    node.addEventListener("click", () => {
+      state.system = id;
+      renderSystems();
+      renderStatic();
+    });
+    return node;
+  }));
+  els.heroCommand.replaceChildren(element("pre", "", commandOf()));
 }
 
 function renderStatic() {
+  const command = commandOf();
+  const prompt = systems.find(({ id }) => id === state.system).prompt;
   els.features.replaceChildren(...landingCards(features, tr));
   els.steps.replaceChildren(...landingSteps(steps, tr));
   els.commandsRows.replaceChildren(...commands.map(({ command, text }) => {
@@ -128,9 +146,9 @@ function renderStatic() {
   els.faq.replaceChildren(...landingFaq(faq, tr));
   els.terminalBody.replaceChildren(
     ...[
-      [["terminal-prompt", "PS> "], ["", hubmu.command]],
+      [["terminal-prompt", prompt], ["", command]],
       [["terminal-ok", tr("terminal.output")]],
-      [["terminal-prompt", "PS> "], ["", "mu status"]],
+      [["terminal-prompt", prompt], ["", "mu status"]],
     ].map((parts) => {
       const line = element("div", "terminal-line");
       line.dir = "ltr";
@@ -142,7 +160,7 @@ function renderStatic() {
 
 async function copyCommand() {
   try {
-    await navigator.clipboard.writeText(hubmu.command);
+    await navigator.clipboard.writeText(commandOf());
     popups.toast(tr("copied"));
   } catch (error) {
     popups.toast(error.message, { kind: "error" });
@@ -150,7 +168,6 @@ async function copyCommand() {
 }
 
 els.heroCommand.dir = "ltr";
-els.heroCommand.append(element("pre", "", hubmu.command));
 els.heroCopy.addEventListener("click", copyCommand);
 els.ctaCopy.addEventListener("click", copyCommand);
 els.heroTools.addEventListener("click", () => els.live.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
@@ -160,9 +177,11 @@ document.addEventListener("visibilitychange", () => {
   look().then(schedule);
 });
 i18n.onChange(() => {
+  renderSystems();
   renderStatic();
   render();
 });
+renderSystems();
 renderStatic();
 render();
 account.bind(els.accountButton);

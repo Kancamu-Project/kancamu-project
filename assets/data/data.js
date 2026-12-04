@@ -204,10 +204,13 @@ export const popup = {
   }
 };
 
-export const hubmu = {
-  "name": "hubmu",
+export const toolsmu = {
+  "name": "toolsmu",
   "url": "http://127.0.0.1:8192",
-  "command": "irm https://kancamu.site/hubmu/run.ps1 | iex"
+  "commands": {
+    "windows": "irm https://kancamu.site/toolsmu/run.ps1 | iex",
+    "unix": "curl -fsSL https://kancamu.site/toolsmu/run.sh | sh"
+  }
 };
 
 export const drive = {

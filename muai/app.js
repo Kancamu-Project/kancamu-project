@@ -1,4 +1,4 @@
-import { hubmu, i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
+import { toolsmu, i18n, popups, account, autocomplete, settings, storage, urlState, components } from "../assets/js/shared.js";
 import appData from "./data.js";
 
 try {
@@ -505,10 +505,7 @@ async function helper(operation, body, conn = connection, again = true) {
   return data;
 }
 
-const HELPER_URL = `${hubmu.url}/muai`;
-const HELPER_LEGACY_URL = "http://127.0.0.1:47615";
-const INSTALL_WINDOWS = hubmu.command;
-const INSTALL_UNIX = "curl -fsSL https://kancamu.site/muai/run.sh | sh";
+const HELPER_URL = `${toolsmu.url}/muai`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const saveConnection = () => { try { localStorage.setItem(CONNECTION_KEY, JSON.stringify(connection)); } catch { } };
 let helperInfo = null;
@@ -540,14 +537,14 @@ function connectHelper({ force = false, quiet = false, install = false } = {}) {
   helperPairing = (async () => {
     try {
       let url = "", info = null;
-      for (const candidate of [...new Set([trimUrl(connection.helperUrl || ""), HELPER_URL, HELPER_LEGACY_URL].filter(Boolean))]) {
+      for (const candidate of [...new Set([trimUrl(connection.helperUrl || ""), HELPER_URL].filter(Boolean))]) {
         info = await pingHelper(candidate, connection.helperToken.trim());
         if (info) { url = candidate; break; }
       }
       if (!info) { showHelper(null); return false; }
       if (info.installed === false) {
         if (!install || url !== HELPER_URL) { showHelper(null); return false; }
-        try { if (!(await fetch(`${hubmu.url}/install/muai`, { method: "POST" })).ok) { showHelper(null); return false; } } catch { showHelper(null); return false; }
+        try { if (!(await fetch(`${toolsmu.url}/install/muai`, { method: "POST" })).ok) { showHelper(null); return false; } } catch { showHelper(null); return false; }
         info = await pingHelper(url, connection.helperToken.trim());
         if (!info) { showHelper(null); return false; }
       }
@@ -860,7 +857,7 @@ function openHelper() {
     if (!info) {
       state.append(
         make("alert", { kind: helperDenied ? "warning" : "info", heading: tr(helperDenied ? "helper.denied" : "helper.waiting") }, [document.createTextNode(tr("conn.helper.hint"))]),
-        command(tr("conn.helper.cmdWindows"), INSTALL_WINDOWS), command(tr("conn.helper.cmdUnix"), INSTALL_UNIX),
+        command(tr("conn.helper.cmdWindows"), toolsmu.commands.windows), command(tr("conn.helper.cmdUnix"), toolsmu.commands.unix),
       );
       if (helperDenied) state.append(row(button(tr("conn.connect"), () => connectHelper({ force: true }), "primary")));
       return;

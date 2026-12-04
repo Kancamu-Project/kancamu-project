@@ -1,12 +1,12 @@
-function Invoke-Hubmu {
+function Invoke-Toolsmu {
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $site = if ($env:HUBMU_SITE) { $env:HUBMU_SITE.TrimEnd("/") } else { "https://kancamu.site" }
+    $site = if ($env:TOOLSMU_SITE) { $env:TOOLSMU_SITE.TrimEnd("/") } else { "https://kancamu.site" }
     $temporary = [IO.Path]::GetTempPath()
-    $folder = Join-Path $temporary ("hubmu-" + [guid]::NewGuid().ToString("N"))
-    $exe = Join-Path $folder "hubmu.exe"
-    $root = if ($env:HUBMU_HOME) { $env:HUBMU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "hubmu" }
+    $folder = Join-Path $temporary ("toolsmu-" + [guid]::NewGuid().ToString("N"))
+    $exe = Join-Path $folder "toolsmu.exe"
+    $root = if ($env:TOOLSMU_HOME) { $env:TOOLSMU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "toolsmu" }
     $binFolder = Join-Path $root "bin"
     $resident = Join-Path $binFolder "mu.exe"
 
@@ -20,7 +20,7 @@ function Invoke-Hubmu {
 
     function Read-Latest([bool]$required) {
         try {
-            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/hubmu/tools/latest.txt").Content
+            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/toolsmu/tools/latest.txt").Content
             if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
         } catch {
             if ($required) { throw "latest.txt cannot be read from $site ($($_.Exception.Message))." }
@@ -63,8 +63,8 @@ function Invoke-Hubmu {
             return
         }
 
-        foreach ($old in Get-ChildItem -Path $temporary -Directory -Filter "hubmu-*" -ErrorAction SilentlyContinue) {
-            if (Test-Path (Join-Path $old.FullName "hubmu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
+        foreach ($old in Get-ChildItem -Path $temporary -Directory -Filter "toolsmu-*" -ErrorAction SilentlyContinue) {
+            if (Test-Path (Join-Path $old.FullName "toolsmu.exe")) { Remove-Item -Recurse -Force $old.FullName -ErrorAction SilentlyContinue }
         }
 
         Get-Program (Read-Latest $true)
@@ -72,9 +72,9 @@ function Invoke-Hubmu {
         & $exe @words
         Update-Path $words
     } catch {
-        Write-Host "hubmu: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "toolsmu: $($_.Exception.Message)" -ForegroundColor Red
     } finally {
         if (Test-Path $folder) { Remove-Item -Recurse -Force $folder -ErrorAction SilentlyContinue }
     }
 }
-Invoke-Hubmu @args
+Invoke-Toolsmu @args

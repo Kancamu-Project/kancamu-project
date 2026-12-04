@@ -1,8 +1,8 @@
 export default {
   "name": {
-    "en-US": "Hub{highlight} — the tools behind the apps",
-    "zh-CN": "Hub{highlight} — 应用背后的工具",
-    "ar-SA": "Hub{highlight} — الأدوات خلف التطبيقات"
+    "en-US": "Tools{highlight} — the tools behind the apps",
+    "zh-CN": "Tools{highlight} — 应用背后的工具",
+    "ar-SA": "Tools{highlight} — الأدوات خلف التطبيقات"
   },
   "brandColor": "#1cc93d",
   "poll": {
@@ -132,9 +132,9 @@ export default {
       "ar-SA": "الحساب"
     },
     "logo": {
-      "en-US": "Hub<span class=\"highlight\">{highlight}</span>",
-      "zh-CN": "Hub<span class=\"highlight\">{highlight}</span>",
-      "ar-SA": "Hub<span class=\"highlight\">{highlight}</span>"
+      "en-US": "Tools<span class=\"highlight\">{highlight}</span>",
+      "zh-CN": "Tools<span class=\"highlight\">{highlight}</span>",
+      "ar-SA": "Tools<span class=\"highlight\">{highlight}</span>"
     },
     "copied": {
       "en-US": "Copied",
@@ -152,9 +152,9 @@ export default {
       "ar-SA": "تثبيت واحد. كل الأدوات جاهزة."
     },
     "hero.lead": {
-      "en-US": "Hubmu is the small program that gives the apps of Kancamu what a browser cannot: your files, the Steam store, and native apps.",
-      "zh-CN": "Hubmu 是个小程序，为 Kancamu 的应用提供浏览器做不到的事：你的文件、Steam 商店和原生应用。",
-      "ar-SA": "Hubmu برنامج صغير يمنح تطبيقات Kancamu ما لا يستطيعه المتصفح: ملفاتك ومتجر Steam والتطبيقات الأصلية."
+      "en-US": "Toolsmu is the small program that gives the apps of Kancamu what a browser cannot: your files, the Steam store, and native apps.",
+      "zh-CN": "Toolsmu 是个小程序，为 Kancamu 的应用提供浏览器做不到的事：你的文件、Steam 商店和原生应用。",
+      "ar-SA": "Toolsmu برنامج صغير يمنح تطبيقات Kancamu ما لا يستطيعه المتصفح: ملفاتك ومتجر Steam والتطبيقات الأصلية."
     },
     "hero.copy": {
       "en-US": "Copy the install command",
@@ -162,14 +162,14 @@ export default {
       "ar-SA": "انسخ أمر التثبيت"
     },
     "hero.system": {
-      "en-US": "Windows 10 or newer",
-      "zh-CN": "Windows 10 或更新版本",
-      "ar-SA": "Windows 10 أو أحدث"
+      "en-US": "Windows, macOS, and Linux",
+      "zh-CN": "Windows、macOS 和 Linux",
+      "ar-SA": "Windows وmacOS وLinux"
     },
     "hero.running": {
-      "en-US": "Hubmu is running on this computer.",
-      "zh-CN": "Hubmu 正在这台电脑上运行。",
-      "ar-SA": "Hubmu يعمل على هذا الحاسوب."
+      "en-US": "Toolsmu is running on this computer.",
+      "zh-CN": "Toolsmu 正在这台电脑上运行。",
+      "ar-SA": "Toolsmu يعمل على هذا الحاسوب."
     },
     "hero.seeTools": {
       "en-US": "See your tools",
@@ -177,14 +177,14 @@ export default {
       "ar-SA": "اعرض أدواتك"
     },
     "terminal.output": {
-      "en-US": "Hubmu is running.",
-      "zh-CN": "Hubmu is running.",
-      "ar-SA": "Hubmu is running."
+      "en-US": "Toolsmu is running.",
+      "zh-CN": "Toolsmu is running.",
+      "ar-SA": "Toolsmu is running."
     },
     "status.looking": {
-      "en-US": "Looking for Hubmu…",
-      "zh-CN": "正在查找 Hubmu…",
-      "ar-SA": "جارٍ البحث عن Hubmu…"
+      "en-US": "Looking for Toolsmu…",
+      "zh-CN": "正在查找 Toolsmu…",
+      "ar-SA": "جارٍ البحث عن Toolsmu…"
     },
     "status.running": {
       "en-US": "Running · {version}",
@@ -197,19 +197,19 @@ export default {
       "ar-SA": "لا يعمل"
     },
     "footer.running": {
-      "en-US": "Hubmu {version} on {address}",
-      "zh-CN": "Hubmu {version}，地址 {address}",
-      "ar-SA": "Hubmu {version} على {address}"
+      "en-US": "Toolsmu {version} on {address}",
+      "zh-CN": "Toolsmu {version}，地址 {address}",
+      "ar-SA": "Toolsmu {version} على {address}"
     },
     "footer.off": {
-      "en-US": "Hubmu is not running",
-      "zh-CN": "Hubmu 未运行",
-      "ar-SA": "Hubmu لا يعمل"
+      "en-US": "Toolsmu is not running",
+      "zh-CN": "Toolsmu 未运行",
+      "ar-SA": "Toolsmu لا يعمل"
     },
     "features.eyebrow": {
-      "en-US": "Why Hubmu",
-      "zh-CN": "为什么选择 Hubmu",
-      "ar-SA": "لماذا Hubmu"
+      "en-US": "Why Toolsmu",
+      "zh-CN": "为什么选择 Toolsmu",
+      "ar-SA": "لماذا Toolsmu"
     },
     "features.title": {
       "en-US": "Install it once. Forget it.",
@@ -222,9 +222,9 @@ export default {
       "ar-SA": "أمر واحد"
     },
     "feature.command.text": {
-      "en-US": "Paste it in PowerShell. It installs and updates Hubmu.",
-      "zh-CN": "粘贴到 PowerShell，即可安装并更新 Hubmu。",
-      "ar-SA": "الصقه في PowerShell. يثبّت Hubmu ويحدّثه."
+      "en-US": "Paste it in a terminal. It installs and updates Toolsmu.",
+      "zh-CN": "粘贴到终端，即可安装并更新 Toolsmu。",
+      "ar-SA": "الصقه في الطرفية. يثبّت Toolsmu ويحدّثه."
     },
     "feature.quiet.title": {
       "en-US": "Runs by itself",
@@ -282,9 +282,9 @@ export default {
       "ar-SA": "افتح تطبيقا"
     },
     "step.open.text": {
-      "en-US": "Steamu, muAI, or a native app asks Hubmu for a tool.",
-      "zh-CN": "Steamu、muAI 或原生应用向 Hubmu 请求工具。",
-      "ar-SA": "يطلب Steamu أو muAI أو تطبيق أصلي أداة من Hubmu."
+      "en-US": "Steamu, muAI, or a native app asks Toolsmu for a tool.",
+      "zh-CN": "Steamu、muAI 或原生应用向 Toolsmu 请求工具。",
+      "ar-SA": "يطلب Steamu أو muAI أو تطبيق أصلي أداة من Toolsmu."
     },
     "step.done.title": {
       "en-US": "Done",
@@ -292,9 +292,9 @@ export default {
       "ar-SA": "تم"
     },
     "step.done.text": {
-      "en-US": "Hubmu installs the tool and starts it. You do nothing.",
-      "zh-CN": "Hubmu 安装并启动工具，你无需操作。",
-      "ar-SA": "يثبّت Hubmu الأداة ويشغّلها. لا تفعل شيئا."
+      "en-US": "Toolsmu installs the tool and starts it. You do nothing.",
+      "zh-CN": "Toolsmu 安装并启动工具，你无需操作。",
+      "ar-SA": "يثبّت Toolsmu الأداة ويشغّلها. لا تفعل شيئا."
     },
     "live.eyebrow": {
       "en-US": "Live",
@@ -302,9 +302,9 @@ export default {
       "ar-SA": "مباشر"
     },
     "live.title": {
-      "en-US": "Your Hubmu",
-      "zh-CN": "你的 Hubmu",
-      "ar-SA": "Hubmu الخاص بك"
+      "en-US": "Your Toolsmu",
+      "zh-CN": "你的 Toolsmu",
+      "ar-SA": "Toolsmu الخاص بك"
     },
     "live.text": {
       "en-US": "What it runs for you right now.",
@@ -312,9 +312,9 @@ export default {
       "ar-SA": "ما يشغّله لك الآن."
     },
     "live.off": {
-      "en-US": "Install Hubmu and its tools and apps appear here.",
-      "zh-CN": "安装 Hubmu 后，它的工具和应用会显示在这里。",
-      "ar-SA": "ثبّت Hubmu لتظهر أدواته وتطبيقاته هنا."
+      "en-US": "Install Toolsmu and its tools and apps appear here.",
+      "zh-CN": "安装 Toolsmu 后，它的工具和应用会显示在这里。",
+      "ar-SA": "ثبّت Toolsmu لتظهر أدواته وتطبيقاته هنا."
     },
     "tools.title": {
       "en-US": "Tools",
@@ -382,14 +382,14 @@ export default {
       "ar-SA": "اكتب mu."
     },
     "commands.text": {
-      "en-US": "After Hubmu is installed, every command starts with mu.",
-      "zh-CN": "安装 Hubmu 后，所有命令都以 mu 开头。",
-      "ar-SA": "بعد تثبيت Hubmu تبدأ كل الأوامر بـ mu."
+      "en-US": "After Toolsmu is installed, every command starts with mu.",
+      "zh-CN": "安装 Toolsmu 后，所有命令都以 mu 开头。",
+      "ar-SA": "بعد تثبيت Toolsmu تبدأ كل الأوامر بـ mu."
     },
     "cmd.status": {
-      "en-US": "Show Hubmu and its tools",
-      "zh-CN": "显示 Hubmu 及其工具",
-      "ar-SA": "عرض Hubmu وأدواته"
+      "en-US": "Show Toolsmu and its tools",
+      "zh-CN": "显示 Toolsmu 及其工具",
+      "ar-SA": "عرض Toolsmu وأدواته"
     },
     "cmd.web": {
       "en-US": "Open the website, or one app of it",
@@ -417,14 +417,14 @@ export default {
       "ar-SA": "تشغيل أداة وتثبيتها أولا عند الحاجة"
     },
     "cmd.stop": {
-      "en-US": "Stop Hubmu",
-      "zh-CN": "停止 Hubmu",
-      "ar-SA": "إيقاف Hubmu"
+      "en-US": "Stop Toolsmu",
+      "zh-CN": "停止 Toolsmu",
+      "ar-SA": "إيقاف Toolsmu"
     },
     "cmd.remove": {
-      "en-US": "Remove Hubmu from the computer",
-      "zh-CN": "从电脑中移除 Hubmu",
-      "ar-SA": "إزالة Hubmu من الحاسوب"
+      "en-US": "Remove Toolsmu from the computer",
+      "zh-CN": "从电脑中移除 Toolsmu",
+      "ar-SA": "إزالة Toolsmu من الحاسوب"
     },
     "faq.eyebrow": {
       "en-US": "Questions",
@@ -437,9 +437,9 @@ export default {
       "ar-SA": "قبل التثبيت"
     },
     "faq.what.q": {
-      "en-US": "What does Hubmu do on my computer?",
-      "zh-CN": "Hubmu 在我的电脑上做什么？",
-      "ar-SA": "ماذا يفعل Hubmu على حاسوبي؟"
+      "en-US": "What does Toolsmu do on my computer?",
+      "zh-CN": "Toolsmu 在我的电脑上做什么？",
+      "ar-SA": "ماذا يفعل Toolsmu على حاسوبي؟"
     },
     "faq.what.a": {
       "en-US": "It runs in the background, installs a tool when an app asks, and starts it. Nothing else.",
@@ -462,19 +462,19 @@ export default {
       "ar-SA": "كيف أزيله؟"
     },
     "faq.remove.a": {
-      "en-US": "Type mu setup --remove. It stops Hubmu and takes it out of your computer.",
-      "zh-CN": "输入 mu setup --remove。它会停止 Hubmu 并将其从电脑中移除。",
-      "ar-SA": "اكتب mu setup --remove. يوقف Hubmu ويزيله من حاسوبك."
+      "en-US": "Type mu setup --remove. It stops Toolsmu and takes it out of your computer.",
+      "zh-CN": "输入 mu setup --remove。它会停止 Toolsmu 并将其从电脑中移除。",
+      "ar-SA": "اكتب mu setup --remove. يوقف Toolsmu ويزيله من حاسوبك."
     },
     "faq.system.q": {
-      "en-US": "Does it work on macOS or Linux?",
-      "zh-CN": "它支持 macOS 或 Linux 吗？",
-      "ar-SA": "هل يعمل على macOS أو Linux؟"
+      "en-US": "Which systems does it support?",
+      "zh-CN": "它支持哪些系统？",
+      "ar-SA": "ما الأنظمة التي يدعمها؟"
     },
     "faq.system.a": {
-      "en-US": "Not yet. Hubmu runs on Windows for now.",
-      "zh-CN": "暂不支持。目前 Hubmu 仅支持 Windows。",
-      "ar-SA": "ليس بعد. يعمل Hubmu على Windows حاليا."
+      "en-US": "Windows 10 or newer, macOS, and Linux, on x64 and ARM processors.",
+      "zh-CN": "支持 Windows 10 或更新版本、macOS 和 Linux，x64 和 ARM 处理器均可。",
+      "ar-SA": "يدعم Windows 10 أو أحدث وmacOS وLinux على معالجات x64 وARM."
     },
     "cta.title": {
       "en-US": "Ready in one minute.",
@@ -500,6 +500,28 @@ export default {
       "en-US": "Lets muAI read and write the files of one folder.",
       "zh-CN": "让 muAI 读写一个文件夹中的文件。",
       "ar-SA": "يتيح لـ muAI قراءة وكتابة ملفات مجلد واحد."
+    },
+    "system.windows": {
+      "en-US": "Windows",
+      "zh-CN": "Windows",
+      "ar-SA": "Windows"
+    },
+    "system.unix": {
+      "en-US": "macOS and Linux",
+      "zh-CN": "macOS 和 Linux",
+      "ar-SA": "macOS وLinux"
     }
-  }
+  },
+  "systems": [
+    {
+      "id": "windows",
+      "label": "system.windows",
+      "prompt": "PS> "
+    },
+    {
+      "id": "unix",
+      "label": "system.unix",
+      "prompt": "$ "
+    }
+  ]
 };

@@ -1,0 +1,3 @@
+version 0.6.0
+windows-x64 ea425d0161525eea97e37ccd34ad46cedf9449408dc8a9a8490540b209a34c50 https://kancamu.site/toolsmu/tools/bin/toolsmu-windows-x64.exe
+source windows-x64 199ba4c504b2aad955877c10bb36721fc5de5b8db32d24348a0e38152c01395f

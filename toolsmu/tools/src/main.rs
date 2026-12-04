@@ -1,3 +1,4 @@
+mod autostart;
 mod catalog;
 mod install;
 mod platform;
@@ -14,14 +15,14 @@ use store::State;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const HELP: &str = "Hubmu: the tools of Kancamu
+const HELP: &str = "Toolsmu: the tools of Kancamu
 
 Usage: mu <command>
 
-  setup            Keep Hubmu running in the background (also updates it)
-  start            Start Hubmu
-  stop             Stop Hubmu
-  status           Show Hubmu and its tools
+  setup            Keep Toolsmu running in the background (also updates it)
+  start            Start Toolsmu
+  stop             Stop Toolsmu
+  status           Show Toolsmu and its tools
   web [app]        Open the website, or one app of it
   list             Show the tools
   install <tool>   Install a tool
@@ -128,14 +129,14 @@ fn web(app: Option<&str>) -> Done {
 fn setup(origins: &[String], remove: bool) -> Done {
     if remove {
         if resident::remove()? {
-            println!("Hubmu is removed.");
+            println!("Toolsmu is removed.");
         } else {
-            println!("Hubmu is removed. Delete {} when this terminal is closed.", resident::program().display());
+            println!("Toolsmu is removed. Delete {} when this terminal is closed.", resident::program().display());
         }
         return Ok(());
     }
     let done = resident::setup(origins)?;
-    println!("Hubmu {VERSION} is running.");
+    println!("Toolsmu {VERSION} is running.");
     if let Err(error) = done.autostart {
         println!("It does not start with the system: {error}");
     }
@@ -148,28 +149,28 @@ fn setup(origins: &[String], remove: bool) -> Done {
 fn start(origins: &[String]) -> Done {
     let exe = if resident::program().exists() { resident::program() } else { std::env::current_exe().map_err(|error| error.to_string())? };
     resident::start(&exe, origins)?;
-    println!("Hubmu is running.");
+    println!("Toolsmu is running.");
     Ok(())
 }
 
 fn stop() -> Done {
     if resident::stop()? {
-        println!("Hubmu is stopped.");
+        println!("Toolsmu is stopped.");
     } else {
-        println!("Hubmu is not running.");
+        println!("Toolsmu is not running.");
     }
     Ok(())
 }
 
 fn status() -> Done {
     let Some(port) = serve::running_port() else {
-        println!("Hubmu is not running. Run `mu setup`.");
+        println!("Toolsmu is not running. Run `mu setup`.");
         return Ok(());
     };
     let info = serve::ping(port).unwrap_or_default();
-    println!("Hubmu {} is running on 127.0.0.1:{port}", info["version"].as_str().unwrap_or("?"));
+    println!("Toolsmu {} is running on 127.0.0.1:{port}", info["version"].as_str().unwrap_or("?"));
     let yes = |value: bool| if value { "yes" } else { "no" };
-    println!("autostart {}, PATH {}", yes(resident::autostart_is_on()), yes(resident::program().parent().is_some_and(resident::in_path)));
+    println!("autostart {}, PATH {}", yes(resident::autostart_is_on()), yes(resident::in_path()));
     for tool in info["tools"].as_array().into_iter().flatten() {
         let state = match (tool["installed"] == true, tool["running"] == true) {
             (true, true) => "running",
@@ -211,7 +212,7 @@ fn summary() -> Done {
 }
 
 fn show_version() -> Done {
-    println!("Hubmu {VERSION}");
+    println!("Toolsmu {VERSION}");
     Ok(())
 }
 
@@ -367,7 +368,7 @@ fn doctor() -> Done {
     let root = store::root();
     let agent = release::agent();
     let mark = |ok: bool| if ok { "ok  " } else { "FAIL" };
-    println!("{} mu {VERSION}, {}", mark(platform::can_install()), platform::key());
+    println!("{} Toolsmu {VERSION}, {}", mark(true), platform::key());
     println!("{} folder {}", mark(std::fs::create_dir_all(&root).is_ok()), root.display());
     let site = agent.get(&format!("{}/{}", catalog::site(), catalog::LIST)).call().is_ok();
     println!("{} {}", mark(site), catalog::site());
