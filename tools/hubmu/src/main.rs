@@ -26,6 +26,7 @@ Commands:
   update [tool]...     Update the installed tools (all of them when none is named)
   remove <tool>...     Remove tools
   run <tool> [args]    Run a tool, and install it first when it is not installed (`mu <tool>` does the same)
+  web [app]            Open the website of Kancamu (or one of its apps) in the browser
   setup                Keep Hubmu on this computer: it starts with the system and runs in the background, so the web apps of Kancamu use their tools by themselves
   start                Start Hubmu in the background (when it is not running)
   stop                 Stop Hubmu in the background
@@ -40,7 +41,7 @@ Options:
   -h, --help           This text
   -V, --version        The version of mu
 
-Aliases: ls, add, upgrade, rm, uninstall, open
+Aliases: ls, add, upgrade, rm, uninstall, open, site
 
 Without `setup`, Hubmu is not kept on the computer: the command downloads it, runs it, and removes it.
 What it keeps (what is installed, and Hubmu itself after `setup`) is in the folder kancamu/hubmu of your home folder; set HUBMU_HOME to use another one.";
@@ -90,6 +91,7 @@ fn run(arguments: Vec<String>) -> Done {
         "update" | "upgrade" => update(rest, force),
         "remove" | "uninstall" | "rm" => each(rest, "remove", |_, tools, id| remove(tools, id)),
         "run" | "open" => launch(one(&rest[..rest.len().min(1)], "run")?, &rest[1..]),
+        "web" | "site" => web(rest.first().map(String::as_str)),
         "setup" => setup(&origins, rest.iter().any(|item| item == "--remove")),
         "serve" => serve::serve(&origins).map_err(Failure::Other),
         "start" => start(&origins),
@@ -119,6 +121,21 @@ fn split_options(arguments: &[String]) -> (Vec<String>, Vec<String>) {
     (words, origins)
 }
 
+fn web_address(site: &str, app: Option<&str>) -> Result<String, String> {
+    match app {
+        None => Ok(format!("{site}/")),
+        Some(name) if !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-') => Ok(format!("{site}/{}/", name.to_ascii_lowercase())),
+        Some(_) => Err("web takes the name of an app, such as steamu".to_string()),
+    }
+}
+
+fn web(app: Option<&str>) -> Done {
+    let address = web_address(&catalog::site(), app).map_err(Failure::Usage)?;
+    platform::open_address(&address)?;
+    println!("Opening {address}");
+    Ok(())
+}
+
 fn setup(origins: &[String], remove: bool) -> Done {
     if remove {
         if resident::remove()? {
@@ -131,7 +148,7 @@ fn setup(origins: &[String], remove: bool) -> Done {
     let done = resident::setup(origins)?;
     println!("Hubmu is running in the background on http://127.0.0.1:{}.", done.port);
     match done.path {
-        Ok(()) => println!("Open a new terminal and type `mu` (the folder of Hubmu is now in the PATH of your user)."),
+        Ok(()) => println!("Type `mu` here (when the command of the site ran) or in a new terminal: the folder of Hubmu is now in the PATH of your user."),
         Err(error) => println!("It is not in the PATH: {error}"),
     }
     match done.autostart {
@@ -261,7 +278,7 @@ fn info(id: &str) -> Done {
     match state.installed.get(&tool.id) {
         Some(installed) => {
             println!("Installed: {} ({})", installed.version, installed.kind);
-            if let Some(exe) = install::program_of(tool, installed) {
+            if let Some(exe) = install::program_of(installed) {
                 println!("Program:   {}", exe.display());
             }
         }
@@ -355,8 +372,8 @@ fn launch(id: &str, arguments: &[String]) -> Done {
     }
     let state: State = store::load();
     let installed = state.installed.get(&tool.id).ok_or_else(|| Failure::Other(format!("{} is not installed", tool.name)))?;
-    let code = install::launch(tool, installed, arguments)?;
-    if code == 0 { Ok(()) } else { std::process::exit(code) }
+    install::launch(installed, arguments)?;
+    Ok(())
 }
 
 fn doctor() -> Done {
@@ -371,4 +388,18 @@ fn doctor() -> Done {
     println!("{} api.github.com", mark(github));
     println!("{} the list of tools", mark(catalog::load(&agent).is_ok()));
     if site && github { Ok(()) } else { Err(Failure::Other("a connection failed".to_string())) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_website_or_one_app_of_it_is_opened() {
+        assert_eq!(web_address("https://kancamu.site", None).unwrap(), "https://kancamu.site/");
+        assert_eq!(web_address("https://kancamu.site", Some("Steamu")).unwrap(), "https://kancamu.site/steamu/");
+        assert!(web_address("https://kancamu.site", Some("../x")).is_err());
+        assert!(web_address("https://kancamu.site", Some("a b")).is_err());
+        assert!(web_address("https://kancamu.site", Some("")).is_err());
+    }
 }

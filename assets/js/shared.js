@@ -2,7 +2,7 @@ import { auth as authData, brand as brandData, cleanup as cleanupData, drive as 
 import { icons } from "../icons/icons.js";
 
 export const hubmu = hubmuData;
-export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage, desktop;
+export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage;
 
 {
     const style = document.createElement("style");
@@ -2333,16 +2333,6 @@ storage = {
     },
 };
 
-}
-
-{
-desktop = {
-    get available() {
-        return typeof window.__TAURI__?.core?.invoke === "function";
-    },
-    call: (command, args) => window.__TAURI__.core.invoke(command, args),
-    listen: (name, handler) => window.__TAURI__.event.listen(name, (event) => handler(event.payload)),
-};
 }
 
 {

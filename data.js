@@ -236,155 +236,10 @@ export default {
       "zh-CN": "GitHub 源代码",
       "ar-SA": "الشيفرة المصدرية على GitHub"
     },
-    "nativeInstall": {
-      "en-US": "Install the native app",
-      "zh-CN": "安装原生应用",
-      "ar-SA": "تثبيت التطبيق الأصلي"
-    },
-    "nativeUpdate": {
-      "en-US": "Update the native app",
-      "zh-CN": "更新原生应用",
-      "ar-SA": "تحديث التطبيق الأصلي"
-    },
-    "nativeOpen": {
-      "en-US": "Open the native app",
-      "zh-CN": "打开原生应用",
-      "ar-SA": "فتح التطبيق الأصلي"
-    },
-    "nativeRemove": {
-      "en-US": "Remove the native app",
-      "zh-CN": "移除原生应用",
-      "ar-SA": "إزالة التطبيق الأصلي"
-    },
-    "nativeInstalled": {
-      "en-US": "Installed version {version}",
-      "zh-CN": "已安装版本 {version}",
-      "ar-SA": "تم تثبيت الإصدار {version}"
-    },
-    "nativeCurrent": {
-      "en-US": "Version {version} is already the latest",
-      "zh-CN": "版本 {version} 已是最新",
-      "ar-SA": "الإصدار {version} هو الأحدث بالفعل"
-    },
-    "nativeRemoved": {
-      "en-US": "Removed",
-      "zh-CN": "已移除",
-      "ar-SA": "تمت الإزالة"
-    },
-    "nativeConfirmRemove": {
-      "en-US": "Remove the native app from this computer?",
-      "zh-CN": "从此电脑移除原生应用？",
-      "ar-SA": "هل تريد إزالة التطبيق الأصلي من هذا الكمبيوتر؟"
-    },
-    "nativeFailed": {
-      "en-US": "It failed: {message}",
-      "zh-CN": "失败：{message}",
-      "ar-SA": "فشل الأمر: {message}"
-    },
     "support.title": {
       "en-US": "Support",
       "zh-CN": "支持",
       "ar-SA": "ادعمنا"
-    },
-    "desktop.unavailable": {
-      "en-US": "The desktop app is not published yet. Try again later.",
-      "zh-CN": "桌面应用尚未发布，请稍后再试。",
-      "ar-SA": "لم يُنشر تطبيق سطح المكتب بعد. حاول لاحقًا."
-    },
-    "downloads.title": {
-      "en-US": "Downloads",
-      "zh-CN": "下载",
-      "ar-SA": "التنزيلات"
-    },
-    "downloads.loading": {
-      "en-US": "Loading…",
-      "zh-CN": "正在加载…",
-      "ar-SA": "جارٍ التحميل…"
-    },
-    "downloads.notPublished": {
-      "en-US": "Not published yet.",
-      "zh-CN": "尚未发布。",
-      "ar-SA": "لم يُنشر بعد."
-    },
-    "downloads.download": {
-      "en-US": "Download",
-      "zh-CN": "下载",
-      "ar-SA": "تنزيل"
-    },
-    "downloads.checksum": {
-      "en-US": "SHA-256",
-      "zh-CN": "SHA-256",
-      "ar-SA": "SHA-256"
-    },
-    "downloads.empty": {
-      "en-US": "No downloads yet. When you install an app or download a file, it shows up here.",
-      "zh-CN": "还没有下载。安装应用或下载文件时，会显示在这里。",
-      "ar-SA": "لا توجد تنزيلات بعد. عند تثبيت تطبيق أو تنزيل ملف سيظهر هنا."
-    },
-    "downloads.all": {
-      "en-US": "All downloads",
-      "zh-CN": "所有下载",
-      "ar-SA": "كل التنزيلات"
-    },
-    "downloads.cancel": {
-      "en-US": "Cancel",
-      "zh-CN": "取消",
-      "ar-SA": "إلغاء"
-    },
-    "downloads.remove": {
-      "en-US": "Remove from the list",
-      "zh-CN": "从列表中移除",
-      "ar-SA": "إزالة من القائمة"
-    },
-    "downloads.stage.resolving": {
-      "en-US": "Looking for the latest version…",
-      "zh-CN": "正在查找最新版本…",
-      "ar-SA": "جارٍ البحث عن أحدث إصدار…"
-    },
-    "downloads.stage.downloading": {
-      "en-US": "Downloading… {received} of {total} ({percent})",
-      "zh-CN": "正在下载… {received} / {total}（{percent}）",
-      "ar-SA": "جارٍ التنزيل… {received} من {total} ({percent})"
-    },
-    "downloads.stage.downloadingUnknown": {
-      "en-US": "Downloading… {received}",
-      "zh-CN": "正在下载… {received}",
-      "ar-SA": "جارٍ التنزيل… {received}"
-    },
-    "downloads.stage.installing": {
-      "en-US": "Installing…",
-      "zh-CN": "正在安装…",
-      "ar-SA": "جارٍ التثبيت…"
-    },
-    "downloads.done": {
-      "en-US": "Installed version {version}",
-      "zh-CN": "已安装 {version} 版",
-      "ar-SA": "تم تثبيت الإصدار {version}"
-    },
-    "downloads.current": {
-      "en-US": "Already up to date (version {version})",
-      "zh-CN": "已是最新（{version} 版）",
-      "ar-SA": "محدَّث بالفعل (الإصدار {version})"
-    },
-    "downloads.saved": {
-      "en-US": "Downloaded. Look in the Downloads folder of your computer.",
-      "zh-CN": "已下载。请在电脑的“下载”文件夹中查看。",
-      "ar-SA": "تم التنزيل. ابحث في مجلد التنزيلات في حاسوبك."
-    },
-    "downloads.failed": {
-      "en-US": "Did not work: {message}",
-      "zh-CN": "未成功：{message}",
-      "ar-SA": "لم ينجح: {message}"
-    },
-    "downloads.cancelled": {
-      "en-US": "Cancelled",
-      "zh-CN": "已取消",
-      "ar-SA": "تم الإلغاء"
-    },
-    "downloads.open": {
-      "en-US": "Open",
-      "zh-CN": "打开",
-      "ar-SA": "فتح"
     },
     "pin.title": {
       "en-US": "Pinned",
@@ -406,11 +261,6 @@ export default {
       "zh-CN": "取消固定",
       "ar-SA": "إلغاء التثبيت"
     },
-    "downloads.getFor": {
-      "en-US": "Download for {system}",
-      "zh-CN": "下载 {system} 版",
-      "ar-SA": "تنزيل لنظام {system}"
-    },
     "home": {
       "en-US": "Home",
       "zh-CN": "主页",
@@ -420,6 +270,16 @@ export default {
       "en-US": "The pins could not be synced: {message}",
       "zh-CN": "无法同步固定项：{message}",
       "ar-SA": "تعذّرت مزامنة العناصر المثبّتة: {message}"
+    },
+    "hubmu.title": {
+      "en-US": "Install Hubmu",
+      "zh-CN": "安装 Hubmu",
+      "ar-SA": "تثبيت Hubmu"
+    },
+    "hubmu.text": {
+      "en-US": "Paste the command in a terminal to install Hubmu. It runs by itself.",
+      "zh-CN": "把命令粘贴到终端以安装 Hubmu。它会自动运行。",
+      "ar-SA": "الصق الأمر في الطرفية لتثبيت Hubmu. يعمل تلقائيًا."
     }
   },
   "tagColors": {
@@ -1138,32 +998,6 @@ export default {
       "alternatives": []
     },
     {
-      "id": "kancamu-desktop",
-      "name": {
-        "en-US": "{brand} Desktop"
-      },
-      "description": {
-        "en-US": "Kancamu as a program for your computer, with apps you can install.",
-        "zh-CN": "Kancamu 电脑版程序，可安装其中的应用。",
-        "ar-SA": "Kancamu كبرنامج لحاسوبك، مع تطبيقات يمكنك تثبيتها."
-      },
-      "highlight": {
-        "en-US": "{highlight}"
-      },
-      "publisher": "{brand}",
-      "url": "./?page=downloads",
-      "icon": "favicon.png",
-      "color": "#1782db",
-      "tags": [
-        "official",
-        "tools",
-        "installable"
-      ],
-      "alternatives": [],
-      "page": "downloads",
-      "pinned": true
-    },
-    {
       "id": "deckcraft",
       "name": {
         "en-US": "DeckCraft"
@@ -1638,92 +1472,6 @@ export default {
           }
         }
       ]
-    },
-    "downloads": {
-      "landing": {
-        "project": "kancamu-desktop",
-        "features": [
-          {
-            "icon": "grid",
-            "title": {
-              "en-US": "Its own window",
-              "zh-CN": "独立窗口",
-              "ar-SA": "نافذة خاصة"
-            },
-            "text": {
-              "en-US": "Kancamu with its tabs, in a window of its own, away from the other tabs of your browser.",
-              "zh-CN": "带标签页的 Kancamu 在独立窗口中运行，不与浏览器的其他标签页混在一起。",
-              "ar-SA": "Kancamu بعلامات تبويبه في نافذة خاصة بعيدًا عن بقية علامات المتصفح."
-            }
-          },
-          {
-            "icon": "download",
-            "title": {
-              "en-US": "Installs native apps",
-              "zh-CN": "安装原生应用",
-              "ar-SA": "يثبّت التطبيقات الأصلية"
-            },
-            "text": {
-              "en-US": "Install ArtCraft apps such as EffectCraft with one click, and watch the progress in the list of downloads.",
-              "zh-CN": "一键安装 EffectCraft 等 ArtCraft 应用，并在下载列表中查看进度。",
-              "ar-SA": "ثبّت تطبيقات ArtCraft مثل EffectCraft بنقرة واحدة وتابع التقدم في قائمة التنزيلات."
-            }
-          },
-          {
-            "icon": "hard-drive",
-            "title": {
-              "en-US": "Works offline",
-              "zh-CN": "可离线使用",
-              "ar-SA": "يعمل دون إنترنت"
-            },
-            "text": {
-              "en-US": "After one visit, the apps and tools that need no server open without internet.",
-              "zh-CN": "访问一次后，无需服务器的应用和工具可在没有网络时打开。",
-              "ar-SA": "بعد زيارة واحدة تُفتح التطبيقات والأدوات التي لا تحتاج إلى خادم دون إنترنت."
-            }
-          },
-          {
-            "icon": "github",
-            "title": {
-              "en-US": "Open source",
-              "zh-CN": "开源",
-              "ar-SA": "مفتوح المصدر"
-            },
-            "text": {
-              "en-US": "The code is public, and every file has a SHA-256 that you can check.",
-              "zh-CN": "代码公开，每个文件都有可核对的 SHA-256。",
-              "ar-SA": "الشيفرة علنية ولكل ملف قيمة SHA-256 يمكنك التحقق منها."
-            }
-          }
-        ],
-        "files": {
-          "heading": {
-            "en-US": "All files",
-            "zh-CN": "所有文件",
-            "ar-SA": "كل الملفات"
-          },
-          "text": {
-            "en-US": "The website in a window of its own. It can also install the native ArtCraft apps. Windows may warn about it because the program is not signed yet: choose More info, then Run anyway.",
-            "zh-CN": "在独立窗口中打开的网站，还可以安装原生的 ArtCraft 应用。由于程序尚未签名，Windows 可能会发出警告：请选择“更多信息”，然后选择“仍要运行”。",
-            "ar-SA": "الموقع في نافذة خاصة به، ويمكنه أيضًا تثبيت تطبيقات ArtCraft الأصلية. قد يحذّرك Windows لأن البرنامج غير موقَّع بعد: اختر مزيدًا من المعلومات ثم التشغيل على أي حال."
-          },
-          "latest": "tools/desktop/latest.txt"
-        }
-      },
-      "sections": [
-        {
-          "heading": {
-            "en-US": "Check a download",
-            "zh-CN": "核对下载的文件",
-            "ar-SA": "التحقق من ملف منزَّل"
-          },
-          "text": {
-            "en-US": "Each file has a SHA-256. Check yours with Get-FileHash (Windows) or sha256sum (Linux and macOS): the result must be the same as the one shown here.",
-            "zh-CN": "每个文件都有 SHA-256。可用 Get-FileHash（Windows）或 sha256sum（Linux 和 macOS）核对：结果必须与这里显示的一致。",
-            "ar-SA": "لكل ملف قيمة SHA-256. تحقق من ملفك باستخدام Get-FileHash (Windows) أو sha256sum (Linux وmacOS): يجب أن تطابق النتيجة القيمة المعروضة هنا."
-          }
-        }
-      ]
     }
   },
   "support": {
@@ -1847,11 +1595,6 @@ export default {
         64,
         16
       ],
-      "kancamu-desktop": [
-        32,
-        64,
-        16
-      ],
       "steamu": [
         80,
         0,
@@ -1903,14 +1646,6 @@ export default {
         48
       ]
     }
-  },
-  "downloadSystems": {
-    "windows-x64": "Windows (x64)",
-    "windows-arm64": "Windows (ARM64)",
-    "linux-x64": "Linux (x64)",
-    "linux-arm64": "Linux (ARM64)",
-    "macos-x64": "macOS (Intel)",
-    "macos-arm64": "macOS (Apple silicon)"
   },
   "nativeService": {
     "pingMs": 1500,

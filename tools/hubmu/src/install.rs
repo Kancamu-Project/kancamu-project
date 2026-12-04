@@ -16,30 +16,6 @@ const MAX_FILE: u64 = 4 * 1024 * 1024 * 1024;
 
 pub type Progress<'a> = &'a dyn Fn(u64, u64);
 
-pub fn expand(text: &str) -> String {
-    let mut out = String::new();
-    let mut rest = text;
-    while let Some(start) = rest.find('%') {
-        out.push_str(&rest[..start]);
-        let after = &rest[start + 1..];
-        match after.find('%') {
-            Some(end) => {
-                match std::env::var(&after[..end]) {
-                    Ok(value) => out.push_str(&value),
-                    Err(_) => out.push_str(&rest[start..start + end + 2]),
-                }
-                rest = &after[end + 1..];
-            }
-            None => {
-                out.push_str(&rest[start..]);
-                rest = "";
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
 pub fn install(tool: &Tool, release: &Release, previous: Option<&Installed>, progress: Progress) -> Result<Installed, String> {
     if !platform::can_install() {
         return Err("Installing works on Windows only for now".to_string());
@@ -56,7 +32,6 @@ pub fn install(tool: &Tool, release: &Release, previous: Option<&Installed>, pro
     let installed = match kind {
         Kind::Portable => install_portable(tool, &version, &file),
         Kind::Msi => install_msi(tool, &version, &file),
-        Kind::Installer => install_installer(tool, &version, &file),
         Kind::Program => install_program(tool, &version, &file, &asset.name),
     };
     if kind != Kind::Msi {
@@ -84,30 +59,22 @@ pub fn uninstall(tool: &Tool, installed: &Installed) -> Result<(), String> {
             let package = installed.package.as_deref().ok_or("The installer file is gone, remove it from Apps in Windows")?;
             run_wait("msiexec", &["/x", package, "/passive", "/norestart"])
         }
-        Some(Kind::Installer) => {
-            let path = tool.uninstall.as_deref().map(expand).filter(|path| Path::new(path).exists()).ok_or("The uninstaller was not found, remove it from Apps in Windows")?;
-            run_wait(&path, &[])
-        }
         None => Err("Unknown kind of installation".to_string()),
     }
 }
 
-pub fn program_of(tool: &Tool, installed: &Installed) -> Option<PathBuf> {
-    let from_list = tool.exe.as_deref().map(expand).map(PathBuf::from);
-    installed.exe.as_deref().map(PathBuf::from).filter(|path| path.exists()).or(from_list.filter(|path| path.exists()))
+pub fn program_of(installed: &Installed) -> Option<PathBuf> {
+    installed.exe.as_deref().map(PathBuf::from).filter(|path| path.exists())
 }
 
-pub fn launch(tool: &Tool, installed: &Installed, arguments: &[String]) -> Result<i32, String> {
-    let exe = program_of(tool, installed).ok_or("The program was not found, install it again")?;
+pub fn launch(installed: &Installed, arguments: &[String]) -> Result<(), String> {
+    let exe = program_of(installed).ok_or("The program was not found, install it again")?;
     let mut command = Command::new(&exe);
     command.args(arguments);
     if let Some(dir) = exe.parent() {
         command.current_dir(dir);
     }
-    if tool.terminal {
-        return command.status().map(|status| status.code().unwrap_or(1)).map_err(|error| error.to_string());
-    }
-    command.spawn().map(|_| 0).map_err(|error| error.to_string())
+    command.spawn().map(|_| ()).map_err(|error| error.to_string())
 }
 
 fn safe_file_name(name: &str) -> String {
@@ -186,12 +153,6 @@ fn install_program(tool: &Tool, version: &str, file: &Path, name: &str) -> Resul
     let exe = target.join(safe_file_name(name));
     fs::copy(file, &exe).map_err(|error| error.to_string())?;
     Ok(Installed { version: version.to_string(), kind: Kind::Program.label().to_string(), dir: Some(path_text(&target)), exe: Some(path_text(&exe)), package: None })
-}
-
-fn install_installer(tool: &Tool, version: &str, file: &Path) -> Result<Installed, String> {
-    run_wait(&path_text(file), &[])?;
-    let exe = tool.exe.as_deref().map(expand);
-    Ok(Installed { version: version.to_string(), kind: Kind::Installer.label().to_string(), dir: None, exe, package: None })
 }
 
 fn install_msi(tool: &Tool, version: &str, file: &Path) -> Result<Installed, String> {
@@ -286,7 +247,7 @@ mod tests {
     }
 
     fn tool(id: &str, name: &str) -> Tool {
-        Tool { id: id.into(), name: name.into(), description: String::new(), github: Some(format!("o/{id}")), latest: None, kind: None, exe: None, uninstall: None, terminal: false, service: None }
+        Tool { id: id.into(), name: name.into(), description: String::new(), github: Some(format!("o/{id}")), latest: None, service: None }
     }
 
     #[test]
@@ -331,13 +292,5 @@ mod tests {
         fs::write(dir.join("bin").join("PhotoCraft.exe"), b"1").unwrap();
         fs::write(dir.join("helper.exe"), b"larger helper file").unwrap();
         assert_eq!(find_exe(&dir, &tool("photocraft", "PhotoCraft")).unwrap().file_name().unwrap(), "PhotoCraft.exe");
-    }
-
-    #[test]
-    fn variables_of_the_system_are_expanded_and_unknown_ones_are_kept() {
-        unsafe { std::env::set_var("MU_TEST_FOLDER", "C:/x") };
-        assert_eq!(expand("%MU_TEST_FOLDER%/a.exe"), "C:/x/a.exe");
-        assert_eq!(expand("%MU_NOT_SET_AT_ALL%/a"), "%MU_NOT_SET_AT_ALL%/a");
-        assert_eq!(expand("100%"), "100%");
     }
 }

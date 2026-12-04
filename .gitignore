@@ -13,7 +13,7 @@ muos/_references/
 .env.*
 *.secret
 
-# Keys and certificates: the signing of the desktop app and of its updates, and any private key
+# Keys and certificates: any private key
 *.pem
 *.key
 *.pfx
@@ -21,9 +21,8 @@ muos/_references/
 *.keystore
 *.jks
 
-# Build output and local state of the desktop app and of the auth worker
+# Build output and local state of the programs and of the auth worker
 target/
-tools/desktop/gen/
 .wrangler/
 
 # Originals of the images of the splash, which only tools/scripts/sprites.mjs reads

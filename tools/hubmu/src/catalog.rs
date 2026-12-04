@@ -27,11 +27,6 @@ pub struct Tool {
     pub description: String,
     pub github: Option<String>,
     pub latest: Option<String>,
-    pub kind: Option<String>,
-    pub exe: Option<String>,
-    pub uninstall: Option<String>,
-    #[serde(default)]
-    pub terminal: bool,
     pub service: Option<Service>,
 }
 

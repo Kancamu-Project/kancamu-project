@@ -1,5 +1,5 @@
 .hidden { display: none !important; }
-:root[dir="rtl"] :is(.icon-arrow-left, .icon-arrow-right, .icon-chevron-right) { transform: scaleX(-1); }
+:root[dir="rtl"] .icon-chevron-right { transform: scaleX(-1); }
 body.page { gap: var(--gap-small); }
 .main { flex-direction: row; overflow: hidden; padding: 0; gap: var(--gap-small); }
 

@@ -131,7 +131,6 @@ step("previews", "the preview cards: the apps that changed, the website, and the
   console.log(`  .github/social-preview.png (the repository): ${status(".github/social-preview.png")}`);
 });
 
-const desktop = at("tools/desktop");
 const system = () => `${{ win32: "windows", darwin: "macos" }[process.platform] ?? "linux"}-${process.arch === "arm64" ? "arm64" : "x64"}`;
 const sourcesOf = (folder, folders, names) => {
   const files = [];
@@ -175,33 +174,6 @@ const cargoToolchain = () => {
   const toolchains = spawnSync("rustup", ["toolchain", "list"], { encoding: "utf8" }).stdout ?? "";
   return process.platform === "win32" && toolchains.includes("stable-x86_64-pc-windows-msvc") ? ["+stable-x86_64-pc-windows-msvc"] : [];
 };
-
-step("desktop", "the desktop app: the program, its checksum, and latest.txt", async () => {
-  const crate = /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(desktop, "Cargo.toml"), "utf8"))[1];
-  const config = /"version"\s*:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(desktop, "tauri.conf.json"), "utf8"))[1];
-  if (crate !== config) throw new Error(`Cargo.toml says ${crate} but tauri.conf.json says ${config}`);
-  const key = system();
-  const extension = process.platform === "win32" ? ".exe" : "";
-  const installer = process.platform === "win32";
-  const name = installer ? `Kancamu-${key}-setup.exe` : `desktop-${key}${extension}`;
-  const target = path.join(desktop, "bin", name);
-  const latest = readLatest(desktop);
-  const source = sourcesOf(desktop, ["src", "capabilities", "permissions", "icons"], ["Cargo.toml", "Cargo.lock", "build.rs", "tauri.conf.json"]);
-  if (!force && latest.version === crate && latest.sources.get(key) === source && fs.existsSync(target)) return console.log(`  nothing changed in the app since version ${crate}: the program is kept`);
-
-  const cargo = cargoToolchain();
-  run("cargo", [...cargo, "test", "--locked"], { cwd: desktop });
-  if (installer) run("cargo", [...cargo, "tauri", "build", "--bundles", "nsis"], { cwd: desktop });
-  else run("cargo", [...cargo, "build", "--release", "--locked"], { cwd: desktop });
-  const built = installer ? path.join(desktop, "target", "release", "bundle", "nsis", `Kancamu_${crate}_x64-setup.exe`) : path.join(desktop, "target", "release", `desktop${extension}`);
-  if (!fs.existsSync(built)) throw new Error(`the program is not at ${built}`);
-  fs.mkdirSync(path.join(desktop, "bin"), { recursive: true });
-  fs.copyFileSync(built, target);
-  const digest = sha256(fs.readFileSync(target));
-
-  writeLatest(desktop, crate, latest, key, name, digest, source);
-  console.log(`  ${name}: ${(fs.statSync(target).size / 1048576).toFixed(1)} MB, SHA-256 ${digest.slice(0, 16)}…`);
-});
 
 const programs = [
   { id: "hubmu", folder: "tools/hubmu", title: "Hubmu (the command mu)" },
@@ -276,7 +248,7 @@ const chosen = steps.filter((item) => (!only.length || only.includes(item.name))
 if (flag("help") || flag("list")) {
   console.log("node tools/scripts/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
   for (const item of steps) console.log(`  ${item.name.padEnd(9)} ${item.title}`);
-  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build the desktop app and Hubmu again even if nothing in them changed");
+  console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build Hubmu again even if nothing in them changed");
   process.exit(0);
 }
 

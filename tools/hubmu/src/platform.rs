@@ -12,7 +12,6 @@ pub enum Arch {
 pub enum Kind {
     Portable,
     Msi,
-    Installer,
     Program,
 }
 
@@ -21,13 +20,12 @@ impl Kind {
         match self {
             Self::Portable => "portable",
             Self::Msi => "msi",
-            Self::Installer => "installer",
             Self::Program => "program",
         }
     }
 
     pub fn from_label(label: &str) -> Option<Self> {
-        [Self::Portable, Self::Msi, Self::Installer, Self::Program].into_iter().find(|kind| kind.label() == label)
+        [Self::Portable, Self::Msi, Self::Program].into_iter().find(|kind| kind.label() == label)
     }
 }
 
@@ -123,6 +121,20 @@ pub fn spawn_detached(exe: &std::path::Path, arguments: &[String]) -> Result<(),
     std::process::Command::new(exe).args(arguments).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map(|_| ()).map_err(|error| error.to_string())
 }
 
+pub fn open_address(address: &str) -> Result<(), String> {
+    let mut command = if cfg!(windows) {
+        let mut command = std::process::Command::new("rundll32");
+        command.args(["url.dll,FileProtocolHandler", address]);
+        command
+    } else {
+        let mut command = std::process::Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" });
+        command.arg(address);
+        command
+    };
+    command.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    command.spawn().map(|_| ()).map_err(|error| error.to_string())
+}
+
 pub fn can_install() -> bool {
     cfg!(target_os = "windows")
 }
@@ -182,8 +194,7 @@ pub fn pick<'a>(tool: &Tool, release: &'a Release) -> Option<(&'a Asset, Kind)> 
     if tool.github.is_some() {
         return pick_github(&release.assets, &tool.id, current_arch());
     }
-    let kind = Kind::from_label(tool.kind.as_deref().unwrap_or("program")).filter(|kind| matches!(kind, Kind::Installer | Kind::Program))?;
-    release.assets.first().map(|asset| (asset, kind))
+    release.assets.first().map(|asset| (asset, Kind::Program))
 }
 
 #[cfg(test)]
@@ -231,11 +242,9 @@ mod tests {
     }
 
     #[test]
-    fn the_kind_of_a_file_of_the_site_comes_from_the_list() {
-        let tool = |kind: &str| Tool { id: "a".into(), name: "A".into(), description: String::new(), github: None, latest: Some("x".into()), kind: Some(kind.into()), exe: None, uninstall: None, terminal: false, service: None };
+    fn a_file_of_the_site_is_a_program() {
+        let tool = Tool { id: "a".into(), name: "A".into(), description: String::new(), github: None, latest: Some("x".into()), service: None };
         let release = Release { version: "1.0.0".into(), assets: assets(&["a.exe"]) };
-        assert_eq!(pick(&tool("installer"), &release).unwrap().1, Kind::Installer);
-        assert_eq!(pick(&tool("program"), &release).unwrap().1, Kind::Program);
-        assert!(pick(&tool("msi"), &release).is_none());
+        assert_eq!(pick(&tool, &release).unwrap().1, Kind::Program);
     }
 }

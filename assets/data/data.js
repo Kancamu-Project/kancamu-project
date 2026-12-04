@@ -234,10 +234,7 @@ export const offline = {
   "hosts": [
     "https://cdn.jsdelivr.net"
   ],
-  "skip": [
-    "/tools/desktop/bin/",
-    "/latest.txt"
-  ],
+  "skip": [],
   "shell": [
     "./",
     "app.js",

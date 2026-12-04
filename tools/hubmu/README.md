@@ -1,6 +1,6 @@
 # Hubmu
 
-Hubmu is the program of Kancamu that installs, updates, and runs its tools from a terminal (the command is `mu`), and keeps the tools that the web apps use (steamu tools, muai tools) running in the background. A Rust program of its own (`hubmu.exe`; after `setup` its copy is `mu.exe`), separate from the desktop app. Without `setup` it is not kept on the computer: the command downloads it, runs it, and removes it.
+Hubmu is the program of Kancamu that installs, updates, and runs its tools from a terminal (the command is `mu`), and keeps the tools that the web apps use (steamu tools, muai tools) running in the background. A Rust program of its own (`hubmu.exe`; after `setup` its copy is `mu.exe`). Without `setup` it is not kept on the computer: the command downloads it, runs it, and removes it.
 
 ## Run it (one command)
 
@@ -36,6 +36,7 @@ The web apps of Kancamu use the tools through it: `/<tool>/...` (for example `/s
 | `mu install <tool>...` | Downloads, checks the SHA-256, and installs (`--force` installs again) |
 | `mu update [tool]...` | Updates the named tools, or all the installed ones |
 | `mu remove <tool>...` | Removes tools |
+| `mu web [app]` | Opens the website of Kancamu, or one of its apps, in the browser |
 | `mu run <tool> [args]` | Runs a tool, and installs it first when it is not installed; `mu <tool>` does the same |
 | `mu setup` | Keeps Hubmu on the computer, starts it with the system, and runs it in the background (`--remove` undoes it) |
 | `mu start`, `mu stop`, `mu status` | Start it, stop it, or show whether it runs, on which port, and its tools |
@@ -49,9 +50,9 @@ The exit code is 0 when it worked, 1 when something failed, and 2 for a command 
 The tools are in `tools.json` (read from kancamu.site at every command, and kept in the folder of Hubmu for when there is no network). Each has an `id`, a `name`, and one source:
 
 - `github`: the repository of its releases (the native ArtCraft apps). Hubmu takes the newest release that is not a draft, picks the build for this computer (the portable zip when there is one, because it needs no administrator, else the MSI), and needs the SHA-256 that the release publishes (the digest of GitHub or `SHA256SUMS.txt`).
-- `latest`: the path, on the site, of a `latest.txt` (Kancamu Desktop). Its lines are `version <number>` and `<system> <sha256> <address>`; the address must belong to the site.
+- `latest`: the path, on the site, of a `latest.txt` (steamu tools and muai tools). Its lines are `version <number>` and `<system> <sha256> <address>`; the address must belong to the site.
 
-The fields that tell what a tool is: `service` (the tool is a program that web apps use through Hubmu: `portArgument` and `originArgument` are the options that give it a port and an allowed origin, and `arguments` more options), `kind` (`installer`: a program that Hubmu runs and waits for, as Kancamu Desktop; `program`: a file that Hubmu keeps and runs), `terminal` (the tool runs in the terminal, so `mu run` waits for it), `exe` and `uninstall` (where an installer puts the program and its uninstaller; `%NAME%` is a variable of the system).
+The field that tells what a tool is: `service` (the tool is a program that web apps use through Hubmu: `portArgument` and `originArgument` are the options that give it a port and an allowed origin, and `arguments` more options). A tool with a `latest` is a program that Hubmu keeps and runs; a tool with a `github` is a native app (a portable zip, or an MSI).
 
 The files of a tool are in `C:\Users\<you>\kancamu\hubmu\apps\<id>\<version>\`, and what is installed is in `state.json`. A file is installed only after its SHA-256 is the one that was published, and only when its address belongs to the repository of the tool or to the site.
 

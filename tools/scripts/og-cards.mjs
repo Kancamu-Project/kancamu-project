@@ -12,7 +12,7 @@ const chrome = process.env.CHROME || "C:/Program Files/Google/Chrome/Application
 const data = (await import(pathToFileURL(path.join(root, "data.js")).href)).default;
 const only = process.argv[2];
 
-const projects = data.projects.filter((project) => project.publisher === "{brand}" && !project.page && (!only || project.id === only));
+const projects = data.projects.filter((project) => project.publisher === "{brand}" && (!only || project.id === only));
 if (!projects.length) throw new Error(only ? `no app with the id ${only}` : "no apps");
 
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };

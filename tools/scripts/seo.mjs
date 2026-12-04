@@ -10,7 +10,7 @@ const { brand } = await import(pathToFileURL(path.join(root, "assets/data/data.j
 const fill = (text) => text.replaceAll("{highlight}", brand.highlight).replaceAll("{brand}", brand.name);
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const own = data.projects.filter((project) => project.publisher === "{brand}" && !project.page);
+const own = data.projects.filter((project) => project.publisher === "{brand}");
 const folderOf = (project) => project.url.replace(/^\.\/?|\/$/g, "");
 const addressOf = (project) => `${site}${folderOf(project)}${folderOf(project) ? "/" : ""}`;
 const kindOf = (project) => (project.tags.includes("design") ? "DesignApplication" : project.tags.includes("education") ? "EducationalApplication" : project.tags.includes("social") ? "SocialNetworkingApplication" : "UtilitiesApplication");

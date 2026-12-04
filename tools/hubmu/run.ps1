@@ -7,7 +7,14 @@ function Invoke-Hubmu {
     $folder = Join-Path $temporary ("hubmu-" + [guid]::NewGuid().ToString("N"))
     $exe = Join-Path $folder "hubmu.exe"
     $root = if ($env:HUBMU_HOME) { $env:HUBMU_HOME } else { Join-Path (Join-Path $env:USERPROFILE "kancamu") "hubmu" }
-    $resident = Join-Path (Join-Path $root "bin") "mu.exe"
+    $binFolder = Join-Path $root "bin"
+    $resident = Join-Path $binFolder "mu.exe"
+
+    function Update-Path([string[]]$words) {
+        if ($LASTEXITCODE -ne 0 -or $words[0] -ne "setup") { return }
+        $others = @($env:Path -split ";" | Where-Object { $_ -and $_.TrimEnd("\") -ne $binFolder })
+        $env:Path = if ($words -contains "--remove") { $others -join ";" } else { ($others + $binFolder) -join ";" }
+    }
 
     function Get-Sha256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
 
@@ -21,6 +28,7 @@ function Invoke-Hubmu {
                 $program = $exe
             }
             & $program @words
+            Update-Path $words
             return
         }
 
@@ -51,6 +59,7 @@ function Invoke-Hubmu {
 
         [string[]]$words = if ($args.Count) { $args } else { "setup" }
         & $exe @words
+        Update-Path $words
     } catch {
         Write-Host "hubmu: $($_.Exception.Message)" -ForegroundColor Red
     } finally {

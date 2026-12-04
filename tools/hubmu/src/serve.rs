@@ -181,7 +181,7 @@ impl Shared {
         }
         let state = store::load();
         let installed = state.installed.get(&tool.id).ok_or("it is not installed")?;
-        let exe = install::program_of(tool, installed).ok_or("the program was not found, install it again")?;
+        let exe = install::program_of(installed).ok_or("the program was not found, install it again")?;
         let port = free_port()?;
         let mut command = Command::new(&exe);
         command.arg(&service.port_argument).arg(port.to_string());
@@ -324,14 +324,14 @@ fn handle(shared: &Shared, mut request: Request) {
         }
         [first, id] if *first == RUN && method == Method::Post => {
             let tools = shared.tools();
-            let Some(tool) = catalog::find(&tools, id).filter(|tool| tool.service.is_none() && !tool.terminal) else {
+            let Some(tool) = catalog::find(&tools, id).filter(|tool| tool.service.is_none()) else {
                 return answer(request, 404, json!({ "error": "no such app" }), allowed);
             };
             let state = store::load();
             let Some(installed) = state.installed.get(&tool.id) else {
                 return answer(request, 409, json!({ "error": "it is not installed" }), allowed);
             };
-            match install::launch(tool, installed, &[]) {
+            match install::launch(installed, &[]) {
                 Ok(_) => answer(request, 200, json!({ "id": tool.id, "started": true }), allowed),
                 Err(message) => answer(request, 502, json!({ "error": message }), allowed),
             }

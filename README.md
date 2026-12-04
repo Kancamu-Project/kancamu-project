@@ -47,7 +47,7 @@ Plain HTML, CSS, and JavaScript. No framework, no build step, no special server.
 
 The directory also lists TraceDraw, an open source vector editor from another publisher. TraceDraw is an outside site, so it is only linked.
 
-Offline: `sw.js` is a service worker (registered by `assets/js/shared.js`, only in a secure context: https or localhost). The first time a page opens, the page tells it which files it loaded, and it keeps them in the cache `offline.cache`; after that it tries the network first and answers from the cache when there is none, so the site and the desktop app (a window of the same site) open without internet after one visit. What needs a server (Guyonmu, the sign-in, installs, models downloaded from other hosts) still needs internet. Its settings are the `offline` object of `assets/data/data.js`.
+Offline: `sw.js` is a service worker (registered by `assets/js/shared.js`, only in a secure context: https or localhost). The first time a page opens, the page tells it which files it loaded, and it keeps them in the cache `offline.cache`; after that it tries the network first and answers from the cache when there is none, so the site opens without internet after one visit. What needs a server (Guyonmu, the sign-in, installs, models downloaded from other hosts) still needs internet. Its settings are the `offline` object of `assets/data/data.js`.
 
 ## Folder structure
 
@@ -67,7 +67,7 @@ assets/          Shared assets, in folders
   images/        The images that are content of the site (the splash screen): WebP, compressed, with the original beside each as <name>_raw; splash.webp and icons.png are the sprites (see tools/scripts/sprites.mjs), the single files stay
   icons/         icons.js: every SVG icon of the apps, in one file (universal names); shared.js makes a variable --icon-<name> of each
 favicon.png      Site icon
-tools/    What helps to make the project: scripts/og-cards.mjs makes the preview.png of the main website and of every app from their cards (node tools/scripts/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; the tool of a web app is in the folder `tools` of that app (`muai/tools` is muai tools, which lets muAI work with the files of one folder of your PC; `steamu/tools` is steamu tools, which gives Steamu the data of the Steam store; `guyonmu/tools` is the server of Guyonmu; `youmu/tools` is the sign-in worker), and the terminal script of a tool is the file `run` in the root of its project (`steamu/run.ps1`, `muai/run.ps1`, `muai/run.sh`, `tools/hubmu/run.ps1`): one command in a terminal downloads and runs the program, and the app connects by itself (see their READMEs); `.github/workflows/muai-release.yml` builds muai for every system; scripts/sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node tools/scripts/sprites.mjs); scripts/seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node tools/scripts/seo.mjs); scripts/repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node tools/scripts/repo-card.mjs); extmu/ is the browser extension Extmu, which records the network activity of a tab and saves it as HAR, JSON, or CSV (see its README; scripts/extmu-sync.mjs copies the shared look into it); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (Hubmu)); desktop/ is the website in its own window (Tauri, Rust), which can install the native ArtCraft apps (see Desktop app); scripts/camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node tools/scripts/camu-pixel-pets.mjs); scripts/prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the desktop app (see Before a commit); the sign-in with GitHub (a Cloudflare Worker that keeps the client secret a static site cannot keep, `youmu/tools/`) and the server of Guyonmu (a Cloudflare Worker with a D1 database, `guyonmu/tools/`) are the tools of their apps (see their READMEs)
+tools/    What helps to make the project: scripts/og-cards.mjs makes the preview.png of the main website and of every app from their cards (node tools/scripts/og-cards.mjs); the cards are shown all at once in the section Previews of Assetmu, where each can be saved as an image; the tool of a web app is in the folder `tools` of that app (`muai/tools` is muai tools, which lets muAI work with the files of one folder of your PC; `steamu/tools` is steamu tools, which gives Steamu the data of the Steam store; `guyonmu/tools` is the server of Guyonmu; `youmu/tools` is the sign-in worker), and the terminal script of a tool is the file `run` in the root of its project (`steamu/run.ps1`, `muai/run.ps1`, `muai/run.sh`, `tools/hubmu/run.ps1`): one command in a terminal downloads and runs the program, and the app connects by itself (see their READMEs); `.github/workflows/muai-release.yml` builds muai for every system; scripts/sprites.mjs makes the sprites (the images of the splash screen in one square file, assets/images/splash.webp, and the icons of all the apps (16 px for the pixel icons, at most 48 px for the others) in one, assets/images/icons.webp; node tools/scripts/sprites.mjs); scripts/seo.mjs makes sitemap.xml, robots.txt, and the title, the canonical address, the structured data, and the noscript text of every page (node tools/scripts/seo.mjs); scripts/repo-card.mjs makes the image of the repository for social networks (.github/social-preview.png, 1280x640; node tools/scripts/repo-card.mjs); extmu/ is the browser extension Extmu, which records the network activity of a tab and saves it as HAR, JSON, or CSV (see its README; scripts/extmu-sync.mjs copies the shared look into it); mu/ is the command line of Kancamu (install and update the tools from a terminal, see Command line (Hubmu)); scripts/camu-pixel-pets.mjs draws the pixel sprites and the preset Pixel pets of Camu (node tools/scripts/camu-pixel-pets.mjs); scripts/prepare.mjs makes everything before a commit: it checks, makes the sprites, the cards, and the files for the search engines, and builds the programs (see Before a commit); the sign-in with GitHub (a Cloudflare Worker that keeps the client secret a static site cannot keep, `youmu/tools/`) and the server of Guyonmu (a Cloudflare Worker with a D1 database, `guyonmu/tools/`) are the tools of their apps (see their READMEs)
 preview.png      Open Graph image (1200x630): the card of the main website, which is its splash screen (node tools/scripts/og-cards.mjs kancamu), made again when the splash changes, with the number after ?v= raised in the og:image of index.html
 RULES.md         Project rules
 assetmu/         Assetmu: shows every asset (colours, icons, fonts, sizes, files) and the colour and icon of each app
@@ -104,7 +104,7 @@ Styles are split in two. `assets/css/shared.css` is loaded by every app except m
 Colours have two layers in `assets/css/shared.css`. The first is a palette of six colours named after the colour itself: `--black` and `--white` for backgrounds and text, and `--red`, `--yellow`, `--blue`, and `--green` for highlights; there is no gray in the palette. The second is roles (`--bg`, `--bg-1`, `--border`, `--fg`, `--danger`, `--ok`, ...), which are derived from the palette with `color-mix` and change between the dark and light theme. Each theme has two grays, mixes of white and black: `--neutral` for secondary text, and `--neutral-soft` for lines and the second background. Components use role names, or colour names for colours that never change.
 
 In `data.js`, a project's highlight colour (`"color"`) is a palette name such as `"blue"` for projects made here. Projects from other publishers (ArtCraft, TraceDraw) may keep their own colour as hex, for example `"#a78bfa"`.
-The tag `installable` (blue) is on the projects that can be installed on the computer (the native apps of ArtCraft, with the download button, and Kancamu Desktop).
+The tag `installable` (blue) is on the projects that can be installed on the computer (the native apps of ArtCraft, with the download button).
 The tag `beta` (red) is on the projects that are not mature yet: what is new, or what has not been tried enough in real conditions (today Steamu, Camu, and Guyonmu); it is taken away when the project is ready.
 A tag can have a colour in `tagColors` of `data.js` (a palette name, such as `"blue"`): its filter button and its tags take it, and no CSS names a tag.
 
@@ -114,44 +114,19 @@ Every app supports English, Chinese, and Arabic (right to left). All its texts l
 
 Icons live in one place, `assets/icons/`, and are used as CSS masks so their colour follows the text. File names are universal (`close`, `plus`, `trash`), not specific to a project. Only muOS has icons of its own.
 
-## Desktop app
-
-`tools/desktop/` is a small Tauri app (Rust) that opens https://kancamu.site in a window. The website knows it runs there, and then the menu (the three dots) of an ArtCraft project also offers to install the native app, to update it, to open it, and to remove it. The window is only a window: everything else is the website.
-
-```
-cd tools/desktop
-cargo run
-```
-
-On Windows it needs Rust with the MSVC toolchain (`rustup toolchain install stable-x86_64-pc-windows-msvc`) and the C++ build tools of Visual Studio; the window uses WebView2, which Windows 11 has. Installing native apps works on Windows only for now (the other systems answer that it is not supported).
-
-- The list of downloads: the button with the list icon in the header opens the page Downloads (`?page=downloads`, one of the `pages` of `data.js`). A section of a page that has `latest` (the address of a `latest.txt`) shows the files of that file: the system (`downloadSystems`), the version, the size, the SHA-256, and a Download link. Today the page Downloads is only about Kancamu Desktop (the muAI helper is installed by muAI with its own command and is not listed), and it says "Not published yet" when a `latest.txt` cannot be read.
-- The download: the card Kancamu Desktop in the list of projects (it has `page: "downloads"` and `pinned: true`): its Open button opens the page Downloads, a landing page whose button downloads the first file of the `latest.txt` of the desktop app. In the browser the file is saved by the browser itself; in the desktop app it goes through the list of downloads. When the file is not published yet, the page says so. Windows warns about a program that is not signed, so the page says what to choose.
-- How the website knows: `desktop.available` (assets/js/shared.js, part desktop) is true when the window gives the page the global of Tauri. It is a test of what exists, never of the name of a browser, and it is false in every ordinary browser.
-- What the website may ask: five commands (`native_status`, `native_install`, `native_cancel`, `native_open`, `native_remove`), and to listen to the events of the app, and only from the addresses in `tools/desktop/capabilities/site.json` (https://kancamu.site and http://localhost:5173). From any other address the app answers that the command is not allowed.
-- What a command takes: the id of an app (`"native": "deckcraft"` in the data.js of the main website), never an address. The app looks the id up in its own list (`catalog.rs`), so the page cannot make it download anything else.
-- What an install does: it asks GitHub for the latest release of that app, picks the file for this computer (the portable zip when there is one, because it needs no administrator, else the MSI), checks it against the SHA-256 that the release publishes (a release without one is not installed), and unpacks or runs it. The apps are kept in `%LOCALAPPDATA%\site.kancamu.app`, with their list in `state.json`.
-- The icon: the only file is `tools/desktop/icons/icon.ico`, which is the `favicon.png` of the site made bigger, pixel by pixel (the logo is a pixel icon). Windows needs it to build the app (the build stops without it); the window takes its icon from it too, so there is no png.
-- The progress: while `native_install` works, the app emits the event `native-progress` (`{ id, stage, received, total }`, stage is `resolving`, `downloading`, or `installing`; at most about ten times a second), and the website listens to it with `desktop.listen`. The button with the list icon in the header (only in the desktop app; on the web the browser shows its own downloads and the files are saved directly) opens the list of downloads: every install, update, and file download of this session is a row with its progress bar, a Cancel button (a download can be cancelled until it is installing: `native_cancel`), and, when it is done, Open and Remove.
-- Not done yet: the other systems.
-
-To try the site that is on your PC in the window, change `url` of the window and `frontendDist` in `tools/desktop/tauri.conf.json` to `http://localhost:5173/` and serve the folder there; change it back before you commit.
-
-There is no workflow for the app: `node tools/scripts/prepare.mjs` (see Before a commit) tests it, builds it, and makes the installer of Windows (2 MB, needs `tauri-cli`, see the README of that folder) and puts it in `tools/desktop/bin/` with its SHA-256 in `latest.txt`, and then it is committed with the rest (see the README of that folder).
-
 ## Browser extension (Extmu)
 
 `Extmu` records the network activity of a tab and saves it as HAR (the file that the DevTools of every browser open), JSON, or CSV. It is a Manifest V3 extension for Chrome, Edge, Brave, and the other Chromium browsers, in `tools/extmu/` (see its README): open `chrome://extensions`, turn on Developer mode, press Load unpacked, and choose that folder. Nothing leaves the browser.
 
 ## Hubmu (the command `mu`)
 
-Hubmu installs, updates, and runs the tools of Kancamu from a terminal, with the command `mu`, (the native ArtCraft apps and Kancamu Desktop). It is a Rust program in `tools/hubmu/` (see its README), separate from the desktop app. Without `setup` it is not kept on the computer: one command downloads it, runs it with what you ask, and removes it (Windows, PowerShell):
+Hubmu installs, updates, and runs the tools of Kancamu from a terminal, with the command `mu`, (the native ArtCraft apps). It is a Rust program in `tools/hubmu/` (see its README). Without `setup` it is not kept on the computer: one command downloads it, runs it with what you ask, and removes it (Windows, PowerShell):
 
 ```powershell
 & ([scriptblock]::Create((irm https://kancamu.site/tools/hubmu/run.ps1))) list
 ```
 
-After the command go the words of Hubmu: `list`, `install <tool>`, `update`, `run <tool>`, and more (`help`). `setup` keeps Hubmu running in the background, starts it with the system, and puts it in the PATH of your user, so that a new terminal understands `mu status` (see the next section). What Hubmu installs, and its state, are kept in `C:\Users\<you>\kancamu\hubmu`.
+After the command go the words of Hubmu: `list`, `install <tool>`, `update`, `run <tool>`, `web [app]` (opens the website of Kancamu in the browser), and more (`help`). `setup` keeps Hubmu running in the background, starts it with the system, and puts it in the PATH of your user, so that a new terminal understands `mu status` (see the next section). What Hubmu installs, and its state, are kept in `C:\Users\<you>\kancamu\hubmu`.
 
 ## Steamu tools and muai tools
 
@@ -161,7 +136,7 @@ A web page cannot read the Steam store by itself, nor write the files of your co
 irm https://kancamu.site/tools/hubmu/run.ps1 | iex
 ```
 
-Hubmu starts with the system and runs in the background, on `127.0.0.1:8192`. The first time an app needs a tool, Hubmu installs it, starts it, and passes the request; a tool that is not used for ten minutes is stopped. The apps find Hubmu by themselves and, while it is not there, offer a button that opens a popup with this command.
+Hubmu starts with the system and runs in the background, on `127.0.0.1:8192`. The first time an app needs a tool, Hubmu installs it, starts it, and passes the request; a tool that is not used for ten minutes is stopped. The apps find Hubmu by themselves and, while it is not there, offer a button that opens a popup with this command; on the main website the button is in the header, left of the language select, and it disappears once Hubmu is installed.
 
 ## Before a commit
 
@@ -176,10 +151,9 @@ It makes everything that has to be made before a change is committed and pushed,
 3. `seo`: `sitemap.xml`, `robots.txt`, and what the search engines read in the pages.
 4. `sprites`: the sprite of the icons (`assets/images/icons.webp`) and its cells in `data.js`, and the sprite of the splash screen (`assets/images/splash.webp`) when the originals (`assets/images/*_raw.*`, which are not in git) are on this computer. It says for each file whether it is the same as in the last commit.
 5. `previews`: the preview card of each app whose files changed, the card of the website (`preview.png`), and the image of the repository (`.github/social-preview.png`). When a card is different from the one of the last commit, the number after `?v=` in its `og:image` is raised once (so a second run does not raise it again). `--all` makes the card of every app.
-6. `desktop`: tests the desktop app, builds its installer, and writes it, its SHA-256, and `latest.txt`. If nothing in the app changed since the version in `latest.txt`, the program is kept (no new installer in the history); `--force` builds it again. To make a new version, raise `version` in `Cargo.toml` and in `tauri.conf.json`.
-7. `mu`: tests the command line Hubmu, builds it, and writes it, its SHA-256, and `latest.txt` in `tools/hubmu/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-8. `steamu`: tests steamu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `steamu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-9. `report`: what changed, and a warning for a file bigger than 20 MB.
+6. `mu`: tests the command line Hubmu, builds it, and writes it, its SHA-256, and `latest.txt` in `tools/hubmu/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+7. `steamu`: tests steamu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `steamu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+8. `report`: what changed, and a warning for a file bigger than 20 MB.
 
 `--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai tools, which needs one machine for each system.
 
@@ -188,8 +162,8 @@ It makes everything that has to be made before a change is committed and pushed,
 `.gitignore` keeps these out, and a new kind of secret is added to it in the same change:
 
 - `.dev.vars`, `.env`, `.env.*`, `*.secret`: the client secret of the sign-in (`youmu/tools/.dev.vars`), the session secret of Guyonmu (`guyonmu/tools/.dev.vars`), and any other secret.
-- `*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.keystore`, `*.jks`: keys and certificates, such as the signing of the desktop app.
-- `node_modules/`, `target/`, `tools/desktop/gen/`, `.wrangler/`: what is built or kept by a tool.
+- `*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.keystore`, `*.jks`: keys and certificates.
+- `node_modules/`, `target/`, `.wrangler/`: what is built or kept by a tool.
 - `assets/images/*_raw.*`: the originals of the images of the splash.
 - `muos/_references/`, `.claude/`, `.vscode/`, `.idea/`, logs, and the files of the operating system.
 
@@ -253,7 +227,7 @@ Everything in the list comes from `data.js`. Add one object to `projects`:
 - `native` (only for a project that has a native app, such as the ArtCraft apps) is its id in Hubmu: the card then has a button with only the download icon, at the left of the three dots, that opens a popup (the dialog of `popups.ask`, with `code`) with the commands of `nativeCommands` in `data.js` (a list of `{ command }`, where `{id}` is the `native` of the project: today one command, `mu run <id>`, which opens the app when it is installed, and downloads and installs it first when it is not) to paste in PowerShell, and a button that copies them (the popup has only a line that says to copy and paste them into PowerShell, and the commands: what they do is explained in the README of Hubmu, `tools/hubmu/README.md`).
 - `alternatives` lists the products the project is an alternative to (one or more, product names are not translated; `[]` for none). The directory has a filter for them, and the search also finds them.
 - A page of `pages` in `data.js` that has `landing` (`project`: the id of a project whose icon, name, and description make the top of the page, and `features`: cards with an `icon`, a `title`, and a `text`, and `files`: a section with a `latest` whose first file is the one that the button of the top downloads) is drawn as a landing page: the top, the cards, the files, and then the `sections` of the page. Today it is the page Downloads.
-- A project with `page` (the name of a page of `pages` in `data.js`) has no folder of its own: the Open button of its card opens that page, and the tools that make pages, preview cards, and sitemap entries skip it. A project with `pinned: true` is pinned until the user pins or unpins something (after that the pins of the user are kept).
+- A project with `pinned: true` is pinned until the user pins or unpins something (after that the pins of the user are kept).
 - New interface text and new tag names are written in all three languages.
 
 ## Hosting
@@ -498,10 +472,6 @@ The repository is made without a README: its first commit is the empty file AppD
 Two apps may save at the same moment on the same branch: GitHub then answers 409, and a save or a delete is tried again.
 The account (assets/js/shared.js) must be signed in.
 ```
-
-### assets/js/shared.js, part desktop
-
-`desktop` is one object, written once, for what only the desktop app (`tools/desktop/`) can do. `desktop.available` says whether the page runs in it (the global of Tauri is there), and `desktop.call(command, args)` asks the app and gives a promise: the answer, or an error that says why not (the address is not allowed, the app is not in the list, it is not installed). An app of the website asks `desktop.available` first, and shows the extra only when it is true. Today only the menu of the main website uses it (`nativeItems` in its app.js), for a project that has `"native"` in its data.js.
 
 ### tools/scripts/seo.mjs
 

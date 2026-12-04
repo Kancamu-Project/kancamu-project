@@ -11,7 +11,6 @@ These are not under the code license. They are shared under [Creative Commons At
 - the name of the brand and its logo (the pixel icon and the highlighted word), and the favicon of the main website;
 - the favicon and the icon of each app made in this repository (`<app>/favicon.png`, and their cells in `assets/images/icons.webp`), except what the other sections say;
 - the preview cards (`preview.png` of the main website and of every app, and `.github/social-preview.png`);
-- the icon of the desktop app (`tools/desktop/icons/icon.ico`), which is the favicon of the main website made bigger.
 
 A fork or a copy that is yours must have its own name, logo, favicons, and images: the name and its highlighted word are written once, in `assets/data/data.js` (see RULES.md, Brand Name), and the files above are replaced.
 

@@ -11,7 +11,6 @@ POST /revoke  { token }                               takes the token back (the 
 - `/token` accepts a `redirect_uri` that is exactly the origin of the asker plus `CALLBACK_PATH`, so GitHub's code is traded only for the callback of an allowed web. The code is traded together with the secret and the verifier of PKCE.
 - The refresh token of GitHub never leaves the Worker.
 - `/revoke` makes the token stop working at once, also if someone copied it.
-- The desktop app opens the same website, so its sign-in is the same one and needs nothing here.
 
 ## What is not in the repository
 
