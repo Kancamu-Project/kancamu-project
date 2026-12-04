@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
+const root = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const list = (name) => (args.find((item) => item.startsWith(`--${name}=`)) ?? "").slice(name.length + 3).split(",").filter(Boolean);
@@ -76,7 +76,7 @@ const chrome = () => {
 };
 
 step("seo", "sitemap, robots, and what the search engines read", async () => {
-  node(at("tools/scripts/seo.mjs"));
+  node(at("scripts/seo.mjs"));
 });
 
 const status = (file) => (git("status", "--porcelain", "--", file).trim() ? "changed" : "the same as in the last commit");
@@ -100,10 +100,10 @@ step("sprites", "the sprite of the icons and the sprite of the splash screen", a
   const data = (await import(`${pathToFileURL(at("data.js")).href}?sprites=${Date.now()}`)).default;
   const present = fs.readdirSync(at("assets/images"));
   const originals = data.splash.images.every((image) => present.some((entry) => entry.startsWith(`${image.name}_raw.`)));
-  if (originals) node(at("tools/scripts/sprites.mjs"));
+  if (originals) node(at("scripts/sprites.mjs"));
   else {
     console.log("  the originals of the splash images (assets/images/*_raw.*) are not here: only the icons are made");
-    node(at("tools/scripts/sprites.mjs"), "icons");
+    node(at("scripts/sprites.mjs"), "icons");
   }
   console.log(`  assets/images/icons.webp: ${status("assets/images/icons.webp")}`);
   if (originals) console.log(`  assets/images/splash.webp: ${status("assets/images/splash.webp")}`);
@@ -120,12 +120,12 @@ step("previews", "the preview cards: the apps that changed, the website, and the
     const inside = (item) => (folder ? item.startsWith(`${folder}/`) : !item.includes("/"));
     const own = touched.some((item) => inside(item) && !item.endsWith("preview.png"));
     if (!everything && !own && fs.existsSync(at(folder, "preview.png"))) continue;
-    node(at("tools/scripts/og-cards.mjs"), project.id);
+    node(at("scripts/og-cards.mjs"), project.id);
     made++;
     const join = (name) => [folder, name].filter(Boolean).join("/");
     if (fs.existsSync(at(join("index.html")))) raise(join("index.html"), join("preview.png"));
   }
-  node(at("tools/scripts/repo-card.mjs"));
+  node(at("scripts/repo-card.mjs"));
   console.log(`  ${made} card(s) of apps made again`);
   console.log(`  preview.png (the website): ${status("preview.png")}`);
   console.log(`  .github/social-preview.png (the repository): ${status(".github/social-preview.png")}`);
@@ -176,7 +176,7 @@ const cargoToolchain = () => {
 };
 
 const programs = [
-  { id: "hubmu", folder: "tools/hubmu", title: "Hubmu (the command mu)" },
+  { id: "hubmu", folder: "hubmu/tools", title: "Hubmu (the command mu)" },
   { id: "muai", folder: "muai/tools", title: "muai tools" },
   { id: "steamu", folder: "steamu/tools", title: "steamu tools" },
 ];
@@ -206,8 +206,8 @@ for (const program of programs) {
 }
 
 step("extmu", "the browser extension Extmu: its copy of the shared files, its manifest, and its texts", async () => {
-  node(at("tools/scripts/extmu-sync.mjs"));
-  const folder = at("tools/extmu");
+  node(at("scripts/extmu-sync.mjs"));
+  const folder = at("extmu/tools");
   const read = (...parts) => fs.readFileSync(path.join(folder, ...parts), "utf8");
   const manifest = JSON.parse(read("manifest.json"));
   const named = [manifest.background.service_worker, manifest.side_panel.default_path, ...Object.values(manifest.icons), ...Object.values(manifest.action.default_icon)];
@@ -246,7 +246,7 @@ step("report", "what is ready to commit", async () => {
 
 const chosen = steps.filter((item) => (!only.length || only.includes(item.name)) && !skip.includes(item.name));
 if (flag("help") || flag("list")) {
-  console.log("node tools/scripts/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
+  console.log("node scripts/prepare.mjs [--only=a,b] [--skip=a,b] [--all] [--force]\n");
   for (const item of steps) console.log(`  ${item.name.padEnd(9)} ${item.title}`);
   console.log("\n  --all    make the preview card of every app, not only of those that changed\n  --force  build Hubmu again even if nothing in them changed");
   process.exit(0);

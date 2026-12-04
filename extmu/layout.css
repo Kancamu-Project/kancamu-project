@@ -1,0 +1,32 @@
+.hidden { display: none !important; }
+
+.header { height: var(--height); }
+.logo-mark, .landing-mark { background-image: url("favicon.png"); }
+.header-tools { height: 100%; }
+
+.main { overflow-y: auto; align-items: center; padding: 0 var(--padding-extra-large) var(--padding-extra-large); }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--gap-small); }
+.actions > button, .landing-cta > button { display: inline-flex; align-items: center; gap: var(--gap-small); }
+
+.mock { border: var(--border-width) solid var(--border); border-radius: var(--border-radius-extra-large); background: var(--bg-1); overflow: hidden; }
+.mock-tabs { display: flex; height: var(--height); border-bottom: var(--border-width) solid var(--border); }
+.mock-tab { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; color: var(--fg-1); font-size: var(--font-size-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mock-tab.on { color: var(--fg); box-shadow: inset 0 calc(var(--border-width-thick) * -1) 0 var(--highlight); }
+.mock-rows { display: flex; flex-direction: column; }
+.mock-row { display: grid; grid-template-columns: calc(var(--unit) * 10) calc(var(--unit) * 9) minmax(0, 1fr) calc(var(--unit) * 14); align-items: center; gap: var(--gap-small); padding: var(--padding-small) var(--padding-medium); border-bottom: var(--border-width) solid var(--border); font-family: var(--font-mono); font-size: var(--font-size-small); }
+.mock-row:last-child { border-bottom: 0; }
+.mock-method { color: var(--fg-1); }
+.mock-status.ok { color: var(--green); }
+.mock-status.warn { color: var(--yellow); }
+.mock-status.bad { color: var(--red); }
+.mock-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mock-size { color: var(--fg-1); text-align: end; }
+.mock-wave { grid-column: 1 / -1; height: calc(var(--unit) * 1.5); }
+.mock-bar { height: 100%; margin-inline-start: calc(var(--offset) * 1%); width: calc(var(--share) * 1%); border-radius: var(--border-radius-small); background: var(--highlight); }
+
+@media (max-width: 40rem) {
+  .main { padding: 0 var(--padding-medium) var(--padding-medium); }
+  .mock-row { grid-template-columns: calc(var(--unit) * 10) calc(var(--unit) * 9) minmax(0, 1fr); }
+  .mock-size { display: none; }
+}

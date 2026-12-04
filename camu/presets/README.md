@@ -2,7 +2,7 @@
 
 A preset is one JSON file that adds one more effect to Camu. In Camu, choose the effect in the sidebar and press the button to import a file; the preset is kept in your browser, shows up in the group Presets of the effect list, and can be exported again (the button next to it) or deleted. Nothing is uploaded.
 
-`pixel-pets.json` is the one that comes with Camu: pastel colours, a ghost of the last picture, lines and dots that change, and pixel stickers on your face (ears, hats, glasses, a mustache) that change every quarter of a second. Its pixel art is drawn for Camu by `tools/scripts/camu-pixel-pets.mjs`. Export any effect of Camu to see a file that works.
+`pixel-pets.json` is the one that comes with Camu: pastel colours, a ghost of the last picture, lines and dots that change, and pixel stickers on your face (ears, hats, glasses, a mustache) that change every quarter of a second. Its pixel art is drawn for Camu by `scripts/camu-pixel-pets.mjs`. Export any effect of Camu to see a file that works.
 
 ## The file
 

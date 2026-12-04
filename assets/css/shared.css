@@ -2419,3 +2419,210 @@ body:where(.page):has(> .sidebar) .main {
 :where(body.page) .menu-button {
     width: calc(var(--height) * 4);
 }
+
+.landing {
+    width: 100%;
+    max-width: calc(var(--unit) * 300);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--gap-extra-large) * 4);
+}
+
+.landing-eyebrow {
+    color: var(--highlight);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--gap-extra-large) * 2);
+    padding-block: calc(var(--gap-extra-large) * 2) 0;
+}
+
+.landing-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-large);
+}
+
+.landing-title {
+    font-size: calc(var(--font-size-extra-large) * 3);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.landing-lead {
+    max-width: calc(var(--unit) * 150);
+    color: var(--fg-1);
+    font-size: var(--font-size-large);
+    line-height: 1.5;
+}
+
+.landing-note {
+    color: var(--fg-1);
+    font-size: var(--font-size-small);
+}
+
+.landing-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-small);
+}
+
+.landing-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-large);
+}
+
+.landing-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-small);
+    max-width: calc(var(--unit) * 170);
+}
+
+.landing-heading {
+    font-size: calc(var(--font-size-extra-large) * 1.7);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.landing-text {
+    color: var(--fg-1);
+    line-height: 1.5;
+}
+
+.landing-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap-medium);
+}
+
+.landing-card,
+.landing-step {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-small);
+    padding: var(--padding-large);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--border-radius-large);
+}
+
+.landing-card {
+    background: var(--bg-1);
+}
+
+.landing-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--unit) * 12);
+    height: calc(var(--unit) * 12);
+    margin-bottom: var(--gap-small);
+    border-radius: var(--border-radius-medium);
+    background: color-mix(in srgb, var(--highlight) 16%, transparent);
+    color: var(--highlight);
+}
+
+.landing-card-icon > .icon {
+    width: var(--icon-size-medium);
+    height: var(--icon-size-medium);
+}
+
+.landing-card-title,
+.landing-step-title {
+    font-size: var(--font-size-large);
+    font-weight: 700;
+}
+
+.landing-card-text,
+.landing-step-text {
+    color: var(--fg-1);
+    line-height: 1.5;
+}
+
+.landing-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-medium);
+}
+
+.landing-step-number {
+    color: var(--highlight);
+    font-size: calc(var(--font-size-extra-large) * 2);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.landing-faq {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+    max-width: calc(var(--unit) * 200);
+}
+
+.landing-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-medium);
+    padding: calc(var(--padding-extra-large) * 2) var(--padding-extra-large);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--border-radius-extra-large);
+    background: color-mix(in srgb, var(--highlight) 10%, var(--bg-1));
+    text-align: center;
+}
+
+.landing-cta > .landing-text {
+    max-width: calc(var(--unit) * 140);
+}
+
+.landing-cta > button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-small);
+}
+
+@media (max-width: 56rem) {
+    .landing-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-title {
+        font-size: calc(var(--font-size-extra-large) * 2.4);
+    }
+
+    .landing-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 40rem) {
+    .landing {
+        gap: calc(var(--gap-extra-large) * 3);
+    }
+
+    .landing-cards,
+    .landing-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.landing-mark {
+    width: calc(var(--unit) * 16);
+    height: calc(var(--unit) * 16);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    image-rendering: pixelated;
+}

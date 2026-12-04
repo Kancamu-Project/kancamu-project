@@ -5,7 +5,7 @@ A browser extension (Chrome, Edge, Brave, and other Chromium browsers, version 1
 ## Install it
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Press **Load unpacked** and choose this folder (`tools/extmu`).
+2. Press **Load unpacked** and choose this folder (`extmu/tools`).
 3. Press the icon of Extmu: the panel opens at the side of the browser, one page with four tabs, like the apps of Kancamu: **Network** (record a tab and look at its requests), **Media** (the video, audio, and images that a tab loads, found by itself, ready to save), **Summary** (a short summary of the text of a tab), and **Translate** (the text of a tab in another language). They are four features, each with its own tab, its own texts, and its own code: **Record** belongs to Network, and Media does not need it. The tab that you leave open is remembered.
 
 ## Use it
@@ -102,7 +102,7 @@ The recordings of **Network** are kept in the IndexedDB of the extension (the da
 | `har.js` | Builds the HAR, the JSON, and the CSV, reads a HAR file back, and works out the timing of a request. |
 | `config.js` | The limits, the types of body that are text, the groups of the filters, the icons of the requests, the columns, and the speeds of the throttling. |
 | `_locales/` | The texts, in English, Chinese (`zh_CN`), and Arabic. |
-| `vendor/` | A copy of the shared look of Kancamu (`assets/css/shared.css`, its fonts, and its icons), made by `node tools/scripts/extmu-sync.mjs`; it is also made by `node tools/scripts/prepare.mjs` (the step `extmu`), which checks the manifest and the texts too. |
+| `vendor/` | A copy of the shared look of Kancamu (`assets/css/shared.css`, its fonts, and its icons), made by `node scripts/extmu-sync.mjs`; it is also made by `node scripts/prepare.mjs` (the step `extmu`), which checks the manifest and the texts too. |
 | `icons/` | The icon of the extension in 32, 48, and 128 pixels, made from `favicon.png` without smoothing, so that the pixels stay sharp. |
 
 ## Try it without a browser window

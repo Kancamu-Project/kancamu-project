@@ -7,18 +7,18 @@ Hubmu is the program of Kancamu that installs, updates, and runs its tools from 
 Open PowerShell and paste the command, with what you want Hubmu to do after it:
 
 ```powershell
-& ([scriptblock]::Create((irm https://kancamu.site/tools/hubmu/run.ps1))) list
-& ([scriptblock]::Create((irm https://kancamu.site/tools/hubmu/run.ps1))) install wordcraft
+& ([scriptblock]::Create((irm https://kancamu.site/hubmu/run.ps1))) list
+& ([scriptblock]::Create((irm https://kancamu.site/hubmu/run.ps1))) install wordcraft
 ```
 
-Without anything after it, `irm https://kancamu.site/tools/hubmu/run.ps1 | iex` checks whether Hubmu is already kept on the computer: if it is not, it downloads Hubmu as below and does `setup` (see below); if it is, it compares the SHA-256 of the kept program with the one of `latest.txt`, downloads and replaces it only when they differ (so the same command also updates), and starts it when it is not running. With words after it, it uses the kept Hubmu when there is one, without looking for an update; for the help, put `help` after the command. Every time, the script reads `latest.txt` from kancamu.site, downloads `mu.exe` into a new folder of the temporary folder of your system, checks that its SHA-256 is the one of `latest.txt` (it stops and runs nothing if it is not), runs it with your words, and deletes the folder when Hubmu ends. It changes nothing else (no PATH, no setting), and it is short, made to be read (`irm <address>` without `| iex` shows it).
+Without anything after it, `irm https://kancamu.site/hubmu/run.ps1 | iex` checks whether Hubmu is already kept on the computer: if it is not, it downloads Hubmu as below and does `setup` (see below); if it is, it compares the SHA-256 of the kept program with the one of `latest.txt`, downloads and replaces it only when they differ (so the same command also updates), and starts it when it is not running. With words after it, it uses the kept Hubmu when there is one, without looking for an update; for the help, put `help` after the command. Every time, the script reads `latest.txt` from kancamu.site, downloads `mu.exe` into a new folder of the temporary folder of your system, checks that its SHA-256 is the one of `latest.txt` (it stops and runs nothing if it is not), runs it with your words, and deletes the folder when Hubmu ends. It changes nothing else (no PATH, no setting), and it is short, made to be read (`irm <address>` without `| iex` shows it).
 
 What Hubmu keeps is only what it installed: the folder `kancamu\hubmu` of your home folder (`C:\Users\<you>\kancamu\hubmu`) has `state.json` (what is installed), `tools.json`, `downloads/`, and `apps/<id>/<version>/`. If you set `HUBMU_HOME` first (`$env:HUBMU_HOME = "D:\tools\mu"`), that folder is used instead. To remove everything, delete that folder.
 
 ## Keep it running (one command)
 
 ```powershell
-irm https://kancamu.site/tools/hubmu/run.ps1 | iex
+irm https://kancamu.site/hubmu/run.ps1 | iex
 ```
 
 `setup` copies Hubmu to `C:\Users\<you>\kancamu\hubmu\bin\mu.exe`, adds one entry that starts it with the system (the key Run of your user in the registry, no administrator), adds that folder to the PATH of your user (so that a new terminal understands `mu status`), and starts it now, with no window. Hubmu listens on `127.0.0.1:8192` only (the next ports, up to 8199, when that one is taken), answers only a page of kancamu.site (more with `--origin`) and only when the Host is this computer, and has no secret.
@@ -67,6 +67,6 @@ cargo build --release
 
 ## For the maker: a new version
 
-`node tools/scripts/prepare.mjs --only=hubmu` tests and builds it, puts it in `bin/hubmu-windows-x64.exe`, and writes `latest.txt` (the version, the SHA-256, and a fingerprint of the source, so a program that did not change is not built again). A new version is made by raising `version` in `Cargo.toml`; then it is committed with the rest. `tools/hubmu/run.ps1` reads that `latest.txt`.
+`node scripts/prepare.mjs --only=hubmu` tests and builds it, puts it in `bin/hubmu-windows-x64.exe`, and writes `latest.txt` (the version, the SHA-256, and a fingerprint of the source, so a program that did not change is not built again). A new version is made by raising `version` in `Cargo.toml`; then it is committed with the rest. `hubmu/run.ps1` reads that `latest.txt`.
 
-To try it without the real site: serve a folder with the same paths (`tools/hubmu/tools.json`, the `latest.txt` of each tool) and set `HUBMU_SITE` to its address and `HUBMU_HOME` to a folder to throw away.
+To try it without the real site: serve a folder with the same paths (`hubmu/tools/tools.json`, the `latest.txt` of each tool) and set `HUBMU_SITE` to its address and `HUBMU_HOME` to a folder to throw away.

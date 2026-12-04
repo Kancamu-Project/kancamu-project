@@ -25,7 +25,7 @@ muos/_references/
 target/
 .wrangler/
 
-# Originals of the images of the splash, which only tools/scripts/sprites.mjs reads
+# Originals of the images of the splash, which only scripts/sprites.mjs reads
 assets/images/*_raw.*
 
 # Operating system files

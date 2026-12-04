@@ -60,6 +60,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 |:-:|---|---|
 | <img src="hashmu/favicon.png" width="20" height="20" alt=""> | [**Hashmu**](https://kancamu.site/hashmu/) | Hash a text or a file, encrypt, make passwords, and encode, right in your browser. |
 | <img src="searchmu/favicon.png" width="20" height="20" alt=""> | [**Searchmu**](https://kancamu.site/searchmu/) | Advanced search of Google, with the results beside the fields. |
+| <img src="extmu/favicon.png" width="20" height="20" alt=""> | [**Extmu**](https://kancamu.site/extmu/) | See the network of any page, and save what it loads. |
 | <img src="homu/favicon.png" width="20" height="20" alt=""> | [**Homu**](https://kancamu.site/homu/) | A start page for your browser, with a search box and your bookmarks. |
 | <img src="steamu/favicon.png" width="20" height="20" alt=""> | [**Steamu**](https://kancamu.site/steamu/) <sub>beta</sub> | Search the games of the Steam store with every filter. |
 
@@ -74,6 +75,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 
 | | App | What it does |
 |:-:|---|---|
+| <img src="hubmu/favicon.png" width="20" height="20" alt=""> | [**Hubmu**](https://kancamu.site/hubmu/) | The tools behind the apps, installed once. |
 | <img src="muos/favicon.png" width="20" height="20" alt=""> | [**muOS**](https://kancamu.site/muos/) | Web-Based Operating System. |
 | <img src="youmu/favicon.png" width="20" height="20" alt=""> | [**Youmu**](https://kancamu.site/youmu/) | Your sign-in, your profile, and the settings of every app. |
 | <img src="assetmu/favicon.png" width="20" height="20" alt=""> | [**Assetmu**](https://kancamu.site/assetmu/) | Every colour, icon, font, and size of the apps, in one place. |
@@ -106,7 +108,7 @@ A web page cannot read the Steam store or write the files of your computer. **Hu
 Windows, in PowerShell:
 
 ```powershell
-irm https://kancamu.site/tools/hubmu/run.ps1 | iex
+irm https://kancamu.site/hubmu/run.ps1 | iex
 ```
 
 The same command installs it and updates it. Then open a terminal and type `mu`:
@@ -120,7 +122,7 @@ The same command installs it and updates it. Then open a terminal and type `mu`:
 | `mu update` | Updates what is installed |
 | `mu setup --remove` | Removes Hubmu from your computer |
 
-Everything about it is in [tools/hubmu](tools/hubmu/README.md).
+Its page, [kancamu.site/hubmu](https://kancamu.site/hubmu/), shows whether it runs, its tools, and the native apps that it can install and open. Everything about the program is in [hubmu/tools](hubmu/tools/README.md).
 
 ## Run it on your computer
 
@@ -140,8 +142,8 @@ Then open <http://127.0.0.1:5173>. Opening `index.html` straight from the disk d
 index.html  app.js  data.js  layout.css     the directory, which is the main website
 <app>/                                      one folder for each app, with the same four files
 assets/                                     the shared code, styles, fonts, icons, and images
-tools/                                      Hubmu, the browser extension Extmu, and the scripts that make the project
-steamu/tools  muai/tools  youmu/tools       the small programs and workers that some apps use
+scripts/                                    the scripts that make the project: checks, sprites, previews, and the files for search engines
+<app>/tools                                 the program, extension, or worker of an app: hubmu, extmu, steamu, muai, guyonmu, youmu
 ```
 
 Every app has its own folder with an `index.html`, a `layout.css`, an `app.js`, and a `data.js` that holds its texts in the three languages. What differs between apps is data, not code.
@@ -154,7 +156,7 @@ Every app has its own folder with an `index.html`, a `layout.css`, an `app.js`, 
 | [Reference](docs/reference.md) | What the shared code offers: popups, components, settings, storage, and the scripts |
 | [RULES.md](RULES.md) | The rules that every change follows |
 | [ASSETS.md](ASSETS.md) | The images, icons, and fonts, and who made them |
-| [tools/hubmu](tools/hubmu/README.md) | Hubmu, the program behind the apps that need your computer |
+| [hubmu/tools](hubmu/tools/README.md) | Hubmu, the program behind the apps that need your computer |
 
 ## Contribute
 

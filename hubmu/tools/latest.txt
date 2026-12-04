@@ -1,0 +1,3 @@
+version 0.5.0
+windows-x64 eb3571e31998d004f4c75c03773eaea542ba7ae155f211f4bfd942b660f7edde https://kancamu.site/hubmu/tools/bin/hubmu-windows-x64.exe
+source windows-x64 0758127b4d9d21eaa6a99ef63a5d8887f610a688c7948c681312389c5b32796d

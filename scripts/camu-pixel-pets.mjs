@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../../camu/presets", import.meta.url));
+const root = fileURLToPath(new URL("../camu/presets", import.meta.url));
 const folder = path.join(root, "pixel-pets");
 const OUTLINE = "#2b1a1a";
 const C = {

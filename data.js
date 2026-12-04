@@ -818,6 +818,61 @@ export default {
       ]
     },
     {
+      "id": "hubmu",
+      "name": {
+        "en-US": "Hub{highlight}"
+      },
+      "description": {
+        "en-US": "The tools behind the apps, installed once.",
+        "zh-CN": "应用背后的工具，只需安装一次。",
+        "ar-SA": "الأدوات خلف التطبيقات، تُثبَّت مرة واحدة."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "hubmu/",
+      "icon": "hubmu/favicon.png",
+      "color": "#1cc93d",
+      "pinned": true,
+      "tags": [
+        "official",
+        "tools",
+        "system"
+      ],
+      "alternatives": [
+        "winget",
+        "Scoop"
+      ]
+    },
+    {
+      "id": "extmu",
+      "name": {
+        "en-US": "Ext{highlight}"
+      },
+      "description": {
+        "en-US": "See the network of any page, and save what it loads.",
+        "zh-CN": "查看任何页面的网络活动，并保存它加载的内容。",
+        "ar-SA": "شاهد شبكة أي صفحة واحفظ ما تحمّله."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "extmu/",
+      "icon": "extmu/favicon.png",
+      "color": "#1cc93d",
+      "tags": [
+        "official",
+        "tools",
+        "installable"
+      ],
+      "alternatives": [
+        "Chrome DevTools",
+        "HAR Viewer"
+      ]
+    },
+    {
       "id": "hashmu",
       "name": {
         "en-US": "Hash{highlight}"
@@ -1560,38 +1615,48 @@ export default {
         32,
         16
       ],
-      "hashmu": [
+      "hubmu": [
         0,
         48,
         16
       ],
-      "searchmu": [
+      "extmu": [
         16,
         48,
         16
       ],
-      "homu": [
+      "hashmu": [
         32,
         48,
         16
       ],
-      "youmu": [
+      "searchmu": [
         48,
         48,
         16
       ],
-      "assetmu": [
+      "homu": [
         64,
         48,
         16
       ],
-      "kitmu": [
+      "youmu": [
         0,
         64,
         16
       ],
-      "muai": [
+      "assetmu": [
         16,
+        64,
+        16
+      ],
+      "kitmu": [
+        32,
+        64,
+        16
+      ],
+      "muai": [
+        48,
         64,
         16
       ],
@@ -1653,7 +1718,7 @@ export default {
   },
   "nativeCommands": [
     {
-      "command": "& ([scriptblock]::Create((irm https://kancamu.site/tools/hubmu/run.ps1))) run {id}"
+      "command": "& ([scriptblock]::Create((irm https://kancamu.site/hubmu/run.ps1))) run {id}"
     }
   ],
   "storageFolder": "kancamu"

@@ -6,10 +6,10 @@ A web page cannot write to your disk by itself, so muAI asks this program. It li
 
 ## Use it
 
-On Windows you do not run it yourself: **Hubmu** (`tools/hubmu/`) installs it when you press the button *muai tools* in muAI, starts it in the background, and stops it when it is idle. Install Hubmu once (PowerShell); it then starts with the system and runs in the background:
+On Windows you do not run it yourself: **Hubmu** (`hubmu/tools/`) installs it when you press the button *muai tools* in muAI, starts it in the background, and stops it when it is idle. Install Hubmu once (PowerShell); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/tools/hubmu/run.ps1 | iex
+irm https://kancamu.site/hubmu/run.ps1 | iex
 ```
 
 muAI talks to Hubmu on `127.0.0.1:8192` (the route `/muai/...`), and Hubmu passes the request to this program on a port that it chooses, with the origins that Hubmu allows. There is **no question to answer**: the program gives its token at once to a page of an allowed origin (`https://kancamu.site`; others only with `--origin`), and refuses every other page. When the program is started again it has a new token, and muAI takes it by itself. If you want one more step, start it with `--confirm`: it then asks in its terminal (`y`) before an origin gets the token, and keeps the answer in its folder of data, `C:\Users\<you>\kancamu\hubmuai\allowed-origins.json` (or `~/kancamu/hubmuai/allowed-origins.json`). That folder also keeps the last project folder (`last-folder.txt`); it is the only thing that the program writes outside the folder that you chose, and you can delete it at any time.
@@ -47,7 +47,7 @@ The programs are in `bin/` of this folder, and `latest.txt` has their version an
 
 ```powershell
 cargo build --release
-node tools/scripts/prepare.mjs --only=hubmuai
+node scripts/prepare.mjs --only=hubmuai
 ```
 
 which tests it, builds it, copies it to `bin/muai-windows-x64.exe`, and writes its SHA-256 in the line `windows-x64` of `latest.txt`. The other systems (Linux, macOS) are made by GitHub: change `version` in `Cargo.toml`, commit, and push a tag `muai-v<version>` (or run the workflow `muai release` by hand in the tab Actions). It tests and builds for Windows, Linux (x64 and arm64), and macOS (arm64 and x64), puts the programs in `bin/`, and writes `latest.txt` on `main`. Every new version adds the programs to the history of the repository (about 0.6 MB each).

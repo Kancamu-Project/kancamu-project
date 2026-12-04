@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubmu — The tools behind the apps, installed once.</title>
+<meta name="description" content="The tools behind the apps.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Hubmu">
+<meta property="og:description" content="The tools behind the apps.">
+<meta property="og:url" content="https://kancamu.site/hubmu/">
+<meta property="og:image" content="https://kancamu.site/hubmu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hubmu: The tools behind the apps.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/hubmu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Hubmu","url":"https://kancamu.site/hubmu/","description":"The tools behind the apps, installed once.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/hubmu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Hubmu</h1>
+  <p>The tools behind the apps, installed once.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header" theme></kit-header>
+<div id="main" class="main">
+  <div class="landing">
+    <div class="landing-hero">
+      <div class="landing-copy">
+        <span class="landing-eyebrow" data-i18n="hero.eyebrow"></span>
+        <h1 class="landing-title" data-i18n="hero.title"></h1>
+        <span class="landing-lead" data-i18n="hero.lead"></span>
+        <div id="hero-install" class="landing-actions">
+          <div class="command-line">
+            <div id="hero-command" class="code-block"></div>
+            <button id="hero-copy" class="primary" type="button" data-i18n-title="hero.copy" data-i18n-label="hero.copy"><span class="icon icon-copy"></span></button>
+          </div>
+          <span class="landing-note" data-i18n="hero.system"></span>
+        </div>
+        <div id="hero-running" class="landing-actions hidden">
+          <span class="landing-note" data-i18n="hero.running"></span>
+          <button id="hero-tools" class="primary" type="button"><span data-i18n="hero.seeTools"></span></button>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span id="hero-badge" class="terminal-status"></span>
+        </div>
+        <div id="terminal-body" class="terminal-body"></div>
+      </div>
+    </div>
+    <div class="landing-section">
+      <div class="landing-head">
+        <span class="landing-eyebrow" data-i18n="features.eyebrow"></span>
+        <h2 class="landing-heading" data-i18n="features.title"></h2>
+      </div>
+      <div id="features" class="landing-cards"></div>
+    </div>
+    <div class="landing-section">
+      <div class="landing-head">
+        <span class="landing-eyebrow" data-i18n="steps.eyebrow"></span>
+        <h2 class="landing-heading" data-i18n="steps.title"></h2>
+      </div>
+      <div id="steps" class="landing-steps"></div>
+    </div>
+    <div id="live" class="landing-section">
+      <div class="landing-head">
+        <span class="landing-eyebrow" data-i18n="live.eyebrow"></span>
+        <h2 class="landing-heading" data-i18n="live.title"></h2>
+        <span class="landing-text" data-i18n="live.text"></span>
+      </div>
+      <div id="live-off" class="live-off"><span data-i18n="live.off"></span></div>
+      <div id="tools" class="group hidden">
+        <span class="group-title" data-i18n="tools.title"></span>
+        <div id="tools-rows" class="rows"></div>
+      </div>
+      <div id="apps" class="group hidden">
+        <span class="group-title" data-i18n="apps.title"></span>
+        <div id="apps-rows" class="rows"></div>
+      </div>
+    </div>
+    <div class="landing-section">
+      <div class="landing-head">
+        <span class="landing-eyebrow" data-i18n="commands.eyebrow"></span>
+        <h2 class="landing-heading" data-i18n="commands.title"></h2>
+        <span class="landing-text" data-i18n="commands.text"></span>
+      </div>
+      <div id="commands-rows" class="rows"></div>
+    </div>
+    <div class="landing-section">
+      <div class="landing-head">
+        <span class="landing-eyebrow" data-i18n="faq.eyebrow"></span>
+        <h2 class="landing-heading" data-i18n="faq.title"></h2>
+      </div>
+      <div id="faq" class="landing-faq"></div>
+    </div>
+    <div class="landing-cta">
+      <div class="landing-mark"></div>
+      <h2 class="landing-heading" data-i18n="cta.title"></h2>
+      <span class="landing-text" data-i18n="cta.text"></span>
+      <button id="cta-copy" class="primary" type="button"><span class="icon icon-copy"></span><span data-i18n="cta.copy"></span></button>
+    </div>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>

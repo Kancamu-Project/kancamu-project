@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
-const target = path.join(root, "tools/extmu/vendor");
+const root = fileURLToPath(new URL("..", import.meta.url));
+const target = path.join(root, "extmu/tools/vendor");
 const copy = (from, to) => {
   fs.mkdirSync(path.dirname(path.join(target, to)), { recursive: true });
   fs.copyFileSync(path.join(root, from), path.join(target, to));

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
+const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const site = `https://${read("CNAME").trim()}/`;
 const data = (await import(pathToFileURL(path.join(root, "data.js")).href)).default;

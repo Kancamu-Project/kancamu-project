@@ -129,6 +129,9 @@ The small helpers that every app wrote again, made once. They go with the templa
   <kit-alert kind="error" heading="Failed">The text.</kit-alert>   a component with several parts is one tag: kit-alert, kit-card, kit-item, kit-empty, kit-attachment, kit-message.
                                                               It builds its parts, so a change of the component reaches every app; the attributes are properties too (element.heading = "...").
   components.make("alert", { kind: "error", heading: "Failed" }, ["The text."])   the same from a script
+  components.landingCards(list, tr)                          the cards of a landing page: one for each { icon, title, text } of the list, with the keys of the texts that tr gives
+  components.landingSteps(list, tr)                          the numbered steps of a landing page: one for each { title, text }
+  components.landingFaq(list, tr)                            the questions of a landing page, as collapsibles: one for each { question, answer }
   The parts of the page are tags too: <kit-header theme menu>, <kit-sidebar>, <kit-footer status>; and kit-collapsible, kit-breadcrumbs, kit-tabs, kit-pagination,
   kit-trace-line, kit-marker, kit-field, kit-search. Their texts that are the same in every app (the account button, the copyright) are in assets/data/data.js.
   components.closeOverlay();                                  closes the menu or the popover that is open
@@ -227,17 +230,17 @@ Two apps may save at the same moment on the same branch: GitHub then answers 409
 The account (assets/js/shared.js) must be signed in.
 ```
 
-## tools/scripts/seo.mjs
+## scripts/seo.mjs
 
 ```
 Makes what a search engine reads in the pages of Kancamu (RULES.md, HTML 10): sitemap.xml, robots.txt, and, in the index.html of every project that has a folder (the main website too: its entry in data.js has the url ./),
 the title, the canonical address, the structured data (JSON-LD), and a text for the visitors without JavaScript (<noscript>, with the link to the main website). It is the same for every project: the folder comes from the url of the entry.
 Everything comes from the main data.js (the name, the description, the tags), so it follows an app that changes or is added. It is safe to run again: its parts are between markers.
-  node tools/scripts/seo.mjs
+  node scripts/seo.mjs
 It needs Node 20 or newer. The address of the website is in CNAME.
 ```
 
-## tools/scripts/og-cards.mjs
+## scripts/og-cards.mjs
 
 ```
 Makes the preview image of the main website and of every app of Kancamu (preview.png, 1200x630): the images that the Open Graph tags point to (RULES.md, HTML 9).
@@ -245,23 +248,23 @@ The images are not drawn here. Their source is the cards of the section Previews
 opens each card in Chrome, in a window of 1200 x 630, and takes its picture. (The button "Save as image" of Assetmu makes the same image from the same card.)
 Run it again when the name, the description, the icon, or the colour of an app changes, or the first image of the splash screen, and raise the number of "?v=" in the og:image
 of the app, so the sites that keep the old image in their cache ask for the new one.
-  node tools/scripts/og-cards.mjs            the main website and every app
-  node tools/scripts/og-cards.mjs hashmu     one of them, by its id (kancamu is the main website)
+  node scripts/og-cards.mjs            the main website and every app
+  node scripts/og-cards.mjs hashmu     one of them, by its id (kancamu is the main website)
 It needs Node 20 or newer and Chrome (the address of chrome.exe is in the variable CHROME when it is not at its usual place).
 ```
 
-## tools/scripts/repo-card.mjs
+## scripts/repo-card.mjs
 
 ```
 Makes the social preview of the repository, .github/social-preview.png (1280x640, the size that GitHub asks for), from the data of the site: the logo and the name with its highlighted word (assets/data/data.js), the line of the splash screen (the "splash.tagline" of data.js), the license, and the icons of the apps made here.
 Everything important is inside a border of 80 px (40 pt), so nothing is cropped. The image is drawn by Chrome from a page that the script writes in a temporary folder.
-  node tools/scripts/repo-card.mjs                  makes .github/social-preview.png
-  node tools/scripts/repo-card.mjs <file>           makes it at another place (the path is from the root of the repository)
+  node scripts/repo-card.mjs                  makes .github/social-preview.png
+  node scripts/repo-card.mjs <file>           makes it at another place (the path is from the root of the repository)
 It needs Node 20 or newer and Chrome (the address of chrome.exe is in the variable CHROME when it is not at its usual place).
 GitHub does not read this file from the repository: upload it in the Settings of the repository, General, Social preview.
 ```
 
-## tools/scripts/sprites.mjs
+## scripts/sprites.mjs
 
 ```
 Makes the sprites of the main website: one file with many images, so a page asks for one file and not for one for every image (RULES.md, Images).
@@ -270,9 +273,9 @@ Makes the sprites of the main website: one file with many images, so a page asks
                               and the icons of other makers (ArtCraft, TraceDraw: made smaller, 48 px at most, smoothly, in cells of 48 px). Each block is a grid as square as it can be.
 The favicon.png of each app stays: it is the favicon of its app. The splash has no single files: its images are in the sprite, and their originals (<name>_raw) are the source.
 It also writes in data.js what app.js needs to cut the sprites ("splash.sprite" and "iconSprite"), so run it again when an image or an app is added.
-  node tools/scripts/sprites.mjs            both
-  node tools/scripts/sprites.mjs icons      only the icons
-  node tools/scripts/sprites.mjs splash     only the splash (it needs the originals: assets/images/<name>_raw.png or .jpg, which are not kept in the repository)
+  node scripts/sprites.mjs            both
+  node scripts/sprites.mjs icons      only the icons
+  node scripts/sprites.mjs splash     only the splash (it needs the originals: assets/images/<name>_raw.png or .jpg, which are not kept in the repository)
 The pictures are made by Chrome (a page of this script, with a canvas), so it needs Node 20 or newer and Chrome (the variable CHROME has the address of chrome.exe
 when it is not at its usual place). Nothing is installed.
 ```

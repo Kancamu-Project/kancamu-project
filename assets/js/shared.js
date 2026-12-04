@@ -1698,6 +1698,28 @@ defineElement("search", ["input-id", "placeholder", "aria-label"], (host) => {
     return ["searchbox"];
 });
 
+function landingCards(list, tr) {
+    return list.map(({ icon: name, title, text }) => {
+        const card = element("div", "landing-card");
+        const mark = element("div", "landing-card-icon");
+        mark.appendChild(icon(name));
+        card.append(mark, element("span", "landing-card-title", tr(title)), element("span", "landing-card-text", tr(text)));
+        return card;
+    });
+}
+
+function landingSteps(list, tr) {
+    return list.map(({ title, text }, index) => {
+        const card = element("div", "landing-step");
+        card.append(element("span", "landing-step-number", i18n.number(index + 1)), element("span", "landing-step-title", tr(title)), element("span", "landing-step-text", tr(text)));
+        return card;
+    });
+}
+
+function landingFaq(list, tr) {
+    return list.map(({ question, answer }) => make("collapsible", { heading: tr(question) }, [element("span", "landing-text", tr(answer))]));
+}
+
 function make(name, attributes = {}, children = []) {
     const host = document.createElement(`kit-${name}`);
     for (const [key, value] of Object.entries(attributes)) if (value !== false && value != null) host.setAttribute(key, value === true ? "" : value);
@@ -1706,7 +1728,7 @@ function make(name, attributes = {}, children = []) {
     return host;
 }
 
-components = { element, icon, extensionOf, formatSize, status, drawer, download, expand, menu, popover, closeOverlay: closeOpen, select, otp, resizable, carousel, calendar, chart, dataTable, scroller, questionnaire, make, refreshTexts };
+components = { landingCards, landingSteps, landingFaq, element, icon, extensionOf, formatSize, status, drawer, download, expand, menu, popover, closeOverlay: closeOpen, select, otp, resizable, carousel, calendar, chart, dataTable, scroller, questionnaire, make, refreshTexts };
 
 }
 

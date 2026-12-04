@@ -6,7 +6,7 @@ use serde::Deserialize;
 use crate::store;
 
 pub const SITE: &str = "https://kancamu.site";
-pub const LIST: &str = "tools/hubmu/tools.json";
+pub const LIST: &str = "hubmu/tools/tools.json";
 const MAX_LIST: u64 = 1024 * 1024;
 const RESERVED: [&str; 4] = ["ping", "install", "run", "stop"];
 

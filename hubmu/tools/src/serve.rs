@@ -267,8 +267,8 @@ impl Shared {
 fn describe(shared: &Shared) -> Value {
     let running = lock(&shared.running);
     let all = shared.cached();
-    let tools: Vec<Value> = all.iter().filter(|tool| tool.service.is_some()).map(|tool| json!({ "id": tool.id, "installed": shared.installed(&tool.id), "running": running.contains_key(&tool.id) })).collect();
-    let apps: Vec<Value> = all.iter().filter(|tool| tool.service.is_none()).map(|tool| json!({ "id": tool.id, "name": tool.name, "installed": shared.installed(&tool.id) })).collect();
+    let tools: Vec<Value> = all.iter().filter(|tool| tool.service.is_some()).map(|tool| json!({ "id": tool.id, "name": tool.name, "description": tool.description, "installed": shared.installed(&tool.id), "running": running.contains_key(&tool.id) })).collect();
+    let apps: Vec<Value> = all.iter().filter(|tool| tool.service.is_none()).map(|tool| json!({ "id": tool.id, "name": tool.name, "description": tool.description, "installed": shared.installed(&tool.id) })).collect();
     json!({ "name": NAME, "version": env!("CARGO_PKG_VERSION"), "tools": tools, "apps": apps })
 }
 

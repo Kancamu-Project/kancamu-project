@@ -207,7 +207,7 @@ export const popup = {
 export const hubmu = {
   "name": "hubmu",
   "url": "http://127.0.0.1:8192",
-  "command": "irm https://kancamu.site/tools/hubmu/run.ps1 | iex"
+  "command": "irm https://kancamu.site/hubmu/run.ps1 | iex"
 };
 
 export const drive = {

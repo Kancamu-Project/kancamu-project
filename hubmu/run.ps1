@@ -20,7 +20,7 @@ function Invoke-Hubmu {
 
     function Read-Latest([bool]$required) {
         try {
-            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/tools/hubmu/latest.txt").Content
+            $content = (Invoke-WebRequest -UseBasicParsing -Uri "$site/hubmu/tools/latest.txt").Content
             if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
         } catch {
             if ($required) { throw "latest.txt cannot be read from $site ($($_.Exception.Message))." }

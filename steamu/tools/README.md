@@ -6,10 +6,10 @@ A web page cannot read the Steam store by itself (the store does not allow it), 
 
 ## Use it
 
-You do not run it yourself: **Hubmu** (`tools/hubmu/`) installs it the first time Steamu needs it, starts it in the background, and stops it when it is idle. Install Hubmu once (Windows, PowerShell); it then starts with the system and runs in the background:
+You do not run it yourself: **Hubmu** (`hubmu/tools/`) installs it the first time Steamu needs it, starts it in the background, and stops it when it is idle. Install Hubmu once (Windows, PowerShell); it then starts with the system and runs in the background:
 
 ```powershell
-irm https://kancamu.site/tools/hubmu/run.ps1 | iex
+irm https://kancamu.site/hubmu/run.ps1 | iex
 ```
 
 Steamu talks to Hubmu on `127.0.0.1:8192` (the route `/steamu/...`), and Hubmu passes the request to this program on a port that it chooses. Hubmu downloads the program from kancamu.site (the folder `bin/` of this one), checks the SHA-256 of `latest.txt`, and keeps it in `C:\Users\<you>\kancamu\hubmu`.
@@ -32,7 +32,7 @@ Options:
 
 ## For the maker: a new version
 
-`node tools/scripts/prepare.mjs --only=steamu` tests the program, builds it, copies it to `bin/steamu-windows-x64.exe`, and writes its SHA-256 and address in `latest.txt` (the program is kept when nothing in it changed since the version in `latest.txt`; `--force` builds it again). To make a new version, raise `version` in `Cargo.toml`.
+`node scripts/prepare.mjs --only=steamu` tests the program, builds it, copies it to `bin/steamu-windows-x64.exe`, and writes its SHA-256 and address in `latest.txt` (the program is kept when nothing in it changed since the version in `latest.txt`; `--force` builds it again). To make a new version, raise `version` in `Cargo.toml`.
 
 ## What keeps it safe
 
