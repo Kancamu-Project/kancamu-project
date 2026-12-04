@@ -6,7 +6,7 @@
 .logo-mark { background-image: url("favicon.png"); }
 .header-tools { height: 100%; }
 
-.menu-bar { flex: none; display: flex; gap: var(--gap-extra-small); }
+.menu-bar { flex: 1; min-width: 0; display: flex; gap: var(--gap-extra-small); margin-inline-start: var(--gap-medium); overflow-x: auto; scrollbar-width: none; }
 .menu-bar > button { border-color: transparent; background: transparent; }
 
 .tab-bar { flex: none; display: flex; align-items: flex-end; gap: var(--gap-small); border-bottom: var(--border-width) solid var(--border); }

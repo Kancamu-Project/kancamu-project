@@ -122,12 +122,16 @@ fn split_options(arguments: &[String]) -> (Vec<String>, Vec<String>) {
 fn setup(origins: &[String], remove: bool) -> Done {
     if remove {
         resident::remove()?;
-        println!("mu no longer starts with the system and is removed from {}.", resident::program().display());
+        println!("mu no longer starts with the system, is out of the PATH, and is removed from {}.", resident::program().display());
         return Ok(());
     }
-    let (port, autostart) = resident::setup(origins)?;
-    println!("mu is running in the background on http://127.0.0.1:{port}.");
-    match autostart {
+    let done = resident::setup(origins)?;
+    println!("mu is running in the background on http://127.0.0.1:{}.", done.port);
+    match done.path {
+        Ok(()) => println!("Open a new terminal and type `mu` (its folder is now in the PATH of your user)."),
+        Err(error) => println!("It is not in the PATH: {error}"),
+    }
+    match done.autostart {
         Ok(()) => println!("It starts with the system. The apps of Kancamu use their tools by themselves."),
         Err(error) => println!("It does not start with the system: {error}"),
     }
@@ -159,6 +163,7 @@ fn status() -> Done {
     let info = serve::ping(port).unwrap_or_default();
     println!("mu {} is running on http://127.0.0.1:{port}.", info["version"].as_str().unwrap_or("?"));
     println!("Starts with the system: {}", if resident::autostart_is_on() { "yes" } else { "no" });
+    println!("In the PATH of this terminal: {}", if resident::program().parent().is_some_and(resident::in_path) { "yes" } else { "no" });
     for tool in info["tools"].as_array().into_iter().flatten() {
         let mark = |key: &str| if tool[key] == true { "yes" } else { "no" };
         println!("  {}  installed: {}  running: {}", tool["id"].as_str().unwrap_or("?"), mark("installed"), mark("running"));

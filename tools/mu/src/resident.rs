@@ -50,6 +50,30 @@ pub fn autostart_off() -> Result<(), String> {
     registry(&["delete", AUTOSTART_KEY, "/v", AUTOSTART_VALUE, "/f"]).map(|_| ())
 }
 
+const PATH_ADD: &str = "$d = $env:MU_BIN; $items = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ }); if ($items -notcontains $d) { [Environment]::SetEnvironmentVariable('Path', (($items + $d) -join ';'), 'User') }";
+const PATH_REMOVE: &str = "$d = $env:MU_BIN; $items = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -and $_.TrimEnd('\\') -ne $d }); [Environment]::SetEnvironmentVariable('Path', ($items -join ';'), 'User')";
+
+fn path_edit(script: &str, folder: &Path) -> Result<(), String> {
+    if !platform::can_install() {
+        return Err("The PATH is changed on Windows only for now".to_string());
+    }
+    let mut command = Command::new("powershell");
+    command.args(["-NoProfile", "-NonInteractive", "-Command", script]).env("MU_BIN", folder).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    command.status().map_err(|error| error.to_string()).and_then(|status| if status.success() { Ok(()) } else { Err("The PATH of your user could not be changed".to_string()) })
+}
+
+pub fn path_add(folder: &Path) -> Result<(), String> {
+    path_edit(PATH_ADD, folder)
+}
+
+pub fn path_remove(folder: &Path) -> Result<(), String> {
+    path_edit(PATH_REMOVE, folder)
+}
+
+pub fn in_path(folder: &Path) -> bool {
+    std::env::var_os("PATH").is_some_and(|value| std::env::split_paths(&value).any(|item| same_file(&item, folder)))
+}
+
 pub fn autostart_is_on() -> bool {
     registry(&["query", AUTOSTART_KEY, "/v", AUTOSTART_VALUE]).unwrap_or(false)
 }
@@ -81,7 +105,13 @@ pub fn stop() -> Result<bool, String> {
     Ok(true)
 }
 
-pub fn setup(extra: &[String]) -> Result<(u16, Result<(), String>), String> {
+pub struct Setup {
+    pub port: u16,
+    pub autostart: Result<(), String>,
+    pub path: Result<(), String>,
+}
+
+pub fn setup(extra: &[String]) -> Result<Setup, String> {
     let current = std::env::current_exe().map_err(|error| error.to_string())?;
     let target = program();
     stop()?;
@@ -93,14 +123,18 @@ pub fn setup(extra: &[String]) -> Result<(u16, Result<(), String>), String> {
         fs::rename(&partial, &target).map_err(|error| error.to_string())?;
     }
     let autostart = autostart_on(&target);
+    let path = path_add(target.parent().ok_or("no folder for mu")?);
     let port = start(&target, extra)?;
-    Ok((port, autostart))
+    Ok(Setup { port, autostart, path })
 }
 
 pub fn remove() -> Result<(), String> {
     stop()?;
     autostart_off().ok();
     let target = program();
+    if let Some(folder) = target.parent() {
+        path_remove(folder).ok();
+    }
     if target.exists() {
         fs::remove_file(&target).map_err(|error| error.to_string())?;
     }

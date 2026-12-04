@@ -1,4 +1,4 @@
-import { i18n, popups, account, settings, storage, autocomplete, components, desktop } from "./assets/js/shared.js";
+import { mu, i18n, popups, account, settings, storage, autocomplete, components, desktop } from "./assets/js/shared.js";
 import appData from "./data.js";
 
 const PINS = "pins";
@@ -601,6 +601,36 @@ async function showMenu(anchor, project) {
     });
 }
 
+async function callMu(path, timeout) {
+    const response = await fetch(`${mu.url}${path}`, { method: "POST", signal: AbortSignal.timeout(timeout) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error ?? String(response.status));
+    return body;
+}
+
+async function runNative(project) {
+    const { pingMs, installMs } = i18n.data.nativeService;
+    const name = pickText(project.name);
+    let info = null;
+    try {
+        info = await (await fetch(`${mu.url}/ping`, { signal: AbortSignal.timeout(pingMs) })).json();
+    } catch {
+        info = null;
+    }
+    const app = info?.name === mu.name ? info.apps?.find((item) => item.id === project.native) : null;
+    if (!app) return showRun(project);
+    try {
+        if (!app.installed) {
+            popups.toast(t("native.installing", { name }));
+            await callMu(`/install/${project.native}`, installMs);
+        }
+        await callMu(`/run/${project.native}`, pingMs * 4);
+        popups.toast(t("native.started", { name }), { kind: "success" });
+    } catch (error) {
+        popups.toast(t("native.failed", { name, message: error.message }), { kind: "error" });
+    }
+}
+
 async function showRun(project) {
     const commands = i18n.data.nativeCommands.map(({ command }) => command.replaceAll("{id}", project.native)).join("\n");
     if (!(await popups.ask({ title: t("run.title", { name: pickText(project.name) }), text: t("run.text"), code: commands, ok: t("run.copy") }))) return;
@@ -659,7 +689,7 @@ function createProjectCard(project) {
         run.title = t("run.button");
         run.setAttribute("aria-label", run.title);
         run.appendChild(createGlyph("download"));
-        run.addEventListener("click", () => showRun(project));
+        run.addEventListener("click", () => runNative(project));
         actions.append(run);
     }
     actions.append(more);
@@ -887,6 +917,7 @@ async function loadData() {
     state.pins = settings.get(PINS, { ids: null, updated: 0 }).ids ?? data.projects.filter((project) => project.pinned).map((project) => project.id);
     state.iconSprite = data.iconSprite || null;
     document.getElementById("support-link").href = data.support.url;
+    document.getElementById("source-link").href = data.source.url;
     restoreFilters();
     i18n.selects();
     renderAll();

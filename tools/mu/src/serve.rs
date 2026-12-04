@@ -26,6 +26,7 @@ const MAX_ANSWER: u64 = 32 * 1024 * 1024;
 const NAME: &str = "mu";
 const PING: &str = "ping";
 const INSTALL: &str = "install";
+const RUN: &str = "run";
 const STOP: &str = "stop";
 
 pub struct Config {
@@ -124,7 +125,7 @@ pub fn free_port() -> Result<u16, String> {
 
 impl Shared {
     fn cached(&self) -> Vec<Tool> {
-        lock(&self.list).0.iter().filter(|tool| tool.service.is_some()).cloned().collect()
+        lock(&self.list).0.clone()
     }
 
     fn tools(&self) -> Vec<Tool> {
@@ -265,8 +266,10 @@ impl Shared {
 
 fn describe(shared: &Shared) -> Value {
     let running = lock(&shared.running);
-    let tools: Vec<Value> = shared.cached().iter().map(|tool| json!({ "id": tool.id, "installed": shared.installed(&tool.id), "running": running.contains_key(&tool.id) })).collect();
-    json!({ "name": NAME, "version": env!("CARGO_PKG_VERSION"), "tools": tools })
+    let all = shared.cached();
+    let tools: Vec<Value> = all.iter().filter(|tool| tool.service.is_some()).map(|tool| json!({ "id": tool.id, "installed": shared.installed(&tool.id), "running": running.contains_key(&tool.id) })).collect();
+    let apps: Vec<Value> = all.iter().filter(|tool| tool.service.is_none()).map(|tool| json!({ "id": tool.id, "name": tool.name, "installed": shared.installed(&tool.id) })).collect();
+    json!({ "name": NAME, "version": env!("CARGO_PKG_VERSION"), "tools": tools, "apps": apps })
 }
 
 fn handle(shared: &Shared, mut request: Request) {
@@ -316,6 +319,20 @@ fn handle(shared: &Shared, mut request: Request) {
             };
             match shared.install(tool) {
                 Ok(number) => answer(request, 200, json!({ "id": tool.id, "installed": true, "version": number }), allowed),
+                Err(message) => answer(request, 502, json!({ "error": message }), allowed),
+            }
+        }
+        [first, id] if *first == RUN && method == Method::Post => {
+            let tools = shared.tools();
+            let Some(tool) = catalog::find(&tools, id).filter(|tool| tool.service.is_none() && !tool.terminal) else {
+                return answer(request, 404, json!({ "error": "no such app" }), allowed);
+            };
+            let state = store::load();
+            let Some(installed) = state.installed.get(&tool.id) else {
+                return answer(request, 409, json!({ "error": "it is not installed" }), allowed);
+            };
+            match install::launch(tool, installed, &[]) {
+                Ok(_) => answer(request, 200, json!({ "id": tool.id, "started": true }), allowed),
                 Err(message) => answer(request, 502, json!({ "error": message }), allowed),
             }
         }

@@ -476,6 +476,7 @@ async function restore(reset = false) {
   activate(state.tabs.find((tab) => tab.id === wanted)?.id ?? state.tabs[0].id);
 }
 
+$("header").querySelector(".logo").after(els.menuBar);
 buildMenuBar();
 applyPreferences();
 account.bind(els.accountButton);

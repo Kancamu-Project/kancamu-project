@@ -688,8 +688,12 @@ body:not(.ready) :is(#home, #footer) {
 #footer #support-link:hover {
     color: var(--yellow);
 }
+#footer #source-link,
+#footer #source-link:hover {
+    color: var(--blue);
+}
 
-#sitemap-link {
+#about-button {
     margin-inline-start: auto;
 }
 #page {

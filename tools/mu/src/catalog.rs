@@ -8,7 +8,7 @@ use crate::store;
 pub const SITE: &str = "https://kancamu.site";
 pub const LIST: &str = "tools/mu/tools.json";
 const MAX_LIST: u64 = 1024 * 1024;
-const RESERVED: [&str; 3] = ["ping", "install", "stop"];
+const RESERVED: [&str; 4] = ["ping", "install", "run", "stop"];
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

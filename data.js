@@ -131,6 +131,21 @@ export default {
       "zh-CN": "下载",
       "ar-SA": "تنزيل"
     },
+    "native.installing": {
+      "en-US": "Installing {name}…",
+      "zh-CN": "正在安装 {name}…",
+      "ar-SA": "جارٍ تثبيت {name}…"
+    },
+    "native.started": {
+      "en-US": "{name} is opening",
+      "zh-CN": "{name} 正在打开",
+      "ar-SA": "{name} قيد الفتح"
+    },
+    "native.failed": {
+      "en-US": "{name}: {message}",
+      "zh-CN": "{name}：{message}",
+      "ar-SA": "{name}: {message}"
+    },
     "run.title": {
       "en-US": "Download and open {name}",
       "zh-CN": "下载并打开 {name}",
@@ -185,6 +200,11 @@ export default {
       "en-US": "Click or press a key to continue",
       "zh-CN": "点击或按任意键继续",
       "ar-SA": "انقر أو اضغط أي مفتاح للمتابعة"
+    },
+    "source.title": {
+      "en-US": "Source code",
+      "zh-CN": "源代码",
+      "ar-SA": "الشفرة المصدرية"
     },
     "sitemap.title": {
       "en-US": "Sitemap",
@@ -907,6 +927,34 @@ export default {
       "alternatives": [
         "Notepad",
         "Notepad++"
+      ]
+    },
+    {
+      "id": "codemu",
+      "name": {
+        "en-US": "Code{highlight}"
+      },
+      "description": {
+        "en-US": "A code editor in your browser.",
+        "zh-CN": "浏览器里的代码编辑器。",
+        "ar-SA": "محرر أكواد في متصفحك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "codemu/",
+      "icon": "codemu/favicon.png",
+      "color": "#1782db",
+      "tags": [
+        "official",
+        "tools",
+        "productivity",
+        "beta"
+      ],
+      "alternatives": [
+        "Visual Studio Code",
+        "vscode.dev"
       ]
     },
     {
@@ -1681,6 +1729,9 @@ export default {
   "support": {
     "url": "https://saweria.co/kancamu"
   },
+  "source": {
+    "url": "https://github.com/Kancamu-Project/kancamu-project"
+  },
   "iconSprite": {
     "file": "assets/images/icons.webp",
     "width": 272,
@@ -1756,43 +1807,48 @@ export default {
         32,
         16
       ],
-      "hashmu": [
+      "codemu": [
         64,
         32,
         16
       ],
-      "searchmu": [
+      "hashmu": [
         0,
+        48,
+        16
+      ],
+      "searchmu": [
+        16,
         48,
         16
       ],
       "homu": [
-        16,
-        48,
-        16
-      ],
-      "youmu": [
         32,
         48,
         16
       ],
-      "assetmu": [
+      "youmu": [
         48,
+        48,
+        16
+      ],
+      "assetmu": [
+        64,
         48,
         16
       ],
       "kitmu": [
-        64,
-        48,
-        16
-      ],
-      "muai": [
         0,
         64,
         16
       ],
-      "kancamu-desktop": [
+      "muai": [
         16,
+        64,
+        16
+      ],
+      "kancamu-desktop": [
+        32,
         64,
         16
       ],
@@ -1855,6 +1911,10 @@ export default {
     "linux-arm64": "Linux (ARM64)",
     "macos-x64": "macOS (Intel)",
     "macos-arm64": "macOS (Apple silicon)"
+  },
+  "nativeService": {
+    "pingMs": 1500,
+    "installMs": 900000
   },
   "nativeCommands": [
     {

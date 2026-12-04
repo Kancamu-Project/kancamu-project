@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codemu — A code editor in your browser.</title>
+<meta name="description" content="A code editor in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Codemu">
+<meta property="og:description" content="A code editor in your browser.">
+<meta property="og:url" content="https://kancamu.site/codemu/">
+<meta property="og:image" content="https://kancamu.site/codemu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Codemu: A code editor in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/codemu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Codemu","url":"https://kancamu.site/codemu/","description":"A code editor in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/codemu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#1a1a1b">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Codemu</h1>
+  <p>A code editor in your browser.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header" theme></kit-header>
+<div id="main" class="main">
+  <div id="menu-bar" class="menu-bar" role="menubar"></div>
+  <div id="side" class="side">
+    <div class="side-tabs" role="tablist" data-i18n-label="side.label">
+      <button id="explorer-tab" class="side-tab on" type="button" role="tab" aria-selected="true"><span data-i18n="side.explorer"></span></button>
+      <button id="search-tab" class="side-tab" type="button" role="tab" aria-selected="false"><span data-i18n="side.search"></span></button>
+    </div>
+    <div id="explorer-panel" class="side-panel">
+      <div class="side-tools">
+        <button id="explorer-new-file" class="square" type="button" data-i18n-title="explorer.newFile" data-i18n-label="explorer.newFile"><span class="icon icon-plus"></span></button>
+        <button id="explorer-new-folder" class="square" type="button" data-i18n-title="explorer.newFolder" data-i18n-label="explorer.newFolder"><span class="icon icon-folder-plus"></span></button>
+        <button id="explorer-refresh" class="square" type="button" data-i18n-title="explorer.refresh" data-i18n-label="explorer.refresh"><span class="icon icon-refresh"></span></button>
+        <button id="explorer-open" class="square" type="button" data-i18n-title="cmd.openFolder" data-i18n-label="cmd.openFolder"><span class="icon icon-folder-open"></span></button>
+      </div>
+      <div id="explorer-body" class="side-body" role="tree"></div>
+    </div>
+    <div id="search-panel" class="side-panel hidden">
+      <div class="search-form">
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="search.placeholder" data-i18n-label="search.label">
+        <div class="search-options">
+          <label class="search-option"><input id="search-case" class="checkbox" type="checkbox"><span data-i18n="search.matchCase"></span></label>
+          <label class="search-option"><input id="search-word" class="checkbox" type="checkbox"><span data-i18n="search.wholeWord"></span></label>
+          <label class="search-option"><input id="search-regex" class="checkbox" type="checkbox"><span data-i18n="search.regex"></span></label>
+        </div>
+        <button id="search-go" type="button"><span data-i18n="search.go"></span></button>
+        <span class="search-scope" data-i18n="search.scope"></span>
+      </div>
+      <div id="search-results" class="side-body"></div>
+    </div>
+  </div>
+  <div class="work">
+    <div class="tab-bar">
+      <div id="tabs" class="tab-strip" role="tablist" data-i18n-label="tab.list"></div>
+      <button id="new-tab-button" class="square" type="button" data-i18n-title="tab.new" data-i18n-label="tab.new"><span class="icon icon-plus"></span></button>
+    </div>
+    <div class="stage">
+      <div id="editor" class="editor hidden"></div>
+      <div id="welcome" class="welcome hidden">
+        <span class="welcome-title" data-i18n="welcome.title"></span>
+        <div class="welcome-actions">
+          <button id="welcome-folder" class="primary" type="button"><span data-i18n="cmd.openFolder"></span></button>
+          <button id="welcome-files" type="button"><span data-i18n="cmd.openFiles"></span></button>
+          <button id="welcome-new" type="button"><span data-i18n="cmd.newFile"></span></button>
+        </div>
+      </div>
+      <div id="loading" class="loading">
+        <span class="spinner"></span>
+        <span class="loading-text" data-i18n="loading.editor"></span>
+        <button id="loading-retry" class="hidden" type="button"><span data-i18n="loading.retry"></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<input id="file-input" type="file" multiple hidden>
+<div id="popups" class="popups"></div>
+</body>
+</html>
