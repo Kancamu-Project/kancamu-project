@@ -2,7 +2,9 @@ import { auth as authData, brand as brandData, cleanup as cleanupData, drive as 
 import { icons } from "../icons/icons.js";
 
 const unix = !/win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
-export const toolsmu = { ...toolsmuData, unix, command: toolsmuData.commands[unix ? "unix" : "windows"] };
+const toolsmuSite = location.origin;
+const toolsmuCommands = Object.fromEntries(Object.entries(toolsmuData.commands).map(([system, text]) => [system, text.replaceAll("{site}", toolsmuSite)]));
+export const toolsmu = { ...toolsmuData, unix, site: toolsmuSite, commands: toolsmuCommands, command: toolsmuCommands[unix ? "unix" : "windows"] };
 export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage;
 
 {

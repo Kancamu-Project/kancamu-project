@@ -20,7 +20,7 @@ const state = {
     frames: {},
 };
 
-function saveFilters() {
+function saveFilters(push = false) {
     const params = new URLSearchParams();
     if (state.query) params.set("q", state.query);
     if (state.tag !== "all") params.set("tag", state.tag);
@@ -33,7 +33,9 @@ function saveFilters() {
     if (state.active) params.set("tab", state.active);
     for (const id of state.tabs) if (state.frames[id]) params.set(`s.${id}`, state.frames[id]);
     const search = params.toString();
-    history.replaceState(null, "", location.pathname + (search ? `?${search}` : "") + location.hash);
+    const address = location.pathname + (search ? `?${search}` : "") + location.hash;
+    const current = location.pathname + location.search + location.hash;
+    if (push && address !== current) history.pushState(null, "", address); else history.replaceState(null, "", address);
     syncControls();
 }
 
@@ -58,7 +60,7 @@ function restoreFilters() {
 function goHome() {
     state.active = null;
     state.page = "";
-    saveFilters();
+    saveFilters(true);
     renderTabs();
     syncViewer();
     renderPage();
@@ -136,7 +138,7 @@ function openTab(id) {
 
 function selectTab(id) {
     state.active = id;
-    saveFilters();
+    saveFilters(true);
     renderTabs();
     syncViewer();
 }
@@ -334,7 +336,7 @@ window.addEventListener("message", (event) => {
 
 function openPage(name) {
     state.page = name;
-    saveFilters();
+    saveFilters(true);
     syncViewer();
     renderPage();
     document.getElementById("page").scrollTop = 0;
@@ -467,6 +469,69 @@ async function callMu(path, timeout) {
     return body;
 }
 
+const toolsmuButton = document.getElementById("toolsmu-button");
+const mu = { info: null, timer: 0, watchers: new Set() };
+
+const working = (job) => job.stage !== "done" && job.stage !== "failed";
+const muBusy = () => Boolean(mu.info?.installs?.some(working));
+
+function drawToolsmuButton() {
+    const key = mu.info ? "toolsmu.downloads" : "toolsmu.title";
+    toolsmuButton.dataset.i18nTitle = key;
+    toolsmuButton.dataset.i18nLabel = key;
+    toolsmuButton.title = t(key);
+    toolsmuButton.setAttribute("aria-label", t(key));
+    toolsmuButton.classList.toggle("busy", muBusy());
+}
+
+async function pingMu() {
+    clearTimeout(mu.timer);
+    try {
+        const info = await (await fetch(`${toolsmu.url}/ping`, { signal: AbortSignal.timeout(appData.nativeService.pingMs) })).json();
+        mu.info = info?.name === toolsmu.name ? info : null;
+    } catch {
+        mu.info = null;
+    }
+    drawToolsmuButton();
+    mu.watchers.forEach((watcher) => watcher(mu.info));
+    if (muBusy() || mu.watchers.size) mu.timer = setTimeout(pingMu, appData.nativeService.watchMs);
+}
+
+function watchMu(watcher) {
+    mu.watchers.add(watcher);
+    pingMu();
+    return () => mu.watchers.delete(watcher);
+}
+
+function createJobRow(job) {
+    const row = createElement("div", "download");
+    const head = createElement("div", "download-head");
+    head.append(createElement("span", "download-name", job.name), createElement("span", "download-stage", t(`download.${job.stage}`)));
+    row.append(head);
+    if (job.stage === "failed") {
+        row.append(createElement("span", "download-error", job.error ?? ""));
+    } else if (job.stage === "downloading" || job.stage === "installing") {
+        const bar = createElement("div", "progress");
+        const fill = createElement("div", "progress-fill");
+        fill.style.width = `${job.total ? Math.round((job.done / job.total) * 100) : 0}%`;
+        bar.append(fill);
+        row.append(bar, createElement("span", "download-size", `${components.formatSize(job.done)} / ${components.formatSize(job.total)}`));
+    }
+    return row;
+}
+
+async function showDownloads() {
+    const list = createElement("div", "downloads");
+    const draw = (info) => {
+        const jobs = info?.installs ?? [];
+        list.replaceChildren(...(jobs.length ? jobs.map(createJobRow) : [createElement("span", "downloads-empty", t("download.none"))]));
+    };
+    draw(mu.info);
+    const stop = watchMu(draw);
+    await popups.sheet({ title: t("toolsmu.downloads"), node: list });
+    stop();
+}
+
 async function runNative(project) {
     const { pingMs, installMs } = i18n.data.nativeService;
     const name = pickText(project.name);
@@ -478,14 +543,24 @@ async function runNative(project) {
     }
     const app = info?.name === toolsmu.name ? info.apps?.find((item) => item.id === project.native) : null;
     if (!app) return showRun(project);
+    let note = null;
+    let stop = () => {};
     try {
         if (!app.installed) {
-            popups.toast(t("native.installing", { name }));
+            note = popups.toast(t("native.installing", { name }), { progress: 0, duration: 0 });
+            stop = watchMu((current) => {
+                const job = current?.installs?.find((item) => item.id === project.native);
+                if (job?.total) note.set(t(`download.${job.stage}`) + ` ${name}`, job.done / job.total);
+            });
             await callMu(`/install/${project.native}`, installMs);
+            stop();
+            note.close();
         }
         await callMu(`/run/${project.native}`, pingMs * 4);
         popups.toast(t("native.started", { name }), { kind: "success" });
     } catch (error) {
+        stop();
+        note?.close();
         popups.toast(t("native.failed", { name, message: error.message }), { kind: "error" });
     }
 }
@@ -501,7 +576,7 @@ async function showCommand({ title, text, code }) {
 }
 
 function showRun(project) {
-    const command = i18n.data.nativeCommands[toolsmu.unix ? "unix" : "windows"].replaceAll("{id}", project.native);
+    const command = i18n.data.nativeCommands[toolsmu.unix ? "unix" : "windows"].replaceAll("{site}", toolsmu.site).replaceAll("{id}", project.native);
     return showCommand({ title: t("run.title", { name: pickText(project.name) }), text: t("run.text"), code: command });
 }
 
@@ -788,6 +863,16 @@ async function loadData() {
     document.body.classList.add("ready");
 }
 
+window.addEventListener("popstate", () => {
+    if (!state.projects.length) return;
+    Object.assign(state, { tag: "all", sort: "asc", view: "grid" });
+    restoreFilters();
+    components.closeOverlay();
+    renderAll();
+    syncControls();
+    syncViewer();
+});
+
 function load() {
     loadData().catch((error) => {
         console.error(error);
@@ -880,21 +965,10 @@ document.addEventListener("drop", () => { clearDropTargets(); stopWaiting(); });
 
 account.bind(document.getElementById("account-button"));
 
-const toolsmuButton = document.getElementById("toolsmu-button");
-
-async function checkToolsmu() {
-    try {
-        const response = await fetch(`${toolsmu.url}/ping`, { signal: AbortSignal.timeout(appData.nativeService.pingMs) });
-        toolsmuButton.hidden = (await response.json()).name === toolsmu.name;
-    } catch {
-        toolsmuButton.hidden = false;
-    }
-}
-
-toolsmuButton.addEventListener("click", () => showCommand({ title: t("toolsmu.title"), text: t("toolsmu.text"), code: toolsmu.command }));
-document.addEventListener("visibilitychange", () => !document.hidden && checkToolsmu());
-window.addEventListener("focus", checkToolsmu);
-checkToolsmu();
+toolsmuButton.addEventListener("click", () => (mu.info ? showDownloads() : showCommand({ title: t("toolsmu.title"), text: t("toolsmu.text"), code: toolsmu.command })));
+document.addEventListener("visibilitychange", () => !document.hidden && pingMu());
+window.addEventListener("focus", pingMu);
+pingMu();
 
 document.getElementById("publisher-filter").addEventListener("change", (event) => {
     state.publisher = event.target.value;

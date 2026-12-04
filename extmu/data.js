@@ -189,9 +189,9 @@ export default {
       "ar-SA": "Ext<span class=\"highlight\">{highlight}</span>"
     },
     "hero.eyebrow": {
-      "en-US": "Free and open source",
-      "zh-CN": "免费且开源",
-      "ar-SA": "مجاني ومفتوح المصدر"
+      "en-US": "Free & open source",
+      "zh-CN": "免费&开源",
+      "ar-SA": "مجاني & مفتوح المصدر"
     },
     "hero.title": {
       "en-US": "See every request. Save every file.",

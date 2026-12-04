@@ -1,8 +1,8 @@
 export default {
   "name": {
-    "en-US": "Galle{highlight} — your images and videos",
-    "zh-CN": "Galle{highlight} — 你的图片和视频",
-    "ar-SA": "Galle{highlight} — صورك ومقاطع الفيديو"
+    "en-US": "Galle{highlight} — your images & videos",
+    "zh-CN": "Galle{highlight} — 你的图片&视频",
+    "ar-SA": "Galle{highlight} — صورك & مقاطع الفيديو"
   },
   "brandColor": "#1782db",
   "limits": {
@@ -96,9 +96,9 @@ export default {
       "ar-SA": "ابحث بالاسم…"
     },
     "search.label": {
-      "en-US": "Search images and videos",
-      "zh-CN": "搜索图片和视频",
-      "ar-SA": "البحث في الصور والفيديو"
+      "en-US": "Search images & videos",
+      "zh-CN": "搜索图片&视频",
+      "ar-SA": "البحث في الصور & الفيديو"
     },
     "refresh": {
       "en-US": "Refresh",
@@ -111,9 +111,9 @@ export default {
       "ar-SA": "الألبوم"
     },
     "album.all": {
-      "en-US": "All images and videos",
-      "zh-CN": "所有图片和视频",
-      "ar-SA": "كل الصور والفيديو"
+      "en-US": "All images & videos",
+      "zh-CN": "所有图片&视频",
+      "ar-SA": "كل الصور & الفيديو"
     },
     "album.root": {
       "en-US": "Drive root",
@@ -161,9 +161,9 @@ export default {
       "ar-SA": "مساحتك كبيرة جدًا لعرضها كاملة، لذا بعض الملفات غير ظاهرة."
     },
     "loading": {
-      "en-US": "Loading your images and videos…",
-      "zh-CN": "正在加载你的图片和视频…",
-      "ar-SA": "جارٍ تحميل صورك ومقاطع الفيديو…"
+      "en-US": "Loading your images & videos…",
+      "zh-CN": "正在加载你的图片&视频…",
+      "ar-SA": "جارٍ تحميل صورك & مقاطع الفيديو…"
     },
     "empty.title": {
       "en-US": "No images or videos yet",

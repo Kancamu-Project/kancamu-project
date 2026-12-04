@@ -404,9 +404,9 @@ export default {
       "ar-SA": "نقل إلى الخلف"
     },
     "set.clock": {
-      "en-US": "Show the clock and the date",
-      "zh-CN": "显示时钟和日期",
-      "ar-SA": "إظهار الساعة والتاريخ"
+      "en-US": "Show the clock & the date",
+      "zh-CN": "显示时钟&日期",
+      "ar-SA": "إظهار الساعة & التاريخ"
     },
     "set.greeting": {
       "en-US": "Show a greeting",

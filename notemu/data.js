@@ -491,9 +491,9 @@ export default {
       "ar-SA": "تحديد الكل"
     },
     "cmd.dateTime": {
-      "en-US": "Time and date",
-      "zh-CN": "时间和日期",
-      "ar-SA": "الوقت والتاريخ"
+      "en-US": "Time & date",
+      "zh-CN": "时间&日期",
+      "ar-SA": "الوقت & التاريخ"
     },
     "cmd.wordWrap": {
       "en-US": "Word wrap",

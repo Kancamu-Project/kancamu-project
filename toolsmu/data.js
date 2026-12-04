@@ -142,9 +142,9 @@ export default {
       "ar-SA": "تم النسخ"
     },
     "hero.eyebrow": {
-      "en-US": "Free and open source",
-      "zh-CN": "免费且开源",
-      "ar-SA": "مجاني ومفتوح المصدر"
+      "en-US": "Free & open source",
+      "zh-CN": "免费&开源",
+      "ar-SA": "مجاني & مفتوح المصدر"
     },
     "hero.title": {
       "en-US": "One install. Every tool, ready.",
@@ -347,9 +347,9 @@ export default {
       "ar-SA": "تثبيت"
     },
     "action.installOpen": {
-      "en-US": "Install and open",
-      "zh-CN": "安装并打开",
-      "ar-SA": "تثبيت وفتح"
+      "en-US": "Install & open",
+      "zh-CN": "安装&打开",
+      "ar-SA": "تثبيت & فتح"
     },
     "action.open": {
       "en-US": "Open",
@@ -387,9 +387,9 @@ export default {
       "ar-SA": "بعد تثبيت Toolsmu تبدأ كل الأوامر بـ mu."
     },
     "cmd.status": {
-      "en-US": "Show Toolsmu and its tools",
-      "zh-CN": "显示 Toolsmu 及其工具",
-      "ar-SA": "عرض Toolsmu وأدواته"
+      "en-US": "Show Toolsmu & its tools",
+      "zh-CN": "显示 Toolsmu & 其工具",
+      "ar-SA": "عرض Toolsmu & أدواته"
     },
     "cmd.web": {
       "en-US": "Open the website, or one app of it",
@@ -507,9 +507,9 @@ export default {
       "ar-SA": "Windows"
     },
     "system.unix": {
-      "en-US": "macOS and Linux",
-      "zh-CN": "macOS 和 Linux",
-      "ar-SA": "macOS وLinux"
+      "en-US": "macOS & Linux",
+      "zh-CN": "macOS & Linux",
+      "ar-SA": "macOS & Linux"
     }
   },
   "systems": [

@@ -474,9 +474,9 @@ export default {
       "ar-SA": "واجهة API متوافقة مع OpenAI…"
     },
     "conn.button": {
-      "en-US": "Connections: the API and the files on this PC",
-      "zh-CN": "连接：API 和这台电脑上的文件",
-      "ar-SA": "الاتصالات: واجهة API وملفات هذا الجهاز"
+      "en-US": "Connections: the API & the files on this PC",
+      "zh-CN": "连接：API & 这台电脑上的文件",
+      "ar-SA": "الاتصالات: واجهة API & ملفات هذا الجهاز"
     },
     "conn.title": {
       "en-US": "Connections",
@@ -654,9 +654,9 @@ export default {
       "ar-SA": "تعذّر الوصول إلى {url}. إما أن الخادم لا يعمل، أو العنوان خاطئ، أو أن الخادم لا يسمح لهذه الصفحة باستخدامه (CORS: يجب أن يرد على المتصفح برأس Access-Control-Allow-Origin ويسمح برأس Authorization)."
     },
     "conn.writeMode": {
-      "en-US": "Writing and editing files",
-      "zh-CN": "写入和编辑文件",
-      "ar-SA": "كتابة الملفات وتعديلها"
+      "en-US": "Writing & editing files",
+      "zh-CN": "写入&编辑文件",
+      "ar-SA": "كتابة الملفات & تعديلها"
     },
     "conn.mode.each": {
       "en-US": "Ask me for every change",
@@ -754,9 +754,9 @@ export default {
       "ar-SA": "Windows (PowerShell)"
     },
     "conn.helper.cmdUnix": {
-      "en-US": "macOS and Linux",
-      "zh-CN": "macOS 和 Linux",
-      "ar-SA": "macOS و Linux"
+      "en-US": "macOS & Linux",
+      "zh-CN": "macOS & Linux",
+      "ar-SA": "macOS & Linux"
     },
     "conn.copyCommand": {
       "en-US": "Copy",
@@ -769,9 +769,9 @@ export default {
       "ar-SA": "اتصال"
     },
     "conn.advanced": {
-      "en-US": "Address and token by hand",
-      "zh-CN": "手动填写地址和令牌",
-      "ar-SA": "العنوان والرمز يدويًا"
+      "en-US": "Address & token by hand",
+      "zh-CN": "手动填写地址&令牌",
+      "ar-SA": "العنوان & الرمز يدويًا"
     },
     "helper.connected": {
       "en-US": "muai tools is connected. Folder: {folder}",

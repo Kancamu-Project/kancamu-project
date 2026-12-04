@@ -147,9 +147,9 @@ export default {
       "ar-SA": "{name}: {message}"
     },
     "run.title": {
-      "en-US": "Download and open {name}",
-      "zh-CN": "下载并打开 {name}",
-      "ar-SA": "نزّل {name} وافتحه"
+      "en-US": "Download & open {name}",
+      "zh-CN": "下载&打开 {name}",
+      "ar-SA": "نزّل {name} & افتحه"
     },
     "run.text": {
       "en-US": "Copy and paste this command into a terminal:",
@@ -217,9 +217,9 @@ export default {
       "ar-SA": "حول"
     },
     "terms.title": {
-      "en-US": "Terms and conditions",
-      "zh-CN": "条款与条件",
-      "ar-SA": "الشروط والأحكام"
+      "en-US": "Terms & conditions",
+      "zh-CN": "条款&条件",
+      "ar-SA": "الشروط & الأحكام"
     },
     "page.updated": {
       "en-US": "Last updated: {date}",
@@ -280,6 +280,41 @@ export default {
       "en-US": "Paste the command in a terminal to install Toolsmu. It runs by itself.",
       "zh-CN": "把命令粘贴到终端以安装 Toolsmu。它会自动运行。",
       "ar-SA": "الصق الأمر في الطرفية لتثبيت Toolsmu. يعمل تلقائيًا."
+    },
+    "toolsmu.downloads": {
+      "en-US": "Downloads",
+      "zh-CN": "下载",
+      "ar-SA": "التنزيلات"
+    },
+    "download.none": {
+      "en-US": "No downloads",
+      "zh-CN": "没有下载",
+      "ar-SA": "لا توجد تنزيلات"
+    },
+    "download.checking": {
+      "en-US": "Checking…",
+      "zh-CN": "正在检查…",
+      "ar-SA": "جارٍ الفحص…"
+    },
+    "download.downloading": {
+      "en-US": "Downloading…",
+      "zh-CN": "正在下载…",
+      "ar-SA": "جارٍ التنزيل…"
+    },
+    "download.installing": {
+      "en-US": "Installing…",
+      "zh-CN": "正在安装…",
+      "ar-SA": "جارٍ التثبيت…"
+    },
+    "download.done": {
+      "en-US": "Done",
+      "zh-CN": "完成",
+      "ar-SA": "تم"
+    },
+    "download.failed": {
+      "en-US": "Failed",
+      "zh-CN": "失败",
+      "ar-SA": "فشل"
     }
   },
   "tagColors": {
@@ -1714,11 +1749,12 @@ export default {
   },
   "nativeService": {
     "pingMs": 1500,
+    "watchMs": 1000,
     "installMs": 900000
   },
   "nativeCommands": {
-    "windows": "& ([scriptblock]::Create((irm https://kancamu.site/toolsmu/run.ps1))) run {id}",
-    "unix": "curl -fsSL https://kancamu.site/toolsmu/run.sh | sh -s -- run {id}"
+    "windows": "& ([scriptblock]::Create((irm {site}/toolsmu/run.ps1))) run {id}",
+    "unix": "curl -fsSL {site}/toolsmu/run.sh | sh -s -- run {id}"
   },
   "storageFolder": "kancamu"
 };

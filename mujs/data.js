@@ -117,9 +117,9 @@ export default {
         {
           "id": "numbers",
           "title": {
-            "en-US": "Numbers and math",
-            "zh-CN": "数字和运算",
-            "ar-SA": "الأرقام والحساب"
+            "en-US": "Numbers & math",
+            "zh-CN": "数字&运算",
+            "ar-SA": "الأرقام & الحساب"
           },
           "explain": {
             "en-US": [
@@ -153,9 +153,9 @@ export default {
         {
           "id": "strings",
           "title": {
-            "en-US": "Text and templates",
-            "zh-CN": "文字与模板",
-            "ar-SA": "النصوص والقوالب"
+            "en-US": "Text & templates",
+            "zh-CN": "文字&模板",
+            "ar-SA": "النصوص & القوالب"
           },
           "explain": {
             "en-US": [
@@ -329,9 +329,9 @@ export default {
         {
           "id": "if-else",
           "title": {
-            "en-US": "If and else",
-            "zh-CN": "if 和 else",
-            "ar-SA": "if و else"
+            "en-US": "If & else",
+            "zh-CN": "if & else",
+            "ar-SA": "if & else"
           },
           "explain": {
             "en-US": [
@@ -423,9 +423,9 @@ export default {
     {
       "id": "loops-and-arrays",
       "title": {
-        "en-US": "Loops and arrays",
-        "zh-CN": "循环和数组",
-        "ar-SA": "الحلقات والمصفوفات"
+        "en-US": "Loops & arrays",
+        "zh-CN": "循环&数组",
+        "ar-SA": "الحلقات & المصفوفات"
       },
       "lessons": [
         {

@@ -1180,9 +1180,9 @@ export default {
       "ar-SA": "عند فقدان النافذة للتركيز"
     },
     "tabs.title": {
-      "en-US": "Open files and folder",
-      "zh-CN": "已打开的文件和文件夹",
-      "ar-SA": "الملفات والمجلد المفتوحة"
+      "en-US": "Open files & folder",
+      "zh-CN": "已打开的文件&文件夹",
+      "ar-SA": "الملفات & المجلد المفتوحة"
     },
     "tabs.hint": {
       "en-US": "The open files and the folder are kept in this browser, so they come back when you open Codemu again.",

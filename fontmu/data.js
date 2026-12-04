@@ -584,9 +584,9 @@ export default {
       "ar-SA": "افتح في Fontsource"
     },
     "detail.weights": {
-      "en-US": "Weights and styles",
-      "zh-CN": "字重与样式",
-      "ar-SA": "الأوزان والأنماط"
+      "en-US": "Weights & styles",
+      "zh-CN": "字重&样式",
+      "ar-SA": "الأوزان & الأنماط"
     },
     "detail.languages": {
       "en-US": "Languages",

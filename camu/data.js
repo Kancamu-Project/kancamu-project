@@ -1,8 +1,8 @@
 export default {
   "name": {
-    "en-US": "Ca{highlight} — photos and videos from your camera",
-    "zh-CN": "Ca{highlight} — 用摄像头拍照和录像",
-    "ar-SA": "Ca{highlight} — صور وفيديو من كاميرتك"
+    "en-US": "Ca{highlight} — photos & videos from your camera",
+    "zh-CN": "Ca{highlight} — 用摄像头拍照&录像",
+    "ar-SA": "Ca{highlight} — صور & فيديو من كاميرتك"
   },
   "brandColor": "#ef2142",
   "resolutions": [
@@ -680,9 +680,9 @@ export default {
       "ar-SA": "تحويل الخلفية إلى بكسلات"
     },
     "effect.mono": {
-      "en-US": "Black and white",
+      "en-US": "Black & white",
       "zh-CN": "黑白",
-      "ar-SA": "أبيض وأسود"
+      "ar-SA": "أبيض & أسود"
     },
     "effect.warm": {
       "en-US": "Warm",
@@ -781,7 +781,7 @@ export default {
     },
     "gallery.label": {
       "en-US": "View all shots",
-      "zh-CN": "查看所有照片和视频",
+      "zh-CN": "查看所有照片&视频",
       "ar-SA": "عرض كل اللقطات"
     },
     "gallery.title": {
@@ -1075,9 +1075,9 @@ export default {
       "ar-SA": "ابتسم وثبّت ابتسامتك لحظة لالتقاط الصورة."
     },
     "scan.label": {
-      "en-US": "Scan QR codes and barcodes",
-      "zh-CN": "扫描二维码和条形码",
-      "ar-SA": "مسح رموز QR والباركود"
+      "en-US": "Scan QR codes & barcodes",
+      "zh-CN": "扫描二维码&条形码",
+      "ar-SA": "مسح رموز QR & الباركود"
     },
     "scan.hint": {
       "en-US": "Hold a code in front of the camera. What it says is shown, and a link can be opened. Nothing is uploaded.",
@@ -1141,7 +1141,7 @@ export default {
     },
     "shots.title": {
       "en-US": "Shots in this browser",
-      "zh-CN": "此浏览器中的照片和视频",
+      "zh-CN": "此浏览器中的照片&视频",
       "ar-SA": "اللقطات في هذا المتصفح"
     },
     "shots.hint": {
@@ -1151,7 +1151,7 @@ export default {
     },
     "shots.delete": {
       "en-US": "Delete all shots",
-      "zh-CN": "删除所有照片和视频",
+      "zh-CN": "删除所有照片&视频",
       "ar-SA": "حذف كل اللقطات"
     },
     "shots.confirm": {
@@ -1205,9 +1205,9 @@ export default {
       "ar-SA": "التقاط الصورة عند ابتسامي"
     },
     "set.scan": {
-      "en-US": "Scan QR codes and barcodes",
-      "zh-CN": "扫描二维码和条形码",
-      "ar-SA": "مسح رموز QR والباركود"
+      "en-US": "Scan QR codes & barcodes",
+      "zh-CN": "扫描二维码&条形码",
+      "ar-SA": "مسح رموز QR & الباركود"
     },
     "status.sequence": {
       "en-US": "Taking photos. Press the round button to cancel.",

@@ -1,8 +1,8 @@
 export default {
   "name": {
-    "en-US": "Speech{highlight} — speech to text and text to speech in your browser",
-    "zh-CN": "Speech{highlight} — 在浏览器中语音转文字和文字转语音",
-    "ar-SA": "Speech{highlight} — كلام إلى نص ونص إلى كلام في متصفحك"
+    "en-US": "Speech{highlight} — speech to text & text to speech in your browser",
+    "zh-CN": "Speech{highlight} — 在浏览器中语音转文字&文字转语音",
+    "ar-SA": "Speech{highlight} — كلام إلى نص & نص إلى كلام في متصفحك"
   },
   "brandColor": "#ef2142",
   "speechLanguages": [

@@ -146,14 +146,14 @@ export default {
       "ar-SA": "الملف الشخصي"
     },
     "search": {
-      "en-US": "Search posts and people…",
-      "zh-CN": "搜索帖子和用户…",
-      "ar-SA": "ابحث في المنشورات والأشخاص…"
+      "en-US": "Search posts & people…",
+      "zh-CN": "搜索帖子&用户…",
+      "ar-SA": "ابحث في المنشورات & الأشخاص…"
     },
     "search.label": {
-      "en-US": "Search posts and people",
-      "zh-CN": "搜索帖子和用户",
-      "ar-SA": "البحث في المنشورات والأشخاص"
+      "en-US": "Search posts & people",
+      "zh-CN": "搜索帖子&用户",
+      "ar-SA": "البحث في المنشورات & الأشخاص"
     },
     "refresh": {
       "en-US": "Refresh",
@@ -476,14 +476,14 @@ export default {
       "ar-SA": "إلغاء الحظر"
     },
     "nav.blocked": {
-      "en-US": "Blocked and muted",
-      "zh-CN": "已屏蔽和已静音",
-      "ar-SA": "المحظورون والمكتومون"
+      "en-US": "Blocked & muted",
+      "zh-CN": "已屏蔽&已静音",
+      "ar-SA": "المحظورون & المكتومون"
     },
     "title.blocked": {
-      "en-US": "Blocked and muted",
-      "zh-CN": "已屏蔽和已静音",
-      "ar-SA": "المحظورون والمكتومون"
+      "en-US": "Blocked & muted",
+      "zh-CN": "已屏蔽&已静音",
+      "ar-SA": "المحظورون & المكتومون"
     },
     "nav.reports": {
       "en-US": "Reports",

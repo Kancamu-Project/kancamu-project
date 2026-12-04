@@ -245,6 +245,53 @@ body {
     border-inline-start: var(--border-width) solid var(--border);
 }
 
+#toolsmu-button.busy .glyph {
+    animation: pulse 1.4s ease-in-out infinite;
+    color: var(--blue);
+}
+
+.download .progress-fill {
+    background: var(--blue);
+}
+
+.downloads {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-large);
+    white-space: normal;
+}
+
+.download {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+}
+
+.download-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap-medium);
+}
+
+.download-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.download-stage,
+.download-size,
+.downloads-empty {
+    color: var(--fg-1);
+    font-size: var(--font-size-small);
+}
+
+.download-error {
+    color: var(--danger);
+    font-size: var(--font-size-small);
+}
+
 #header > #toolsmu-button + select {
     border-inline-start: var(--border-width) solid var(--border);
 }
@@ -731,7 +778,10 @@ body:not(.ready) :is(#home, #footer) {
     #home, #page {
         padding: var(--padding-medium);
     }
-    #footer { padding: 0; }
+    #footer { padding: 0; height: auto; flex-wrap: wrap; }
+    #header > #brand-button { flex-shrink: 1; min-width: 0; overflow: hidden; }
+    #header > select { flex-shrink: 1; min-width: 0; width: calc(var(--unit) * 30); }
+    #footer :is(button, a) { height: var(--height); }
     #footer #support-link { width: var(--height); padding: 0; justify-content: center; }
     #support-link > span { display: none; }
 

@@ -335,9 +335,9 @@ export default {
       "ar-SA": "الأكثر مبيعًا"
     },
     "list.popularnew": {
-      "en-US": "New and trending",
-      "zh-CN": "新品与热门",
-      "ar-SA": "جديد ورائج"
+      "en-US": "New & trending",
+      "zh-CN": "新品&热门",
+      "ar-SA": "جديد & رائج"
     },
     "list.popularcomingsoon": {
       "en-US": "Popular upcoming",
@@ -535,9 +535,9 @@ export default {
       "ar-SA": "macOS"
     },
     "platform.linux": {
-      "en-US": "Linux and SteamOS",
-      "zh-CN": "Linux 与 SteamOS",
-      "ar-SA": "Linux و SteamOS"
+      "en-US": "Linux & SteamOS",
+      "zh-CN": "Linux & SteamOS",
+      "ar-SA": "Linux & SteamOS"
     },
     "detail.previous": {
       "en-US": "Previous",

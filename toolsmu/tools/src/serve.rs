@@ -16,6 +16,7 @@ const PORT_TRIES: u16 = 8;
 const THREADS: usize = 8;
 const IDLE: Duration = Duration::from_secs(600);
 const SWEEP: Duration = Duration::from_secs(30);
+const JOB_KEEP: Duration = Duration::from_secs(60);
 const LIST_AGE: Duration = Duration::from_secs(3600);
 const LIST_RETRY: Duration = Duration::from_secs(30);
 const START_WAIT: Duration = Duration::from_secs(10);
@@ -39,12 +40,23 @@ struct Running {
     used: Instant,
 }
 
+struct Job {
+    name: String,
+    stage: &'static str,
+    done: u64,
+    total: u64,
+    error: Option<String>,
+    began: Instant,
+    ended: Option<Instant>,
+}
+
 struct Shared {
     config: Config,
     port: u16,
     agent: ureq::Agent,
     list: Mutex<(Vec<Tool>, Option<Instant>)>,
     running: Mutex<HashMap<String, Running>>,
+    jobs: Mutex<HashMap<String, Job>>,
     starting: Mutex<()>,
 }
 
@@ -150,8 +162,31 @@ impl Shared {
         store::load().installed.contains_key(id)
     }
 
+    fn job(&self, tool: &Tool, change: impl FnOnce(&mut Job)) {
+        let mut jobs = lock(&self.jobs);
+        let job = jobs.entry(tool.id.clone()).or_insert_with(|| Job { name: tool.name.clone(), stage: "checking", done: 0, total: 0, error: None, began: Instant::now(), ended: None });
+        change(job);
+    }
+
     fn install(&self, tool: &Tool) -> Result<String, String> {
         let _starting = lock(&self.starting);
+        lock(&self.jobs).remove(&tool.id);
+        self.job(tool, |_| {});
+        let result = self.install_now(tool);
+        self.job(tool, |job| {
+            job.ended = Some(Instant::now());
+            match &result {
+                Ok(_) => job.stage = "done",
+                Err(message) => {
+                    job.stage = "failed";
+                    job.error = Some(message.clone());
+                }
+            }
+        });
+        result
+    }
+
+    fn install_now(&self, tool: &Tool) -> Result<String, String> {
         let mut state = store::load();
         let latest = release::fetch(&self.agent, tool)?;
         let previous = state.installed.get(&tool.id).cloned();
@@ -160,7 +195,14 @@ impl Shared {
                 return Ok(installed.version.clone());
             }
         }
-        let installed = install::install(tool, &latest, previous.as_ref(), &|_, _| {})?;
+        let progress = |done: u64, total: u64| {
+            self.job(tool, |job| {
+                job.done = done;
+                job.total = total;
+                job.stage = if total > 0 && done >= total { "installing" } else { "downloading" };
+            });
+        };
+        let installed = install::install(tool, &latest, previous.as_ref(), &progress)?;
         let number = installed.version.clone();
         state.installed.insert(tool.id.clone(), installed);
         store::save(&state)?;
@@ -225,6 +267,7 @@ impl Shared {
     }
 
     fn sweep(&self) {
+        lock(&self.jobs).retain(|_, job| job.ended.is_none_or(|at| at.elapsed() < JOB_KEEP));
         let idle: Vec<String> = lock(&self.running)
             .iter_mut()
             .filter_map(|(id, item)| (item.used.elapsed() > IDLE || item.child.try_wait().ok().flatten().is_some()).then(|| id.clone()))
@@ -269,7 +312,13 @@ fn describe(shared: &Shared) -> Value {
     let all = shared.cached();
     let tools: Vec<Value> = all.iter().filter(|tool| tool.service.is_some()).map(|tool| json!({ "id": tool.id, "name": tool.name, "description": tool.description, "installed": shared.installed(&tool.id), "running": running.contains_key(&tool.id) })).collect();
     let apps: Vec<Value> = all.iter().filter(|tool| tool.service.is_none()).map(|tool| json!({ "id": tool.id, "name": tool.name, "description": tool.description, "installed": shared.installed(&tool.id) })).collect();
-    json!({ "name": NAME, "version": env!("CARGO_PKG_VERSION"), "tools": tools, "apps": apps })
+    let mut installs: Vec<(Instant, Value)> = lock(&shared.jobs)
+        .iter()
+        .map(|(id, job)| (job.began, json!({ "id": id, "name": job.name, "stage": job.stage, "done": job.done, "total": job.total, "error": job.error })))
+        .collect();
+    installs.sort_by_key(|(began, _)| *began);
+    let installs: Vec<Value> = installs.into_iter().map(|(_, value)| value).collect();
+    json!({ "name": NAME, "version": env!("CARGO_PKG_VERSION"), "tools": tools, "apps": apps, "installs": installs })
 }
 
 fn handle(shared: &Shared, mut request: Request) {
@@ -392,6 +441,7 @@ pub fn serve(extra: &[String]) -> Result<(), String> {
         agent: ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(5)).timeout(TOOL_TIMEOUT).user_agent(concat!("toolsmu/", env!("CARGO_PKG_VERSION"))).build(),
         list: Mutex::new((Vec::new(), None)),
         running: Mutex::new(HashMap::new()),
+        jobs: Mutex::new(HashMap::new()),
         starting: Mutex::new(()),
     });
     println!("Toolsmu {} on 127.0.0.1:{port}", env!("CARGO_PKG_VERSION"));
@@ -439,6 +489,33 @@ mod tests {
         assert_eq!(list[0], catalog::site());
         assert_eq!(list.iter().filter(|item| item.as_str() == "http://127.0.0.1:5173").count(), 1);
         assert!(list.iter().all(|item| !item.ends_with('/') && !item.is_empty()));
+    }
+
+    #[test]
+    fn the_ping_lists_the_installs_with_their_progress() {
+        let shared = Shared {
+            config: Config { origins: Vec::new() },
+            port: 0,
+            agent: ureq::AgentBuilder::new().build(),
+            list: Mutex::new((Vec::new(), None)),
+            running: Mutex::new(HashMap::new()),
+            jobs: Mutex::new(HashMap::new()),
+            starting: Mutex::new(()),
+        };
+        let tool = Tool { id: "app".to_string(), name: "App".to_string(), description: String::new(), github: None, latest: None, service: None };
+        shared.job(&tool, |job| {
+            job.stage = "downloading";
+            job.done = 5;
+            job.total = 10;
+        });
+        let ping = describe(&shared);
+        assert_eq!(ping["installs"][0]["id"], "app");
+        assert_eq!(ping["installs"][0]["stage"], "downloading");
+        assert_eq!(ping["installs"][0]["done"], 5);
+        assert_eq!(ping["installs"][0]["total"], 10);
+        shared.job(&tool, |job| job.ended = Some(Instant::now() - JOB_KEEP * 2));
+        shared.sweep();
+        assert!(describe(&shared)["installs"].as_array().unwrap().is_empty());
     }
 
     #[test]

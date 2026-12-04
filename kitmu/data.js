@@ -246,9 +246,9 @@ export default {
       "ar-SA": "الدوال الصغيرة التي كانت كل التطبيقات تكتبها من جديد صُنعت مرة واحدة في assets/js/shared.js: components.element وicon وformatSize وextensionOf وstatus وdrawer وdownload."
     },
     "helpers.element.title": {
-      "en-US": "Elements and icons",
-      "zh-CN": "元素与图标",
-      "ar-SA": "العناصر والأيقونات"
+      "en-US": "Elements & icons",
+      "zh-CN": "元素&图标",
+      "ar-SA": "العناصر & الأيقونات"
     },
     "helpers.element.text": {
       "en-US": "An element with a class and a text in one line, and an icon element.",
@@ -256,9 +256,9 @@ export default {
       "ar-SA": "عنصر بصنف ونص في سطر واحد، وعنصر أيقونة."
     },
     "helpers.format.title": {
-      "en-US": "Sizes and extensions",
-      "zh-CN": "大小与扩展名",
-      "ar-SA": "الأحجام والامتدادات"
+      "en-US": "Sizes & extensions",
+      "zh-CN": "大小&扩展名",
+      "ar-SA": "الأحجام & الامتدادات"
     },
     "helpers.format.text": {
       "en-US": "A size in bytes as text in the numbers of the language of the page, and the extension of a file name.",
@@ -796,9 +796,9 @@ export default {
       "ar-SA": "ابحث عن المكوّن في أقسام هذا التطبيق واضغط «الكود». المكوّن ذو الجزء الواحد صنف على عنصر: انسخ ذلك السطر، وعندما يتغير النمط يتغير معه كل تطبيق. والمكوّن ذو الأجزاء المتعددة وسم واحد مثل kit-alert: اكتب الوسم فتُبنى أجزاؤه من assets/js/shared.js، فلا يُنسخ شيء من جديد عند تغير المكوّن. ويمكن ترجمة نص الوسم بـ data-i18n-heading ونحوه. والمكوّن الذي يُنشأ بسكربت (القائمة والتقويم وجدول البيانات) يُستدعى من shared.js."
     },
     "guide.colour.title": {
-      "en-US": "4. The colour and the logo",
-      "zh-CN": "4. 颜色与标志",
-      "ar-SA": "4. اللون والشعار"
+      "en-US": "4. The colour & the logo",
+      "zh-CN": "4. 颜色&标志",
+      "ar-SA": "4. اللون & الشعار"
     },
     "guide.colour.text": {
       "en-US": "The colour of an app is written once, as brandColor in its data.js, and the page takes it as --brand. Everything that is highlighted (the primary button, the item that is on, a checked box) has that colour. An app whose buttons are white says so with one line. The logo is the favicon of the app, and its path is the one thing an app writes for the template.",

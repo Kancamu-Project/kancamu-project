@@ -10,7 +10,7 @@ main() {
   case "$(uname -s)" in
     Linux) system=linux ;;
     Darwin) system=macos ;;
-    *) echo "toolsmu: on Windows use PowerShell: irm https://kancamu.site/toolsmu/run.ps1 | iex" >&2; return 1 ;;
+    *) echo "toolsmu: on Windows use PowerShell: irm $site/toolsmu/run.ps1 | iex" >&2; return 1 ;;
   esac
   case "$(uname -m)" in
     x86_64 | amd64) cpu=x64 ;;

@@ -208,8 +208,8 @@ export const toolsmu = {
   "name": "toolsmu",
   "url": "http://127.0.0.1:8192",
   "commands": {
-    "windows": "irm https://kancamu.site/toolsmu/run.ps1 | iex",
-    "unix": "curl -fsSL https://kancamu.site/toolsmu/run.sh | sh"
+    "windows": "irm {site}/toolsmu/run.ps1 | iex",
+    "unix": "curl -fsSL {site}/toolsmu/run.sh | sh"
   }
 };
 

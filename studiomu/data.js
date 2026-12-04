@@ -29,9 +29,9 @@ export default {
       "dtype": "fp32",
       "dtypeWithFloat16": "fp16",
       "hint": {
-        "en-US": "sharp edges and fine hair",
+        "en-US": "sharp edges & fine hair",
         "zh-CN": "边缘锐利，发丝细腻",
-        "ar-SA": "حواف حادة وشعر دقيق"
+        "ar-SA": "حواف حادة & شعر دقيق"
       },
       "tool": "cutout",
       "group": "models.group.cutout",
@@ -311,9 +311,9 @@ export default {
       "ar-SA": "ابحث بالاسم…"
     },
     "drive.searchLabel": {
-      "en-US": "Search the images and videos of your Drive",
-      "zh-CN": "搜索云盘中的图片和视频",
-      "ar-SA": "البحث في صور ومقاطع مساحتك"
+      "en-US": "Search the images & videos of your Drive",
+      "zh-CN": "搜索云盘中的图片&视频",
+      "ar-SA": "البحث في صور & مقاطع مساحتك"
     },
     "drive.loading": {
       "en-US": "Loading your files…",

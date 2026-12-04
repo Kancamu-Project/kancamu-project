@@ -5,9 +5,9 @@
 .header-tools { height: 100%; }
 
 .main { overflow-y: auto; align-items: center; padding: 0 var(--padding-extra-large) var(--padding-extra-large); }
-.command-line { width: 100%; max-width: calc(var(--unit) * 170); display: flex; align-items: stretch; gap: var(--gap-small); }
-.command-line > .code-block { flex: 1; min-width: 0; }
-.command-line > button { flex: none; width: var(--height); padding: 0; }
+.command-line { width: 100%; max-width: calc(var(--unit) * 170); display: flex; align-items: center; gap: var(--gap-small); }
+.command-line > .code-block { flex: 1; min-width: 0; height: var(--height); display: flex; align-items: center; }
+.command-line > .code-block pre { padding-block: 0; }
 
 .terminal { border: var(--border-width) solid var(--border); border-radius: var(--border-radius-extra-large); background: var(--bg-1); overflow: hidden; }
 .terminal-bar { display: flex; align-items: center; gap: var(--gap-small); height: var(--height); padding: 0 var(--padding-medium); border-bottom: var(--border-width) solid var(--border); }

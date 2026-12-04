@@ -46,7 +46,7 @@ When `~/.local/bin` is not in your PATH, `setup` says so, and you add it in the 
 
 Toolsmu listens on `127.0.0.1:8192` only (the next ports, up to 8199, when that one is taken), answers only a page of kancamu.site (more with `--origin`) and only when the Host is this computer, and has no secret.
 
-The web apps of Kancamu use the tools through it: `/<tool>/...` (for example `/steamu/search`). The first request that needs a tool installs it (a tool that has a `service` in `tools.json`), Toolsmu starts it on a port that it chooses and passes the request, and stops it after ten minutes without a request. `GET /ping` lists the tools and the apps and whether each is installed and running, `GET /<tool>/ping` does not install anything, `POST /install/<tool>` installs any tool of the list on purpose, and `POST /run/<app>` starts an app that is installed (the native apps; the download button of the main website uses these two, and shows the command only when Toolsmu does not answer).
+The web apps of Kancamu use the tools through it: `/<tool>/...` (for example `/steamu/search`). The first request that needs a tool installs it (a tool that has a `service` in `tools.json`), Toolsmu starts it on a port that it chooses and passes the request, and stops it after ten minutes without a request. `GET /ping` lists the tools and the apps and whether each is installed and running, and the installs that are running now or ended in the last minute (`installs`: id, name, stage, bytes done, total, and error, so a page can draw a progress bar), `GET /<tool>/ping` does not install anything, `POST /install/<tool>` installs any tool of the list on purpose, and `POST /run/<app>` starts an app that is installed (the native apps; the download button of the main website uses these two, and shows the command only when Toolsmu does not answer).
 
 ## Commands
 
@@ -95,7 +95,7 @@ cargo build --release
 The programs of every system are made by GitHub: the workflow `release programs` (`.github/workflows/release.yml`) builds the program for the six systems, runs the tests where it can, and puts the programs and `latest.txt` on `main`. It runs when a tag `toolsmu-v<version>` is pushed (the version is the one of `Cargo.toml`), or by hand from the tab Actions:
 
 ```sh
-git tag toolsmu-v0.6.0 && git push origin toolsmu-v0.6.0
+git tag toolsmu-v0.7.0 && git push origin toolsmu-v0.7.0
 ```
 
 A new version is made by raising `version` in `Cargo.toml`. `toolsmu/run.ps1` and `toolsmu/run.sh` read `latest.txt`.
