@@ -2,8 +2,8 @@ export const appearance = {
   "settings": {
     "defaults": {
       "splash": true,
-      "noise": false,
-      "noiseAmount": 30,
+      "noise": true,
+      "noiseAmount": 75,
       "noiseMotion": false,
       "monochrome": false,
       "monochromeAmount": 100,

@@ -143,7 +143,7 @@ function buildCard({ project, brand, data }) {
     info.append(brandRow, element("span", "splash-tagline", ui("splash.tagline")), element("span", "splash-copyright", ui("copyright")));
     const art = element("div", "splash-art");
     art.style.backgroundImage = `url("${address(sprite.file)}")`;
-    art.style.backgroundSize = `${sprite.columns * 100}% ${Math.ceil(sprite.count / sprite.columns) * 100}%`;
+    art.style.backgroundSize = `${sprite.columns * 100}% auto`;
     art.style.backgroundPosition = "0% 0%";
     art.append(element("div", "splash-fade"));
     const sheet = element("div", "splash-card");

@@ -340,10 +340,11 @@ body {
 
 #toolbar {
     width: 100%;
-    height: var(--height);
+    min-height: var(--height);
     flex-shrink: 0;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--gap-small);
 }
@@ -383,6 +384,8 @@ input {
 .searchbox {
     position: relative;
     display: flex;
+    flex: none;
+    max-width: 100%;
     align-items: center;
 }
 
@@ -394,6 +397,8 @@ input {
 }
 
 .searchbox > input {
+    width: calc(var(--height) * 8);
+    max-width: 100%;
     padding-inline-start: calc(var(--unit) * 14);
 }
 
@@ -471,6 +476,17 @@ body:not(.ready) :is(#home, #footer) {
 #tag-filter > button.tinted:hover:not(:disabled, .active) {
     background: color-mix(in srgb, var(--tint) 15%, transparent);
     border-color: var(--tint);
+}
+
+#alternative-filter,
+:root[data-theme="light"] #alternative-filter {
+    background-image: var(--icon-chevron-down-blue);
+    border-color: var(--blue);
+    color: color-mix(in srgb, var(--blue) 85%, var(--fg));
+}
+
+#alternative-filter:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--blue) 15%, transparent);
 }
 
 :is(#project-list, #pinned-list) {
@@ -793,11 +809,6 @@ body:not(.ready) :is(#home, #footer) {
 :is(#project-list, #pinned-list).list > .project > .project-header > .project-publisher,
 :is(#project-list, #pinned-list).list > .project > .project-tags {
     display: none;
-}
-
-#toolbar {
-    flex-wrap: wrap;
-    height: auto;
 }
 
 #toolbar > .spacer {

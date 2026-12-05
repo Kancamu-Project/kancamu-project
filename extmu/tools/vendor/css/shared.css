@@ -4,7 +4,7 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
 
 :root {
-    --black: #1a1a1b;
+    --black: #0d0d0e;
     --white: #dadedf;
     --red: #ef2142;
     --yellow: #f89520;
@@ -639,9 +639,8 @@ button.account.signed-in > * {
 }
 .effect-noise {
     z-index: 2147483646;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: calc(var(--unit) * 100);
-    mix-blend-mode: overlay;
+    background: url("../images/noise.png");
+    background-size: calc(var(--unit) * 40);
     opacity: calc(var(--effect-amount, 30) / 100);
 }
 .effect-noise.moving {
@@ -2235,6 +2234,17 @@ body:where(.page) {
 
 :where(body.page) .header > .header-tools > button {
     height: 100%;
+}
+
+:where(body.page) .header > .header-views {
+    flex: 1;
+    min-width: 0;
+    height: var(--height);
+    display: flex;
+    align-items: stretch;
+    margin-inline-start: var(--gap-medium);
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 :where(body.page) .header > .header-tools > select {

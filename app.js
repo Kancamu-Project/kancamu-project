@@ -759,19 +759,17 @@ function renderProjects() {
 
     const pinnedBox = document.getElementById("pinned-list");
     const pinned = projects.filter((project) => state.pins.includes(project.id));
-    const others = projects.filter((project) => !state.pins.includes(project.id));
     pinnedBox.className = state.view;
     pinnedBox.hidden = !pinned.length;
     document.getElementById("pinned-title").hidden = !pinned.length;
-    document.getElementById("projects-title").hidden = !pinned.length || !others.length;
-    list.hidden = !others.length && !!pinned.length;
+    document.getElementById("projects-title").hidden = !pinned.length;
     const header = () => (state.view === "list" ? [createListHeader()] : []);
     pinnedBox.replaceChildren(...header(), ...pinned.map(createProjectCard));
     if (projects.length === 0) {
         list.replaceChildren(components.make("empty", { icon: "search", heading: t("empty") }));
         return;
     }
-    list.replaceChildren(...(pinned.length ? [] : header()), ...others.map(createProjectCard));
+    list.replaceChildren(...(pinned.length ? [] : header()), ...projects.map(createProjectCard));
 }
 
 function createListHeader() {

@@ -167,6 +167,7 @@ export default {
     "check",
     "chevron-down",
     "chevron-down-black",
+    "chevron-down-blue",
     "chevron-down-white",
     "chevron-left",
     "chevron-right",

@@ -825,6 +825,34 @@ export default {
       ]
     },
     {
+      "id": "calcmu",
+      "name": {
+        "en-US": "Calc{highlight}"
+      },
+      "description": {
+        "en-US": "A calculator in your browser.",
+        "zh-CN": "浏览器里的计算器。",
+        "ar-SA": "آلة حاسبة في متصفحك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "calcmu/",
+      "icon": "calcmu/favicon.png",
+      "color": "#f89520",
+      "tags": [
+        "official",
+        "tools",
+        "productivity",
+        "beta"
+      ],
+      "alternatives": [
+        "Windows Calculator",
+        "Google Calculator"
+      ]
+    },
+    {
       "id": "codemu",
       "name": {
         "en-US": "Code{highlight}"
@@ -1645,53 +1673,58 @@ export default {
         32,
         16
       ],
-      "codemu": [
+      "calcmu": [
         64,
         32,
         16
       ],
-      "toolsmu": [
+      "codemu": [
         0,
+        48,
+        16
+      ],
+      "toolsmu": [
+        16,
         48,
         16
       ],
       "extmu": [
-        16,
+        32,
         48,
         16
       ],
       "hashmu": [
-        32,
+        48,
         48,
         16
       ],
       "searchmu": [
-        48,
+        64,
         48,
         16
       ],
       "homu": [
-        64,
-        48,
-        16
-      ],
-      "youmu": [
         0,
         64,
         16
       ],
-      "assetmu": [
+      "youmu": [
         16,
         64,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         32,
         64,
         16
       ],
-      "muai": [
+      "kitmu": [
         48,
+        64,
+        16
+      ],
+      "muai": [
+        64,
         64,
         16
       ],

@@ -11,13 +11,11 @@ html, body { height: 100%; }
 #reset-button { width: calc(var(--height) * 3); }
 #reset-button[hidden], .doc-card[hidden], .doc-pane[hidden], .no-results[hidden] { display: none; }
 .toolbar[hidden] { display: none; }
-.views { flex: none; padding-inline: var(--padding-extra-large); border-bottom: var(--border-width) solid var(--border); overflow-x: auto; scrollbar-width: none; }
 .tag-filter { display: flex; flex-wrap: wrap; gap: var(--gap-small); }
 .tag-filter > button { width: auto; height: calc(var(--unit) * 10); font-size: var(--font-size-extra-small); }
 .tag-filter > button.on { background: var(--fg); color: var(--bg); }
 @media (max-width: 640px) {
   .toolbar { padding-inline: var(--padding-medium); }
-  .views { padding-inline: var(--padding-medium); }
   .tag-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tag-filter > button { flex: none; }
   .toolbar-row { flex-wrap: wrap; }

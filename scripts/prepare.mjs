@@ -110,6 +110,10 @@ step("sprites", "the sprite of the icons and the sprite of the splash screen", a
   if (originals) console.log(`  assets/images/splash.webp: ${status("assets/images/splash.webp")}`);
 });
 
+step("noise", "the tile of the noise effect", async () => {
+  node(at("scripts/noise.mjs"));
+});
+
 step("previews", "the preview cards: the apps that changed, the website, and the repository", async () => {
   if (!chrome()) return console.log("  Chrome is not found (set CHROME): skipped");
   const data = (await import(`${pathToFileURL(at("data.js")).href}?prepare=${Date.now()}`)).default;

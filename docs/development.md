@@ -55,6 +55,7 @@ toolsmu/          The page of Toolsmu (the status of the program, its tools, and
 steamu/         The search of the Steam store (reads it through steamu tools, a program on the computer; nothing is kept but the country of the prices and the number of results)
 fontmu/         The search of free fonts (reads the list of Fontsource and the files of the fonts that are shown from jsDelivr; nothing is kept but the size and the text of the sample)
 notemu/         The notepad with tabs (the tabs and their text are kept in the browser, in IndexedDB; files are opened and saved with the picker of the system when the browser has it)
+calcmu/         The calculator (the keys, the modes, the functions, and the constants are in data.js; evaluate.js reads an expression with a parser of its own; the history is kept in the browser, in localStorage)
 codemu/         The code editor (Monaco from jsDelivr; the open files and the folder handle are kept in the browser, in IndexedDB; files and folders are opened and saved with the File System Access API)
 mujs/           JavaScript lessons (units, lessons and tests are in data.js; the code runs in a sandboxed frame, sandbox.js; the progress is in the mujs folder)
 lingomu/        Language lessons (courses, units and lessons are in data.js; the progress is in the lingomu folder)

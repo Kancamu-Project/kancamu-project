@@ -211,3 +211,4 @@ new MutationObserver(() => { for (const entry of entries) entry.node = entry.mak
 
 
 account.bind($("account-button"));
+$("header").querySelector(".logo").after($("views"));

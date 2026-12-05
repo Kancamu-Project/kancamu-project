@@ -45,6 +45,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 | <img src="speechmu/favicon.png" width="20" height="20" alt=""> | [**Speechmu**](https://kancamu.site/speechmu/) | Turn speech into text and text into speech with AI, right in your browser. |
 | <img src="fontmu/favicon.png" width="20" height="20" alt=""> | [**Fontmu**](https://kancamu.site/fontmu/) <sub>beta</sub> | Search free fonts and try them with your own text. |
 | <img src="notemu/favicon.png" width="20" height="20" alt=""> | [**Notemu**](https://kancamu.site/notemu/) | A notepad in your browser. |
+| <img src="calcmu/favicon.png" width="20" height="20" alt=""> | [**Calcmu**](https://kancamu.site/calcmu/) <sub>beta</sub> | A calculator in your browser. |
 | <img src="codemu/favicon.png" width="20" height="20" alt=""> | [**Codemu**](https://kancamu.site/codemu/) <sub>beta</sub> | A code editor in your browser. |
 
 ### Learn

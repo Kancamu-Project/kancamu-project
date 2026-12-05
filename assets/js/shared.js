@@ -1,4 +1,4 @@
-import { auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, toolsmu as toolsmuData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
+import { appearance as appearanceData, auth as authData, brand as brandData, cleanup as cleanupData, drive as driveData, toolsmu as toolsmuData, kit as kitData, offline as offlineData, popup as popupTexts } from "../data/data.js";
 import { icons } from "../icons/icons.js";
 
 const unix = !/win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
@@ -53,11 +53,15 @@ const covered = () => {
 };
 
 const layers = new Map();
-const effects = () => {
-    let saved = {};
+const appearanceSettings = () => {
+    let own = {};
     try {
-        if (!covered()) saved = JSON.parse(localStorage.getItem("appearance.settings")) || {};
+        own = JSON.parse(localStorage.getItem("appearance.settings")) || {};
     } catch {}
+    return { ...appearanceData.settings.defaults, ...own };
+};
+const effects = () => {
+    const saved = covered() ? {} : appearanceSettings();
     if (!document.body) {
         document.addEventListener("DOMContentLoaded", effects, { once: true });
         return;
@@ -87,11 +91,7 @@ const effects = () => {
     };
     set("monochrome", saved.monochrome, saved.monochromeAmount);
     set("noise", saved.noise, saved.noiseAmount, saved.noiseMotion === true);
-    let own = {};
-    try {
-        own = JSON.parse(localStorage.getItem("appearance.settings")) || {};
-    } catch {}
-    pointer.on = own.crosshair === true;
+    pointer.on = appearanceSettings().crosshair === true;
     set("crosshair", pointer.on);
     layers.get("crosshair")?.classList.add("away");
 };

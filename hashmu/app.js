@@ -343,6 +343,7 @@ function buildSelects() {
 settings.onChange("hashmu", defaults, () => { els.hashFormat.value = preferences().format; renderOptions(); renderEncryptTexts(); drawHashes(); });
 
 account.bind(els.accountButton);
+$("header").querySelector(".logo").after(els.views);
 
 function renderTexts() {
   renderTabs();

@@ -369,6 +369,7 @@ els.speakLanguage.addEventListener("change", () => { state.speak = els.speakLang
 els.voiceSelect.addEventListener("change", () => { state.voice = els.voiceSelect.value; });
 
 account.bind(els.accountButton);
+$("header").querySelector(".logo").after(els.views);
 
 function renderTexts() {
   renderTabs();
