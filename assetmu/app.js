@@ -161,7 +161,9 @@ function buildCard({ project, brand, data }) {
     footer.append(element("span", "", `© ${brand.name}`), element("span", "", `kancamu.site/${folder}/`));
     body.append(icon, text, footer);
   }
-  card.append(body);
+  const noise = element("div", "preview-noise");
+  noise.style.backgroundImage = `url("${address("assets/images/noise.png")}")`;
+  card.append(body, noise);
   return card;
 }
 

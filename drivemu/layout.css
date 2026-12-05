@@ -138,7 +138,7 @@ body.plain :is(#new-button, .sidebar-nav, .usage, #refresh-button) { display: no
   .menu-button { display: flex; }
   body.plain .menu-button { display: none; }
   .sidebar { display: none; padding: var(--padding-large); }
-  .sidebar.open { display: flex; position: fixed; inset-inline: var(--padding-medium); top: calc(var(--height) + var(--padding-medium) + var(--gap-medium)); bottom: var(--padding-medium); z-index: 5; overflow-y: auto; background: var(--bg); border: var(--border-width) solid var(--border); border-radius: var(--border-radius-large); }
+  .sidebar.open { display: flex; position: fixed; inset-inline: var(--padding-medium); top: calc(var(--height) + var(--padding-medium) + var(--gap-medium)); bottom: var(--padding-medium); z-index: 5; overflow-y: auto; background: var(--bg-glow), var(--bg); border: var(--border-width) solid var(--border); border-radius: var(--border-radius-large); }
   .topbar .spacer { display: none; }
   .searchbox { flex: 1; width: auto; }
     .files-area { padding: 0 var(--padding-large) var(--padding-extra-large); }

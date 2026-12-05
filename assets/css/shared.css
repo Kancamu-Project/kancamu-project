@@ -121,6 +121,7 @@ html {
 
 body {
     font-size: var(--font-size-small);
+    background: var(--bg-glow), var(--bg);
 }
 
 a {
@@ -1392,6 +1393,9 @@ input.radio:disabled {
 }
 
 :root {
+    --bg-glow:
+        radial-gradient(ellipse 80% 50% at 0% 0%, color-mix(in srgb, var(--red) 8%, transparent), transparent),
+        radial-gradient(ellipse 80% 50% at 100% 100%, color-mix(in srgb, var(--yellow) 8%, transparent), transparent);
     --motion: 0.2s;
     --motion-distance: 0.6rem;
     --motion-scale: 0.97;
@@ -2439,11 +2443,11 @@ body:where(.page):has(> .sidebar) .main {
     min-height: 0;
     flex-direction: column;
     gap: var(--gap-small);
-    background: var(--bg);
     overflow: hidden;
 }
 
 :where(body.page) .sidebar.open {
+    background: var(--bg-glow), var(--bg);
     display: flex;
     position: fixed;
     inset-inline: var(--padding-medium);

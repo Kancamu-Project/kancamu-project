@@ -45,9 +45,17 @@ html, body { height: 100%; }
     width: 100%;
     aspect-ratio: 1200 / 630;
     overflow: hidden;
-    background: var(--black);
+    background: var(--bg-glow), var(--black);
     color: var(--white);
     font-family: var(--font-sans-default);
+}
+
+.preview-noise {
+    position: absolute;
+    inset: 0;
+    background-size: calc(var(--cqw) * 21.3333);
+    opacity: 0.75;
+    pointer-events: none;
 }
 
 .preview-body {
