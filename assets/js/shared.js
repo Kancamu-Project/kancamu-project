@@ -111,7 +111,7 @@ const effects = () => {
             layers.set(name, layer);
         }
         if (!layer.isConnected) document.body.append(layer);
-        if (name === "crosshair" && !framed && layer.showPopover && !layer.matches(":popover-open")) {
+        if ((name !== "crosshair" || !framed) && layer.showPopover && !layer.matches(":popover-open")) {
             layer.popover = "manual";
             try {
                 layer.showPopover();
@@ -267,17 +267,20 @@ const release = () => {
     pointer.clicking = null;
     pointer.down = false;
 };
+const STACK = ["monochrome", "noise", "crosshair"];
 const raise = () => {
-    const layer = layers.get("crosshair");
-    if (!layer || framed || !layer.matches(":popover-open")) return;
-    layer.hidePopover();
-    layer.showPopover();
+    for (const name of STACK) {
+        const layer = layers.get(name);
+        if (!layer?.matches(":popover-open")) continue;
+        layer.hidePopover();
+        layer.showPopover();
+    }
 };
 new MutationObserver((changes) => {
     if (changes.some((change) => change.type === "attributes" || [...change.addedNodes].some((node) => node.nodeName === "DIALOG"))) raise();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["open"], childList: true, subtree: true });
 document.addEventListener("toggle", (event) => {
-    if (event.newState === "open" && event.target !== layers.get("crosshair")) raise();
+    if (event.newState === "open" && !event.target.classList?.contains("effect")) raise();
 }, true);
 const leave = () => {
     pointer.path = [];
