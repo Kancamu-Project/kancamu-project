@@ -15,6 +15,17 @@ export default {
   "skeletonCards": 12,
   "loadParallel": 4,
   "preferredWeight": 400,
+  "preferredBold": 700,
+  "uses": [
+    {
+      "id": "sans",
+      "key": "fontSans"
+    },
+    {
+      "id": "mono",
+      "key": "fontMono"
+    }
+  ],
   "suggestions": 6,
   "facets": {
     "visible": 8,
@@ -587,6 +598,41 @@ export default {
       "en-US": "Weights & styles",
       "zh-CN": "字重&样式",
       "ar-SA": "الأوزان & الأنماط"
+    },
+    "use.title": {
+      "en-US": "Use this font",
+      "zh-CN": "使用此字体",
+      "ar-SA": "استخدم هذا الخط"
+    },
+    "use.sans": {
+      "en-US": "For the text of the apps",
+      "zh-CN": "用于应用的文字",
+      "ar-SA": "لنص التطبيقات"
+    },
+    "use.mono": {
+      "en-US": "For the code of the apps",
+      "zh-CN": "用于应用的代码",
+      "ar-SA": "لشيفرة التطبيقات"
+    },
+    "use.set": {
+      "en-US": "{name} is now the font of the {kind}.",
+      "zh-CN": "{name} 现在是{kind}的字体。",
+      "ar-SA": "أصبح {name} خط {kind}."
+    },
+    "use.kind.sans": {
+      "en-US": "text",
+      "zh-CN": "文字",
+      "ar-SA": "النص"
+    },
+    "use.kind.mono": {
+      "en-US": "code",
+      "zh-CN": "代码",
+      "ar-SA": "الشيفرة"
+    },
+    "use.reset": {
+      "en-US": "The {kind} is back to the default font.",
+      "zh-CN": "{kind}已恢复默认字体。",
+      "ar-SA": "عاد خط {kind} إلى الافتراضي."
     },
     "detail.languages": {
       "en-US": "Languages",

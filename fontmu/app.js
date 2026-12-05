@@ -11,7 +11,7 @@ const els = Object.fromEntries([
   "sidebar", "filters", "font-search", "sort-select", "sample-input", "size-slider", "selected", "fonts-area", "fonts", "sentinel", "empty-state", "retry-button", "status", "account-button", "main",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { api, batch, skeletonCards, loadParallel, preferredWeight, suggestions, facets, sorts, filters, subsetNames, samples, snippets, settings: { defaults } } = i18n.data;
+const { api, batch, skeletonCards, loadParallel, preferredWeight, preferredBold, uses, suggestions, facets, sorts, filters, subsetNames, samples, snippets, settings: { defaults } } = i18n.data;
 const say = components.status(els.status);
 components.drawer({ sidebar: els.sidebar, button: $("menu-button") });
 const preferences = () => settings.get("fontmu", defaults);
@@ -219,7 +219,8 @@ const pending = [];
 const loadedFiles = new Map();
 let running = 0;
 
-const chooseWeight = (font) => font.weights.reduce((best, weight) => (Math.abs(weight - preferredWeight) < Math.abs(best - preferredWeight) ? weight : best), font.weights[0]);
+const nearestWeight = (font, target) => font.weights.reduce((best, weight) => (Math.abs(weight - target) < Math.abs(best - target) ? weight : best), font.weights[0]);
+const chooseWeight = (font) => nearestWeight(font, preferredWeight);
 const fileUrl = (font, subset, weight, style) => api.file.replaceAll("{id}", font.id).replaceAll("{subset}", subset).replaceAll("{weight}", String(weight)).replaceAll("{style}", style);
 
 function loadFace(font, subset, weight, style) {
@@ -420,6 +421,35 @@ function specimenNode(font) {
   return box;
 }
 
+function useNode(font) {
+  const own = () => settings.get("appearance");
+  const section = element("div", "detail-section");
+  const row = element("div", "badges");
+  const buttons = uses.map((use) => {
+    const toggle = element("button", "toggle", tr(`use.${use.id}`));
+    toggle.type = "button";
+    toggle.addEventListener("click", () => {
+      const on = own()[use.key]?.id === font.id;
+      const subset = font.subsets.includes("latin") ? "latin" : font.defSubset;
+      settings.set("appearance", { ...own(), [use.key]: on ? null : { id: font.id, family: font.family, subset, regular: nearestWeight(font, preferredWeight), bold: nearestWeight(font, preferredBold) } });
+      popups.toast(tr(on ? "use.reset" : "use.set", { name: font.family, kind: tr(`use.kind.${use.id}`) }));
+      sync();
+    });
+    return { use, toggle };
+  });
+  const sync = () => {
+    for (const { use, toggle } of buttons) {
+      const on = own()[use.key]?.id === font.id;
+      toggle.classList.toggle("on", on);
+      toggle.setAttribute("aria-pressed", String(on));
+    }
+  };
+  sync();
+  row.append(...buttons.map(({ toggle }) => toggle));
+  section.append(element("span", "detail-title", tr("use.title")), row);
+  return section;
+}
+
 function openFont(font) {
   if (!font) return;
   state.font = font.id;
@@ -439,7 +469,7 @@ function openFont(font) {
   const updated = element("span", "specimen-label", tr("detail.updated", { date: new Intl.DateTimeFormat(i18n.lang, { dateStyle: "medium" }).format(new Date(font.lastModified)) }));
   const languagesSection = element("div", "detail-section");
   languagesSection.append(element("span", "detail-title", tr("detail.languages")), languages);
-  box.append(bar, updated, specimenNode(font), languagesSection, snippetNode(font));
+  box.append(bar, updated, useNode(font), specimenNode(font), languagesSection, snippetNode(font));
   popups.sheet({ title: font.family, node: box, side: "end" }).then(() => {
     if (state.font === font.id) {
       state.font = "";

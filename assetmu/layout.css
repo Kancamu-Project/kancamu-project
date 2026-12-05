@@ -47,7 +47,7 @@ html, body { height: 100%; }
     overflow: hidden;
     background: var(--black);
     color: var(--white);
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-sans-default);
 }
 
 .preview-body {

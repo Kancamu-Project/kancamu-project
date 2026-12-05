@@ -129,11 +129,13 @@ function applyTheme() {
   monaco.editor.setTheme("codemu");
 }
 
+const stackOf = (font) => font.stack.replace(/var\((--[\w-]+)\)/g, (match, name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+
 function editorOptions() {
   const prefs = preferences();
   const font = fonts.find((item) => item.id === prefs.font) ?? fonts[0];
   return {
-    fontFamily: font.stack,
+    fontFamily: stackOf(font),
     fontSize: Number(prefs.size),
     fontLigatures: !!prefs.fontLigatures,
     tabSize: Number(prefs.tabSize),
@@ -152,7 +154,7 @@ async function applyPreferences() {
   const font = fonts.find((item) => item.id === prefs.font) ?? fonts[0];
   editor.updateOptions(editorOptions());
   try {
-    await document.fonts.load(`${Number(prefs.size)}px ${font.stack.split(",")[0]}`);
+    await document.fonts.load(`${Number(prefs.size)}px ${stackOf(font).split(",")[0]}`);
   } catch {}
   monaco.editor.remeasureFonts();
   status();
@@ -651,6 +653,7 @@ document.addEventListener("visibilitychange", () => document.hidden && flush());
 window.addEventListener("pagehide", flush);
 window.addEventListener("blur", saveOnBlur);
 settings.onChange("codemu", defaults, applyPreferences);
+window.addEventListener("fonts:changed", applyPreferences);
 settings.listen("codemu", (message) => {
   if (message.type === "tabsChanged") restore(true);
 });
@@ -705,7 +708,7 @@ async function boot() {
   const prefs = preferences();
   const font = fonts.find((item) => item.id === prefs.font) ?? fonts[0];
   try {
-    await document.fonts.load(`${Number(prefs.size)}px ${font.stack.split(",")[0]}`);
+    await document.fonts.load(`${Number(prefs.size)}px ${stackOf(font).split(",")[0]}`);
   } catch {}
   els.editor.classList.remove("hidden");
   editor = monaco.editor.create(els.editor, { ...editorOptions(), automaticLayout: true, scrollBeyondLastLine: false, smoothScrolling: true, cursorSmoothCaretAnimation: "on", bracketPairColorization: { enabled: true }, padding: { top: 8, bottom: 8 }, model: null });

@@ -7,7 +7,9 @@ export const appearance = {
       "noiseMotion": false,
       "monochrome": false,
       "monochromeAmount": 100,
-      "crosshair": false
+      "crosshair": false,
+      "fontSans": null,
+      "fontMono": null
     },
     "fields": [
       {
@@ -56,9 +58,55 @@ export const appearance = {
         "label": "crosshair.label",
         "hint": "crosshair.hint"
       }
+    ],
+    "panels": [
+      "fontChoice"
     ]
   },
+  "fonts": {
+    "sans": {
+      "name": "Inter"
+    },
+    "mono": {
+      "name": "JetBrains Mono"
+    }
+  },
   "ui": {
+    "fonts.title": {
+      "en-US": "Fonts",
+      "zh-CN": "字体",
+      "ar-SA": "الخطوط"
+    },
+    "fonts.hint": {
+      "en-US": "The font of every app. Choose one in Fontmu, then use it for the text or for the code.",
+      "zh-CN": "所有应用的字体。在 Fontmu 中选择，然后用于文字或代码。",
+      "ar-SA": "خط كل التطبيقات. اختر خطًا في Fontmu ثم استخدمه للنص أو للشيفرة."
+    },
+    "fonts.sans": {
+      "en-US": "Text",
+      "zh-CN": "文字",
+      "ar-SA": "النص"
+    },
+    "fonts.mono": {
+      "en-US": "Code",
+      "zh-CN": "代码",
+      "ar-SA": "الشيفرة"
+    },
+    "fonts.default": {
+      "en-US": "Default",
+      "zh-CN": "默认",
+      "ar-SA": "الافتراضي"
+    },
+    "fonts.choose": {
+      "en-US": "Choose in Fontmu",
+      "zh-CN": "在 Fontmu 中选择",
+      "ar-SA": "اختر في Fontmu"
+    },
+    "fonts.reset": {
+      "en-US": "Use the default",
+      "zh-CN": "使用默认",
+      "ar-SA": "استخدام الافتراضي"
+    },
     "name": {
       "en-US": "Appearance",
       "zh-CN": "外观",

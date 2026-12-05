@@ -60,7 +60,38 @@ const appearanceSettings = () => {
     } catch {}
     return { ...appearanceData.settings.defaults, ...own };
 };
+const FONT_ID = /^[a-z0-9-]+$/;
+const fontFaces = (alias, font, file) => [[font.regular, 400], [font.bold, 700]].map(([weight, css]) => `@font-face{font-family:"${alias}";font-weight:${css};font-display:swap;src:url("${file.replaceAll("{id}", font.id).replaceAll("{subset}", font.subset).replaceAll("{weight}", String(weight)).replaceAll("{style}", "normal")}") format("woff2")}`).join("");
+const validFont = (font) => font && FONT_ID.test(font.id ?? "") && FONT_ID.test(font.subset ?? "") && Number.isInteger(font.regular) && Number.isInteger(font.bold);
+let fontRun = 0;
+const applyFonts = async () => {
+    const run = ++fontRun;
+    const own = appearanceSettings();
+    const chosen = [["sans", "fontSans", "kc-sans"], ["mono", "fontMono", "kc-mono"]].filter(([, key]) => validFont(own[key]));
+    let style = document.getElementById("fonts-custom");
+    if (!chosen.length) {
+        style?.remove();
+        window.dispatchEvent(new Event("fonts:changed"));
+        return;
+    }
+    let api;
+    try {
+        api = (await import("../../fontmu/data.js")).default.api;
+    } catch {
+        return;
+    }
+    if (run !== fontRun) return;
+    const rules = chosen.map(([name, key, alias]) => fontFaces(alias, own[key], api.file) + `:root{--font-${name}:"${alias}",var(--font-${name}-default)}`).join("");
+    if (!style) {
+        style = document.createElement("style");
+        style.id = "fonts-custom";
+        document.head.append(style);
+    }
+    style.textContent = rules;
+    window.dispatchEvent(new Event("fonts:changed"));
+};
 const effects = () => {
+    applyFonts();
     const saved = covered() ? {} : appearanceSettings();
     if (!document.body) {
         document.addEventListener("DOMContentLoaded", effects, { once: true });

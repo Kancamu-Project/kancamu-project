@@ -56,8 +56,10 @@
     --font-size-medium: 1rem;
     --font-size-large: 1.2rem;
     --font-size-extra-large: 1.4rem;
-    --font-sans: "Inter", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-sans-default: "Inter", system-ui, sans-serif;
+    --font-mono-default: "JetBrains Mono", ui-monospace, monospace;
+    --font-sans: var(--font-sans-default);
+    --font-mono: var(--font-mono-default);
     color-scheme: dark;
 }
 

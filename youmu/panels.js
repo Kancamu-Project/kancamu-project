@@ -408,4 +408,29 @@ function storeData({ app, t, ask, toast, announce }, { store, prefix, message })
 const shotData = (context) => storeData(context, { store: "shots", prefix: "shots", message: "shotsChanged" });
 const tabData = (context) => storeData(context, { store: "tabs", prefix: "tabs", message: "tabsChanged" });
 
-export const panels = { webgpu, modelList, chatData, bookmarkData, historyData, shotData, tabData, restoreDefaults, driveUsage, driveReset, progressReset };
+function fontChoice({ data, t }) {
+    const rows = element("div", "detail-rows");
+    const own = () => settings.get("appearance");
+    const defaults = data.fonts;
+    const draw = () => {
+        rows.replaceChildren(...[["sans", "fontSans"], ["mono", "fontMono"]].map(([kind, key]) => {
+            const chosen = own()[key];
+            const row = element("div", "detail-row");
+            const reset = button("refresh", t("fonts.reset"));
+            reset.disabled = !chosen;
+            reset.addEventListener("click", () => {
+                settings.set("appearance", { ...own(), [key]: null });
+                draw();
+            });
+            row.append(element("span", "detail-key", t(`fonts.${kind}`)), element("span", "value", chosen?.family ?? `${t("fonts.default")} (${defaults[kind].name})`), reset);
+            return row;
+        }));
+    };
+    draw();
+    const choose = button("external", t("fonts.choose"));
+    choose.addEventListener("click", () => window.open(new URL("../fontmu/", import.meta.url).href, "_blank", "noopener"));
+    window.addEventListener("storage", (event) => event.key === "appearance.settings" && draw());
+    return panel(t("fonts.title"), t("fonts.hint"), rows, choose);
+}
+
+export const panels = { fontChoice, webgpu, modelList, chatData, bookmarkData, historyData, shotData, tabData, restoreDefaults, driveUsage, driveReset, progressReset };

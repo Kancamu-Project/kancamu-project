@@ -40,11 +40,11 @@ export default {
   "fonts": [
     {
       "id": "mono",
-      "stack": "'JetBrains Mono', monospace"
+      "stack": "var(--font-mono), monospace"
     },
     {
       "id": "sans",
-      "stack": "'Inter', sans-serif"
+      "stack": "var(--font-sans), sans-serif"
     },
     {
       "id": "consolas",

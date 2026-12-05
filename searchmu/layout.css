@@ -18,7 +18,7 @@
 .range-to { color: var(--fg-1); }
 .check { display: flex; align-items: center; gap: var(--gap-small); height: var(--height); }
 .field-hint { color: var(--fg-1); font-size: var(--font-size-extra-small); }
-.mono { font-family: "JetBrains Mono", monospace; }
+.mono { font-family: var(--font-mono); }
 .query { display: flex; flex-direction: column; gap: calc(var(--unit) * 0.5); }
 .query-text {
   min-height: var(--height); padding: var(--padding-small) var(--padding-medium); overflow-wrap: anywhere; font-size: var(--font-size-small);
