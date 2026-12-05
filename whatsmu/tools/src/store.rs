@@ -6,8 +6,17 @@ use std::time::Duration;
 
 pub const MAX_MESSAGES: usize = 300;
 pub const MAX_TEXT: usize = 8000;
+pub const TYPING_SECONDS: u64 = 10;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Reply {
+    pub id: String,
+    pub sender: String,
+    pub kind: String,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Message {
     pub id: String,
     pub from_me: bool,
@@ -16,6 +25,14 @@ pub struct Message {
     pub time: u64,
     pub kind: String,
     pub text: String,
+    pub media: Vec<u8>,
+    pub mime: String,
+    pub size: u64,
+    pub reply: Option<Reply>,
+    pub reactions: Vec<(String, String)>,
+    pub status: u8,
+    pub edited: bool,
+    pub deleted: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -26,6 +43,9 @@ pub struct Chat {
     pub time: u64,
     pub unread: u32,
     pub pinned: bool,
+    pub muted: bool,
+    pub archived: bool,
+    pub typing: Option<(String, String, u64)>,
     pub messages: VecDeque<Message>,
 }
 
@@ -55,6 +75,96 @@ pub fn user_of(jid: &str) -> &str {
 
 pub fn clip(text: &str, limit: usize) -> String {
     text.chars().take(limit).collect()
+}
+
+pub fn encode64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let value = (chunk[0] as u32) << 16 | (*chunk.get(1).unwrap_or(&0) as u32) << 8 | *chunk.get(2).unwrap_or(&0) as u32;
+        out.push(TABLE[(value >> 18) as usize & 63] as char);
+        out.push(TABLE[(value >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 { TABLE[(value >> 6) as usize & 63] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[value as usize & 63] as char } else { '=' });
+    }
+    out
+}
+
+pub fn decode64(text: &str) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len() / 4 * 3);
+    let mut buffer = 0u32;
+    let mut bits = 0;
+    for letter in text.bytes() {
+        let value = match letter {
+            b'A'..=b'Z' => letter - b'A',
+            b'a'..=b'z' => letter - b'a' + 26,
+            b'0'..=b'9' => letter - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => continue,
+        } as u32;
+        buffer = buffer << 6 | value;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push((buffer >> bits) as u8);
+            buffer &= (1 << bits) - 1;
+        }
+    }
+    out
+}
+
+fn message_json(message: &Message) -> Value {
+    json!({
+        "id": message.id,
+        "me": message.from_me,
+        "from": message.sender,
+        "name": message.name,
+        "time": message.time,
+        "kind": message.kind,
+        "text": message.text,
+        "media": encode64(&message.media),
+        "mime": message.mime,
+        "size": message.size,
+        "reply": message.reply.as_ref().map(|reply| json!([reply.id, reply.sender, reply.kind, reply.text])),
+        "reactions": message.reactions.iter().map(|(sender, emoji)| json!([sender, emoji])).collect::<Vec<_>>(),
+        "status": message.status,
+        "edited": message.edited,
+        "deleted": message.deleted,
+    })
+}
+
+fn message_from(value: &Value) -> Message {
+    if let Some(row) = value.as_array() {
+        return Message {
+            id: row[0].as_str().unwrap_or("").to_string(),
+            from_me: row[1].as_bool().unwrap_or(false),
+            sender: row[2].as_str().unwrap_or("").to_string(),
+            name: row[3].as_str().unwrap_or("").to_string(),
+            time: row[4].as_u64().unwrap_or(0),
+            kind: row[5].as_str().unwrap_or("text").to_string(),
+            text: row[6].as_str().unwrap_or("").to_string(),
+            ..Message::default()
+        };
+    }
+    let text = |name: &str| value[name].as_str().unwrap_or("").to_string();
+    Message {
+        id: text("id"),
+        from_me: value["me"].as_bool().unwrap_or(false),
+        sender: text("from"),
+        name: text("name"),
+        time: value["time"].as_u64().unwrap_or(0),
+        kind: text("kind"),
+        text: text("text"),
+        media: decode64(value["media"].as_str().unwrap_or("")),
+        mime: text("mime"),
+        size: value["size"].as_u64().unwrap_or(0),
+        reply: value["reply"].as_array().map(|row| Reply { id: row[0].as_str().unwrap_or("").to_string(), sender: row[1].as_str().unwrap_or("").to_string(), kind: row[2].as_str().unwrap_or("").to_string(), text: row[3].as_str().unwrap_or("").to_string() }),
+        reactions: value["reactions"].as_array().into_iter().flatten().map(|row| (row[0].as_str().unwrap_or("").to_string(), row[1].as_str().unwrap_or("").to_string())).collect(),
+        status: value["status"].as_u64().unwrap_or(0) as u8,
+        edited: value["edited"].as_bool().unwrap_or(false),
+        deleted: value["deleted"].as_bool().unwrap_or(false),
+    }
 }
 
 impl State {
@@ -102,6 +212,8 @@ impl State {
             chat.time = chat.time.max(old.time);
             chat.unread += old.unread;
             chat.pinned |= old.pinned;
+            chat.muted |= old.muted;
+            chat.archived |= old.archived;
             for message in old.messages {
                 if !chat.messages.iter().any(|item| item.id == message.id) {
                     chat.messages.push_back(message);
@@ -137,6 +249,9 @@ impl State {
             time: 0,
             unread: 0,
             pinned: false,
+            muted: false,
+            archived: false,
+            typing: None,
             messages: VecDeque::new(),
         })
     }
@@ -153,6 +268,7 @@ impl State {
         if counts_unread && !from_me {
             chat.unread += 1;
         }
+        chat.typing = None;
         let position = chat.messages.iter().rposition(|item| item.time <= message.time).map(|index| index + 1).unwrap_or(0);
         chat.messages.insert(position, message);
         while chat.messages.len() > MAX_MESSAGES {
@@ -165,13 +281,56 @@ impl State {
         self.touch();
     }
 
-    pub fn summary(&self) -> Value {
+    pub fn change(&mut self, jid: &str, id: &str, work: impl FnOnce(&mut Message)) -> bool {
+        let jid = self.canonical(jid);
+        let found = self.chats.get_mut(&jid).and_then(|chat| chat.messages.iter_mut().find(|message| message.id == id));
+        match found {
+            Some(message) => {
+                work(message);
+                self.touch();
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn react(&mut self, jid: &str, id: &str, sender: &str, emoji: &str) -> bool {
+        let sender = sender.to_string();
+        let emoji = emoji.to_string();
+        self.change(jid, id, move |message| {
+            message.reactions.retain(|(who, _)| *who != sender);
+            if !emoji.is_empty() {
+                message.reactions.push((sender, emoji));
+            }
+        })
+    }
+
+    pub fn raise_status(&mut self, jid: &str, ids: &[String], level: u8) {
+        for id in ids {
+            self.change(jid, id, |message| {
+                if message.from_me && message.status < level {
+                    message.status = level;
+                }
+            });
+        }
+    }
+
+    pub fn set_typing(&mut self, jid: &str, who: &str, kind: &str, now: u64) {
+        let jid = self.canonical(jid);
+        if let Some(chat) = self.chats.get_mut(&jid) {
+            chat.typing = if kind.is_empty() { None } else { Some((who.to_string(), kind.to_string(), now + TYPING_SECONDS)) };
+            self.touch();
+        }
+    }
+
+    pub fn summary(&self, now: u64) -> Value {
         let mut chats: Vec<&Chat> = self.chats.values().filter(|chat| !chat.jid.starts_with("status@") && !chat.jid.ends_with("@broadcast")).collect();
         chats.sort_by(|left, right| right.pinned.cmp(&left.pinned).then(right.time.cmp(&left.time)));
         let list: Vec<Value> = chats
             .iter()
             .map(|chat| {
                 let last = chat.messages.back();
+                let typing = chat.typing.as_ref().filter(|(_, _, until)| *until > now).map(|(who, kind, _)| json!([who, kind]));
                 json!({
                     "jid": chat.jid,
                     "name": self.display_name(chat),
@@ -179,12 +338,16 @@ impl State {
                     "time": chat.time,
                     "unread": chat.unread,
                     "pinned": chat.pinned,
-                    "last": last.map(|message| json!({ "kind": message.kind, "text": clip(&message.text, 120), "fromMe": message.from_me, "sender": self.person(&message.sender, &message.name) })),
+                    "muted": chat.muted,
+                    "archived": chat.archived,
+                    "typing": typing,
+                    "last": last.map(|message| json!({ "id": message.id, "kind": message.kind, "text": clip(&message.text, 120), "fromMe": message.from_me, "sender": self.person(&message.sender, &message.name), "status": message.status, "deleted": message.deleted })),
                 })
             })
             .collect();
         json!({
             "seq": self.seq,
+            "now": now,
             "status": self.status,
             "qr": self.qr,
             "code": self.code,
@@ -194,12 +357,14 @@ impl State {
         })
     }
 
-    pub fn conversation(&self, jid: &str) -> Option<Value> {
+    pub fn conversation(&self, jid: &str, now: u64) -> Option<Value> {
         let chat = self.chats.get(jid)?;
         let messages: Vec<Value> = chat
             .messages
             .iter()
             .map(|message| {
+                let reply = message.reply.as_ref().map(|reply| json!({ "id": reply.id, "sender": self.person(&reply.sender, ""), "kind": reply.kind, "text": clip(&reply.text, 200) }));
+                let reactions: Vec<Value> = message.reactions.iter().map(|(sender, emoji)| json!({ "sender": self.person(sender, ""), "emoji": emoji, "me": *sender == self.me || sender.is_empty() })).collect();
                 json!({
                     "id": message.id,
                     "fromMe": message.from_me,
@@ -207,10 +372,33 @@ impl State {
                     "time": message.time,
                     "kind": message.kind,
                     "text": message.text,
+                    "mime": message.mime,
+                    "size": message.size,
+                    "hasMedia": !message.media.is_empty(),
+                    "reply": reply,
+                    "reactions": reactions,
+                    "status": message.status,
+                    "edited": message.edited,
+                    "deleted": message.deleted,
                 })
             })
             .collect();
-        Some(json!({ "jid": chat.jid, "name": self.display_name(chat), "group": chat.group, "unread": chat.unread, "messages": messages }))
+        let typing = chat.typing.as_ref().filter(|(_, _, until)| *until > now).map(|(who, kind, _)| json!([who, kind]));
+        Some(json!({
+            "jid": chat.jid,
+            "name": self.display_name(chat),
+            "group": chat.group,
+            "unread": chat.unread,
+            "pinned": chat.pinned,
+            "muted": chat.muted,
+            "archived": chat.archived,
+            "typing": typing,
+            "messages": messages,
+        }))
+    }
+
+    pub fn find(&self, jid: &str, id: &str) -> Option<&Message> {
+        self.chats.get(&self.canonical(jid))?.messages.iter().find(|message| message.id == id)
     }
 
     pub fn to_file(&self) -> Value {
@@ -218,12 +406,8 @@ impl State {
             .chats
             .iter()
             .map(|(jid, chat)| {
-                let messages: Vec<Value> = chat
-                    .messages
-                    .iter()
-                    .map(|message| json!([message.id, message.from_me, message.sender, message.name, message.time, message.kind, message.text]))
-                    .collect();
-                (jid.clone(), json!({ "name": chat.name, "time": chat.time, "unread": chat.unread, "pinned": chat.pinned, "messages": messages }))
+                let messages: Vec<Value> = chat.messages.iter().map(message_json).collect();
+                (jid.clone(), json!({ "name": chat.name, "time": chat.time, "unread": chat.unread, "pinned": chat.pinned, "muted": chat.muted, "archived": chat.archived, "messages": messages }))
             })
             .collect();
         json!({ "me": self.me, "names": self.names, "aliases": self.aliases, "chats": chats })
@@ -231,38 +415,26 @@ impl State {
 
     pub fn from_file(&mut self, value: &Value) {
         self.me = value["me"].as_str().unwrap_or("").to_string();
-        if let Some(names) = value["names"].as_object() {
-            for (key, name) in names {
-                if let Some(name) = name.as_str() {
-                    self.names.insert(key.clone(), name.to_string());
-                }
+        for (key, name) in value["names"].as_object().into_iter().flatten() {
+            if let Some(name) = name.as_str() {
+                self.names.insert(key.clone(), name.to_string());
             }
         }
-        if let Some(aliases) = value["aliases"].as_object() {
-            for (key, other) in aliases {
-                if let Some(other) = other.as_str() {
-                    self.aliases.insert(key.clone(), other.to_string());
-                }
+        for (key, other) in value["aliases"].as_object().into_iter().flatten() {
+            if let Some(other) = other.as_str() {
+                self.aliases.insert(key.clone(), other.to_string());
             }
         }
-        if let Some(chats) = value["chats"].as_object() {
-            for (jid, item) in chats {
-                let chat = self.chat_mut(jid);
-                chat.name = item["name"].as_str().unwrap_or("").to_string();
-                chat.time = item["time"].as_u64().unwrap_or(0);
-                chat.unread = item["unread"].as_u64().unwrap_or(0) as u32;
-                chat.pinned = item["pinned"].as_bool().unwrap_or(false);
-                for row in item["messages"].as_array().into_iter().flatten() {
-                    chat.messages.push_back(Message {
-                        id: row[0].as_str().unwrap_or("").to_string(),
-                        from_me: row[1].as_bool().unwrap_or(false),
-                        sender: row[2].as_str().unwrap_or("").to_string(),
-                        name: row[3].as_str().unwrap_or("").to_string(),
-                        time: row[4].as_u64().unwrap_or(0),
-                        kind: row[5].as_str().unwrap_or("text").to_string(),
-                        text: row[6].as_str().unwrap_or("").to_string(),
-                    });
-                }
+        for (jid, item) in value["chats"].as_object().into_iter().flatten() {
+            let chat = self.chat_mut(jid);
+            chat.name = item["name"].as_str().unwrap_or("").to_string();
+            chat.time = item["time"].as_u64().unwrap_or(0);
+            chat.unread = item["unread"].as_u64().unwrap_or(0) as u32;
+            chat.pinned = item["pinned"].as_bool().unwrap_or(false);
+            chat.muted = item["muted"].as_bool().unwrap_or(false);
+            chat.archived = item["archived"].as_bool().unwrap_or(false);
+            for row in item["messages"].as_array().into_iter().flatten() {
+                chat.messages.push_back(message_from(row));
             }
         }
     }
@@ -295,13 +467,13 @@ impl Store {
         work(&state)
     }
 
-    pub fn wait(&self, since: u64, wait: Duration) -> Value {
+    pub fn wait(&self, since: u64, wait: Duration, now: u64) -> Value {
         let mut state = self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         if state.seq <= since && !wait.is_zero() {
             let (next, _) = self.changed.wait_timeout_while(state, wait, |state| state.seq <= since).unwrap_or_else(|poisoned| poisoned.into_inner());
             state = next;
         }
-        state.summary()
+        state.summary(now)
     }
 
     pub fn save(&self) {
@@ -329,7 +501,7 @@ mod tests {
     use super::*;
 
     fn message(id: &str, time: u64, from_me: bool) -> Message {
-        Message { id: id.to_string(), from_me, sender: "6281@s.whatsapp.net".to_string(), name: "Ana".to_string(), time, kind: "text".to_string(), text: format!("text {id}") }
+        Message { id: id.to_string(), from_me, sender: "6281@s.whatsapp.net".to_string(), name: "Ana".to_string(), time, kind: "text".to_string(), text: format!("text {id}"), ..Message::default() }
     }
 
     #[test]
@@ -393,12 +565,66 @@ mod tests {
     fn a_saved_file_reads_back_the_same() {
         let mut state = State::default();
         state.me = "6280@s.whatsapp.net".to_string();
-        state.add_message("120@g.us", message("a", 5, false), true);
+        let mut item = message("a", 5, false);
+        item.media = vec![1, 2, 3, 250];
+        item.reply = Some(Reply { id: "x".to_string(), sender: "6281@s.whatsapp.net".to_string(), kind: "text".to_string(), text: "hi".to_string() });
+        item.reactions = vec![("6281@s.whatsapp.net".to_string(), "👍".to_string())];
+        item.status = 2;
+        state.add_message("120@g.us", item, true);
         let mut again = State::default();
         again.from_file(&state.to_file());
         assert_eq!(again.me, state.me);
         assert_eq!(again.chats["120@g.us"].messages, state.chats["120@g.us"].messages);
         assert!(again.chats["120@g.us"].group);
+    }
+
+    #[test]
+    fn the_old_saved_rows_still_read() {
+        let mut state = State::default();
+        state.from_file(&json!({ "chats": { "6281@s.whatsapp.net": { "messages": [["a", false, "6281@s.whatsapp.net", "Ana", 5, "text", "hello"]] } } }));
+        let message = &state.chats["6281@s.whatsapp.net"].messages[0];
+        assert_eq!((message.id.as_str(), message.text.as_str(), message.status), ("a", "hello", 0));
+    }
+
+    #[test]
+    fn a_reaction_is_replaced_and_removed_by_its_sender() {
+        let mut state = State::default();
+        state.add_message("6281@s.whatsapp.net", message("a", 1, false), false);
+        assert!(state.react("6281@s.whatsapp.net", "a", "u1", "👍"));
+        assert!(state.react("6281@s.whatsapp.net", "a", "u2", "❤"));
+        assert!(state.react("6281@s.whatsapp.net", "a", "u1", "🔥"));
+        assert_eq!(state.find("6281@s.whatsapp.net", "a").unwrap().reactions, vec![("u2".to_string(), "❤".to_string()), ("u1".to_string(), "🔥".to_string())]);
+        assert!(state.react("6281@s.whatsapp.net", "a", "u2", ""));
+        assert_eq!(state.find("6281@s.whatsapp.net", "a").unwrap().reactions.len(), 1);
+        assert!(!state.react("6281@s.whatsapp.net", "nope", "u1", "x"));
+    }
+
+    #[test]
+    fn a_tick_only_goes_up_and_only_on_own_messages() {
+        let mut state = State::default();
+        state.add_message("6281@s.whatsapp.net", message("a", 1, true), false);
+        state.add_message("6281@s.whatsapp.net", message("b", 2, false), false);
+        state.raise_status("6281@s.whatsapp.net", &["a".to_string(), "b".to_string()], 2);
+        state.raise_status("6281@s.whatsapp.net", &["a".to_string()], 1);
+        assert_eq!(state.find("6281@s.whatsapp.net", "a").unwrap().status, 2);
+        assert_eq!(state.find("6281@s.whatsapp.net", "b").unwrap().status, 0);
+    }
+
+    #[test]
+    fn typing_ends_by_itself() {
+        let mut state = State::default();
+        state.add_message("6281@s.whatsapp.net", message("a", 1, false), false);
+        state.set_typing("6281@s.whatsapp.net", "Ana", "typing", 100);
+        assert!(state.summary(105)["chats"][0]["typing"].is_array());
+        assert!(state.summary(111)["chats"][0]["typing"].is_null());
+    }
+
+    #[test]
+    fn the_base64_text_goes_both_ways() {
+        for sample in [&b""[..], b"a", b"ab", b"abc", b"abcd", &[0, 255, 128, 7, 9]] {
+            assert_eq!(decode64(&encode64(sample)), sample);
+        }
+        assert_eq!(encode64(b"abc"), "YWJj");
     }
 
     #[test]

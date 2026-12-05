@@ -40,7 +40,10 @@
 <kit-sidebar id="sidebar">
   <div class="sidebar-search">
     <kit-search input-id="chat-search" data-i18n-placeholder="search" data-i18n-label="search.label"></kit-search>
+    <button id="new-chat-button" class="square" type="button" data-i18n-title="new.chat" data-i18n-label="new.chat"><span class="icon icon-plus"></span></button>
+    <button id="new-group-button" class="square" type="button" data-i18n-title="new.group" data-i18n-label="new.group"><span class="icon icon-user"></span></button>
   </div>
+  <div id="filters" class="segmented-control sidebar-filters" role="group" data-i18n-label="filter.label"></div>
   <div id="chats" class="chats scroll-area"></div>
   <div slot="after" class="sidebar-foot">
     <button id="logout-button" class="hidden" type="button"><span class="icon icon-logout"></span><span data-i18n="logout"></span></button>
@@ -49,9 +52,17 @@
 <div id="main" class="main">
   <div id="link" class="link hidden"></div>
   <div id="conversation" class="conversation hidden">
-    <div class="topbar"><div id="chat-title" class="chat-title"></div></div>
+    <div class="topbar">
+      <span id="chat-avatar" class="avatar"></span>
+      <div class="chat-head"><div id="chat-title" class="chat-title"></div><div id="chat-subtitle" class="chat-subtitle"></div></div>
+      <button id="info-button" class="square" type="button" data-i18n-title="chat.info" data-i18n-label="chat.info"><span class="icon icon-info"></span></button>
+      <button id="chat-menu-button" class="square" type="button" data-i18n-title="chat.menu" data-i18n-label="chat.menu"><span class="icon icon-more"></span></button>
+    </div>
     <div id="thread-area" class="thread-area scroll-area"><div id="thread" class="thread"></div></div>
+    <div id="bar" class="bar hidden"><div class="bar-body"><span id="bar-title" class="bar-title"></span><span id="bar-text" class="bar-text"></span></div><button id="bar-cancel" class="square ghost" type="button"><span class="icon icon-close"></span></button></div>
     <form id="composer" class="composer">
+      <input id="file-input" type="file" hidden>
+      <button id="attach-button" class="square" type="button" data-i18n-title="file.attach" data-i18n-label="file.attach"><span class="icon icon-upload"></span></button>
       <textarea id="message-input" rows="1" data-i18n-placeholder="composer.placeholder" data-i18n-label="composer.label"></textarea>
       <button id="send-button" class="primary square" type="submit" data-i18n-title="send" data-i18n-label="send"><span class="icon icon-send"></span></button>
     </form>

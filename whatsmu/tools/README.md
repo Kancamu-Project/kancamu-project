@@ -47,7 +47,7 @@ Options:
 It writes only in `kancamu/whatsmu` of your home folder:
 
 - `session.db`: the session of your linked device (the keys of the end-to-end encryption). Anyone who has this file can read your chats, so keep the folder private.
-- `chats.json`: the chats and the last 300 messages of each chat that the program has seen, so the list is not empty when it starts again.
+- `chats.json`: the chats and the last 300 messages of each chat that the program has seen (with what is needed to download a file again and its small picture, but not the files), so the list is not empty when it starts again.
 
 A **Log out** in Whatsmu logs the device out of WhatsApp, deletes both files, and stops the program. It keeps no account on a server, no cookie, and no record of what you do.
 
@@ -63,13 +63,30 @@ A **Log out** in Whatsmu logs the device out of WhatsApp, deletes both files, an
 | Address | Answer |
 | --- | --- |
 | `GET /ping` | `{ name, version }` |
-| `GET /state?since=<number>&wait=<ms>` | Waits (at most 25 seconds) until its counter is higher than `since`, then answers `{ seq, status, qr, code, error, me, chats: [{ jid, name, group, time, unread, pinned, last }] }`. `status` is `starting`, `connecting`, `pairing`, `syncing`, `connected`, `failed`, or `loggedout`; `qr` is an SVG image of the code to scan. |
-| `GET /chat/<jid>` | `{ jid, name, group, unread, messages: [{ id, fromMe, sender, time, kind, text }] }`; `kind` is `text`, `image`, `video`, `audio`, `voice`, `document`, `sticker`, `contact`, `location`, `poll`, or `other`. |
-| `POST /send` | `{ to, text }` sends a text. |
+| `GET /state?since=<number>&wait=<ms>` | Waits (at most 25 seconds) until its counter is higher than `since`, then answers `{ seq, now, status, qr, code, error, me, chats: [{ jid, name, group, time, unread, pinned, muted, archived, typing, last }] }`. `status` is `starting`, `connecting`, `pairing`, `syncing`, `connected`, `failed`, or `loggedout`; `qr` is an SVG image of the code to scan. |
+| `GET /chat/<jid>` | `{ jid, name, group, unread, pinned, muted, archived, typing, messages: [{ id, fromMe, sender, time, kind, text, mime, size, hasMedia, reply, reactions, status, edited, deleted }] }`; `kind` is `text`, `image`, `video`, `audio`, `voice`, `document`, `sticker`, `contact`, `location`, `poll`, `call`, or `other`; `status` is 0 sent, 1 delivered, 2 read, 3 played. |
+| `GET /media/<jid>/<id>` | The file of a message (downloaded from WhatsApp and decrypted). |
+| `GET /thumb/<jid>/<id>` | The small picture that comes with a photo, a video, or a document. |
+| `GET /avatar/<jid>` | The profile picture of a contact or a group (kept for an hour). |
+| `GET /group/<jid>` | `{ jid, subject, description, locked, announce, created, members: [{ jid, name, admin, owner }] }` |
+| `POST /send` | `{ to, text, quote }` sends a text; `quote` is the id of the message that it replies to. |
+| `POST /file?to=&name=&mime=&caption=&quote=&voice=` | The body is the file (at most 8 MB): a photo, a video, an audio, or a document, picked by its type. |
+| `POST /react` | `{ jid, id, emoji }` reacts to a message (an empty emoji takes the reaction back). |
+| `POST /edit` | `{ jid, id, text }` edits a message of the user. |
+| `POST /revoke` | `{ jid, id }` deletes a message for everyone. |
+| `POST /forward` | `{ to, jid, id }` forwards a message to another chat. |
+| `POST /typing` | `{ jid, state }` with `typing`, `recording`, or `idle`. |
 | `POST /read` | `{ jid }` marks the chat as read. |
+| `POST /chat` | `{ jid, action }` with `pin`, `unpin`, `mute`, `unmute`, `archive`, `unarchive`, `unread`, or `delete`. |
+| `POST /block` | `{ jid, block }` blocks or unblocks a contact. |
+| `POST /group` | `{ action, jid, subject, people }` with `create`, `subject`, `add`, `remove`, `promote`, `demote`, `leave`, or `invite` (the answer has `link`). |
 | `POST /pair` | `{ phone }` asks for a code to type on the phone; answers `{ code }`. |
 | `POST /logout` | Logs the device out and stops the program. |
 
+## What it does
+
+Text, photos, videos, audio, voice messages, documents, and stickers (shown, downloaded on demand, and sent), replies with their quote, reactions, edits, deletions for everyone, forwarding, delivery and read ticks, typing and recording, incoming calls (as a line in the chat), profile pictures, groups (create, rename, add, remove, promote, demote, invite link, leave), pinning, muting, archiving, marking as unread, deleting chats, and blocking.
+
 ## What it does not do yet
 
-Photos, videos, voice messages, documents, and stickers are shown by their kind and caption, not downloaded. Calls, status, polls, reactions, edits, and deleted messages are not shown.
+Starting or answering voice and video calls (the browser would need the audio of the call through the program), status stories, channels (newsletters) and communities, polls (shown only as a kind), the passkey link, and the profile of the user (name, picture, about, privacy). The library has them, and each can be added the same way as the operations above.

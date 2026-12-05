@@ -1,21 +1,26 @@
+mod actions;
+mod parse;
 mod store;
 
+use actions::Answer;
+use parse::Content;
 use serde_json::{json, Value};
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
-use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use store::{clip, user_of, Message, Store, MAX_TEXT};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use store::{user_of, Store};
 use tiny_http::{Header, Method, Request, Response, Server};
-use whatsapp_rust::pair_code::PairCodeOptions;
 use whatsapp_rust::prelude::*;
+use whatsapp_rust::wacore::types::presence::{ChatActivity, ReceiptType};
 use whatsapp_rust::waproto::whatsapp as wa;
 
 const DEFAULT_PORT: u16 = 47618;
 const DEFAULT_ORIGIN: &str = "https://kancamu.site";
 const THREADS: usize = 8;
 const MAX_BODY: u64 = 64 * 1024;
+const MAX_UPLOAD: u64 = 8 * 1024 * 1024;
 const MAX_WAIT_MS: u64 = 25_000;
 const SAVE_EVERY: Duration = Duration::from_secs(3);
 
@@ -24,16 +29,17 @@ struct Config {
     origins: Vec<String>,
 }
 
-struct App {
-    store: Store,
-    client: Mutex<Option<Arc<Client>>>,
-    runtime: tokio::runtime::Handle,
+pub struct App {
+    pub store: Store,
+    pub client: Mutex<Option<Arc<Client>>>,
+    pub runtime: tokio::runtime::Handle,
+    pub avatars: Mutex<HashMap<String, (Instant, Option<Vec<u8>>)>>,
     config: Config,
     folder: PathBuf,
     tried: Mutex<HashSet<String>>,
 }
 
-type Failure = (u16, String);
+pub type Failure = (u16, String);
 
 fn parse_args(args: Vec<String>) -> Result<Config, String> {
     let mut port = std::env::var("WHATSMU_PORT").ok().and_then(|text| text.parse().ok()).unwrap_or(DEFAULT_PORT);
@@ -57,51 +63,8 @@ fn data_folder() -> PathBuf {
     home.join("kancamu").join("whatsmu")
 }
 
-fn now() -> u64 {
+pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|time| time.as_secs()).unwrap_or(0)
-}
-
-fn describe(message: &wa::Message) -> Option<(String, String)> {
-    let base = message.get_base_message();
-    if base.reaction_message.is_set() || base.protocol_message.is_set() {
-        return None;
-    }
-    if let Some(text) = base.text_content() {
-        return Some(("text".to_string(), clip(text, MAX_TEXT)));
-    }
-    let caption = |text: Option<&str>| clip(text.unwrap_or(""), MAX_TEXT);
-    if let Some(item) = base.image_message.as_option() {
-        return Some(("image".to_string(), caption(item.caption.as_deref())));
-    }
-    if let Some(item) = base.video_message.as_option() {
-        return Some(("video".to_string(), caption(item.caption.as_deref())));
-    }
-    if let Some(item) = base.audio_message.as_option() {
-        return Some((if item.ptt.unwrap_or(false) { "voice" } else { "audio" }.to_string(), String::new()));
-    }
-    if let Some(item) = base.document_message.as_option() {
-        let name = item.file_name.as_deref().or(item.title.as_deref());
-        return Some(("document".to_string(), caption(item.caption.as_deref().or(name))));
-    }
-    if base.sticker_message.is_set() {
-        return Some(("sticker".to_string(), String::new()));
-    }
-    if let Some(item) = base.contact_message.as_option() {
-        return Some(("contact".to_string(), caption(item.display_name.as_deref())));
-    }
-    if base.contacts_array_message.is_set() {
-        return Some(("contact".to_string(), String::new()));
-    }
-    if let Some(item) = base.location_message.as_option() {
-        return Some(("location".to_string(), caption(item.name.as_deref())));
-    }
-    if base.live_location_message.is_set() {
-        return Some(("location".to_string(), String::new()));
-    }
-    if base.poll_creation_message.is_set() {
-        return Some(("poll".to_string(), String::new()));
-    }
-    Some(("other".to_string(), String::new()))
 }
 
 fn chat_key(info: &MessageInfo) -> String {
@@ -125,31 +88,45 @@ fn alias_of(info: &MessageInfo) -> Option<(String, String)> {
     Some((chat.user.to_string(), other.user.to_string()))
 }
 
+fn hidden(jid: &str) -> bool {
+    jid.starts_with("status@") || jid.ends_with("@broadcast") || jid.ends_with("@newsletter")
+}
+
 fn take_message(app: &App, inbound: &InboundMessage, live: bool) {
-    let Some((kind, text)) = describe(&inbound.message) else {
-        return;
-    };
     let info = &inbound.info;
     let jid = chat_key(info);
-    if jid.starts_with("status@") || jid.ends_with("@broadcast") || jid.ends_with("@newsletter") {
+    if hidden(&jid) {
         return;
     }
-    let message = Message {
-        id: info.id.to_string(),
-        from_me: info.source.is_from_me,
-        sender: info.source.sender.to_non_ad().to_string(),
-        name: info.push_name.to_string(),
-        time: info.timestamp.as_secs().max(0) as u64,
-        kind,
-        text,
-    };
+    let sender = info.source.sender.to_non_ad().to_string();
+    let from_me = info.source.is_from_me;
+    let content = parse::content_of(&inbound.message);
     app.store.update(|state| {
         if let Some((first, second)) = alias_of(info) {
             state.link(&first, &second);
             state.merge_aliased();
         }
         let jid = state.canonical(&jid);
-        state.add_message(&jid, message, live);
+        match content {
+            Content::Shown(shown) => {
+                let message = parse::into_message(shown, info.id.to_string(), from_me, sender, info.push_name.to_string(), info.timestamp.as_secs().max(0) as u64);
+                state.add_message(&jid, message, live);
+            }
+            Content::Reaction(id, emoji) => {
+                let who = if from_me { String::new() } else { sender };
+                state.react(&jid, &id, &who, &emoji);
+            }
+            Content::Edit(id, text) => {
+                state.change(&jid, &id, |message| {
+                    message.text = text;
+                    message.edited = true;
+                });
+            }
+            Content::Revoke(id) => {
+                state.change(&jid, &id, actions::mark_deleted);
+            }
+            Content::Skip => {}
+        }
     });
 }
 
@@ -162,7 +139,7 @@ fn take_history(app: &App, history: &wa::HistorySync) {
         }
         for item in &history.pushnames {
             if let (Some(id), Some(name)) = (item.id.as_deref(), item.pushname.as_deref()) {
-                if !name.is_empty() && !state.names.contains_key(user_of(id)) {
+                if !name.is_empty() && state.name_of(user_of(id)).is_none() {
                     state.names.insert(user_of(id).to_string(), name.to_string());
                 }
             }
@@ -172,45 +149,36 @@ fn take_history(app: &App, history: &wa::HistorySync) {
                 state.link(user_of(lid), user_of(phone));
             }
             let jid = state.canonical(&conversation.id);
-            if jid.starts_with("status@") || jid.ends_with("@broadcast") || jid.ends_with("@newsletter") {
+            if hidden(&jid) {
                 continue;
             }
             let name = conversation.name.clone().or_else(|| conversation.display_name.clone()).unwrap_or_default();
             let time = conversation.conversation_timestamp.or(conversation.last_msg_timestamp).unwrap_or(0);
             let unread = conversation.unread_count.unwrap_or(0);
             let pinned = conversation.pinned.unwrap_or(0) > 0;
+            let archived = conversation.archived.unwrap_or(false);
             {
                 let chat = state.chat_mut(&jid);
                 if !name.is_empty() {
                     chat.name = name;
                 }
                 chat.time = chat.time.max(time);
-                chat.unread = unread;
                 chat.pinned = pinned;
+                chat.archived = archived;
+                chat.muted = conversation.mute_end_time.unwrap_or(0) > 0;
             }
             for item in &conversation.messages {
                 let Some(web) = item.message.as_option() else { continue };
-                let Some(content) = web.message.as_option() else { continue };
-                let Some((kind, text)) = describe(content) else { continue };
+                let Some(body) = web.message.as_option() else { continue };
+                let Content::Shown(shown) = parse::content_of(body) else { continue };
                 let Some(key) = web.key.as_option() else { continue };
+                let Some(id) = key.id.clone().filter(|id| !id.is_empty()) else { continue };
                 let from_me = key.from_me.unwrap_or(false);
                 let sender = key.participant.clone().or_else(|| web.participant.clone()).unwrap_or_else(|| if from_me { String::new() } else { jid.clone() });
-                let message = Message {
-                    id: key.id.clone().unwrap_or_default(),
-                    from_me,
-                    sender,
-                    name: web.push_name.clone().unwrap_or_default(),
-                    time: web.message_timestamp.unwrap_or(0),
-                    kind,
-                    text,
-                };
-                if message.id.is_empty() {
-                    continue;
-                }
+                let message = parse::into_message(shown, id, from_me, sender, web.push_name.clone().unwrap_or_default(), web.message_timestamp.unwrap_or(0));
                 state.add_message(&jid, message, false);
             }
-            let chat = state.chat_mut(&jid);
-            chat.unread = unread;
+            state.chat_mut(&jid).unread = unread;
         }
         state.merge_aliased();
         state.touch();
@@ -222,6 +190,15 @@ fn qr_svg(code: &str) -> String {
     match qrcode::QrCode::new(code.as_bytes()) {
         Ok(qr) => qr.render::<svg::Color>().min_dimensions(240, 240).dark_color(svg::Color("#0d0d0e")).light_color(svg::Color("#ffffff")).build(),
         Err(_) => String::new(),
+    }
+}
+
+fn level_of(kind: &ReceiptType) -> u8 {
+    match kind {
+        ReceiptType::Delivered => 1,
+        ReceiptType::Read => 2,
+        ReceiptType::Played => 3,
+        _ => 0,
     }
 }
 
@@ -275,6 +252,35 @@ fn on_event(app: &Arc<App>, event: &Arc<Event>) {
                 take_message(app, inbound, live);
             }
             learn_all(app);
+        }
+        Event::Receipt(item) => {
+            let level = level_of(&item.r#type);
+            if level > 0 && !item.source.is_from_me {
+                let ids: Vec<String> = item.message_ids.iter().map(|id| id.to_string()).collect();
+                let chat = item.source.chat.to_non_ad().to_string();
+                app.store.update(|state| state.raise_status(&chat, &ids, level));
+            }
+        }
+        Event::ChatPresence(item) => {
+            let chat = item.source.chat.to_non_ad().to_string();
+            let sender = item.source.sender.to_non_ad().to_string();
+            let kind = match item.state {
+                ChatActivity::Typing => "typing",
+                ChatActivity::RecordingAudio => "recording",
+                _ => "",
+            };
+            app.store.update(|state| {
+                let who = state.person(&sender, "");
+                state.set_typing(&chat, &who, kind, now());
+            });
+        }
+        Event::IncomingCall(call) => {
+            let chat = call.from.to_non_ad().to_string();
+            let message = store::Message { id: format!("call-{}", call.stanza_id), sender: chat.clone(), time: now(), kind: "call".to_string(), ..store::Message::default() };
+            app.store.update(|state| {
+                let chat = state.canonical(&chat);
+                state.add_message(&chat, message, true);
+            });
         }
         Event::HistorySync(lazy) => {
             let app = app.clone();
@@ -401,8 +407,12 @@ fn request_header(request: &Request, name: &str) -> Option<String> {
 }
 
 fn answer(request: Request, status: u16, body: Value, origin: Option<&str>) {
-    let mut response = Response::from_string(body.to_string()).with_status_code(status);
-    response.add_header(header("Content-Type", "application/json; charset=utf-8"));
+    respond(request, status, body.to_string().into_bytes(), "application/json; charset=utf-8", origin);
+}
+
+fn respond(request: Request, status: u16, bytes: Vec<u8>, kind: &str, origin: Option<&str>) {
+    let mut response = Response::from_data(bytes).with_status_code(status);
+    response.add_header(header("Content-Type", kind));
     response.add_header(header("Cache-Control", "no-store"));
     response.add_header(header("X-Content-Type-Options", "nosniff"));
     if let Some(origin) = origin {
@@ -412,11 +422,11 @@ fn answer(request: Request, status: u16, body: Value, origin: Option<&str>) {
     let _ = request.respond(response);
 }
 
-fn client_of(app: &App) -> Result<Arc<Client>, Failure> {
+pub fn client_of(app: &App) -> Result<Arc<Client>, Failure> {
     app.client.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone().ok_or((503, "it is not connected yet".to_string()))
 }
 
-fn parse_jid(text: &str) -> Result<Jid, Failure> {
+pub fn parse_jid(text: &str) -> Result<Jid, Failure> {
     let valid = !text.is_empty() && text.len() < 100 && text.chars().all(|letter| letter.is_ascii_alphanumeric() || "@.-_:".contains(letter));
     if !valid {
         return Err((400, "the chat is not valid".to_string()));
@@ -424,80 +434,44 @@ fn parse_jid(text: &str) -> Result<Jid, Failure> {
     text.parse::<Jid>().map_err(|_| (400, "the chat is not valid".to_string()))
 }
 
-fn field(body: &Value, name: &str) -> String {
+pub fn field(body: &Value, name: &str) -> String {
     body[name].as_str().unwrap_or("").to_string()
 }
 
-fn send(app: &App, body: &Value) -> Result<Value, Failure> {
-    let to = field(body, "to");
-    let text = field(body, "text");
-    if text.trim().is_empty() || text.chars().count() > MAX_TEXT {
-        return Err((400, "the text is empty or too long".to_string()));
-    }
-    let jid = parse_jid(&to)?;
-    let client = client_of(app)?;
-    let result = app.runtime.block_on(client.send_text(jid.clone(), text.clone())).map_err(|error| (502, error.to_string()))?;
-    let chat = jid.to_non_ad().to_string();
-    let message = Message { id: result.message_id.to_string(), from_me: true, sender: String::new(), name: String::new(), time: now(), kind: "text".to_string(), text };
-    app.store.update(|state| state.add_message(&chat, message, false));
-    Ok(json!({ "ok": true }))
-}
-
-fn read(app: &App, body: &Value) -> Result<Value, Failure> {
-    let jid = field(body, "jid");
-    let last = app.store.update(|state| {
-        let chat = state.chats.get_mut(&jid)?;
-        let unread = chat.unread;
-        chat.unread = 0;
-        let last = chat.messages.iter().rev().find(|message| !message.from_me).map(|message| (message.id.clone(), message.sender.clone()));
-        if unread > 0 {
-            state.touch();
-        }
-        last.filter(|_| unread > 0)
-    });
-    if let (Some((id, sender)), Ok(client), Ok(chat)) = (last, client_of(app), parse_jid(&jid)) {
-        let sender = if jid.ends_with("@g.us") { sender.parse::<Jid>().ok() } else { None };
-        let _ = app.runtime.block_on(client.mark_as_read(&chat, sender.as_ref(), &[id.as_str()]));
-    }
-    Ok(json!({ "ok": true }))
-}
-
-fn pair(app: &App, body: &Value) -> Result<Value, Failure> {
-    let phone: String = field(body, "phone").chars().filter(|letter| letter.is_ascii_digit()).collect();
-    if phone.len() < 7 || phone.len() > 15 {
-        return Err((400, "the phone number is not valid".to_string()));
-    }
-    let client = client_of(app)?;
-    let options = PairCodeOptions { phone_number: phone, ..Default::default() };
-    let code = app.runtime.block_on(client.pair_with_code(options)).map_err(|error| (502, error.to_string()))?;
-    app.store.update(|state| {
-        state.code = code.clone();
-        state.touch();
-    });
-    Ok(json!({ "code": code }))
-}
-
-fn logout(app: &Arc<App>) -> Result<Value, Failure> {
+fn logout(app: &Arc<App>) -> Result<Answer, Failure> {
     let client = client_of(app)?;
     let _ = app.runtime.block_on(client.logout());
     forget_and_exit(app);
-    Ok(json!({ "ok": true }))
+    actions::ok()
 }
 
-fn route(app: &Arc<App>, method: &Method, path: &str, query: &[(String, String)], body: &Value) -> Result<Value, Failure> {
+fn route(app: &Arc<App>, method: &Method, path: &str, query: &[(String, String)], body: &Value, raw: &[u8]) -> Result<Answer, Failure> {
     let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
     let get = |name: &str| query.iter().find(|(key, _)| key == name).map(|(_, value)| value.clone()).unwrap_or_default();
     match (method, parts.as_slice()) {
-        (Method::Get, ["ping"]) => Ok(json!({ "name": "whatsmu", "version": env!("CARGO_PKG_VERSION") })),
+        (Method::Get, ["ping"]) => Ok(Answer::Json(json!({ "name": "whatsmu", "version": env!("CARGO_PKG_VERSION") }))),
         (Method::Get, ["state"]) => {
             let since = get("since").parse().unwrap_or(0);
             let wait = get("wait").parse::<u64>().unwrap_or(0).min(MAX_WAIT_MS);
-            Ok(app.store.wait(since, Duration::from_millis(wait)))
+            Ok(Answer::Json(app.store.wait(since, Duration::from_millis(wait), now())))
         }
-        (Method::Get, ["chat", jid]) => app.store.read(|state| state.conversation(jid)).ok_or((404, "there is no such chat".to_string())),
-        (Method::Post, ["send"]) => send(app, body),
-        (Method::Post, ["read"]) => read(app, body),
-        (Method::Post, ["pair"]) => pair(app, body),
+        (Method::Get, ["chat", jid]) => app.store.read(|state| state.conversation(jid, now())).map(Answer::Json).ok_or((404, "there is no such chat".to_string())),
+        (Method::Get, ["media", jid, id]) => actions::media(app, jid, id),
+        (Method::Get, ["thumb", jid, id]) => actions::thumb(app, jid, id),
+        (Method::Get, ["avatar", jid]) => actions::avatar(app, jid),
+        (Method::Get, ["group", jid]) => actions::group_info(app, jid),
+        (Method::Post, ["send"]) => actions::send(app, body),
+        (Method::Post, ["file"]) => actions::send_media(app, query, raw),
+        (Method::Post, ["react"]) => actions::react(app, body),
+        (Method::Post, ["edit"]) => actions::edit(app, body),
+        (Method::Post, ["revoke"]) => actions::revoke(app, body),
+        (Method::Post, ["forward"]) => actions::forward(app, body),
+        (Method::Post, ["typing"]) => actions::typing(app, body),
+        (Method::Post, ["read"]) => actions::read(app, body),
+        (Method::Post, ["chat"]) => actions::chat_action(app, body),
+        (Method::Post, ["block"]) => actions::block(app, body),
+        (Method::Post, ["group"]) => actions::group(app, body),
+        (Method::Post, ["pair"]) => actions::pair(app, body),
         (Method::Post, ["logout"]) => logout(app),
         _ => Err((404, "no such operation".to_string())),
     }
@@ -530,17 +504,22 @@ fn handle(app: &Arc<App>, mut request: Request) {
     if method != Method::Get && method != Method::Post {
         return answer(request, 405, json!({ "error": "use GET or POST" }), allowed);
     }
-    let mut text = String::new();
-    if method == Method::Post && request.as_reader().take(MAX_BODY).read_to_string(&mut text).is_err() {
-        return answer(request, 400, json!({ "error": "the request is not text" }), allowed);
-    }
-    let body: Value = if text.is_empty() { Value::Null } else { serde_json::from_str(&text).unwrap_or(Value::Null) };
     let url = request.url().to_string();
-    let (path, raw) = url.split_once('?').unwrap_or((url.as_str(), ""));
-    let query = parse_query(raw);
+    let (path, raw_query) = url.split_once('?').unwrap_or((url.as_str(), ""));
     let path = percent_decode(path);
-    match route(app, &method, &path, &query, &body) {
-        Ok(value) => answer(request, 200, value, allowed),
+    let is_file = path.trim_matches('/') == "file";
+    let mut raw = Vec::new();
+    if method == Method::Post {
+        let limit = if is_file { MAX_UPLOAD } else { MAX_BODY };
+        if request.as_reader().take(limit + 1).read_to_end(&mut raw).is_err() || raw.len() as u64 > limit {
+            return answer(request, 413, json!({ "error": "the request is too big" }), allowed);
+        }
+    }
+    let body: Value = if is_file || raw.is_empty() { Value::Null } else { serde_json::from_slice(&raw).unwrap_or(Value::Null) };
+    let query = parse_query(raw_query);
+    match route(app, &method, &path, &query, &body, &raw) {
+        Ok(Answer::Json(value)) => answer(request, 200, value, allowed),
+        Ok(Answer::Bytes(bytes, kind)) => respond(request, 200, bytes, &kind, allowed),
         Err((status, message)) => answer(request, status, json!({ "error": message }), allowed),
     }
 }
@@ -568,7 +547,7 @@ fn parse_query(raw: &str) -> Vec<(String, String)> {
         .filter(|pair| !pair.is_empty())
         .map(|pair| {
             let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
-            (percent_decode(name), percent_decode(value))
+            (percent_decode(&name.replace('+', " ")), percent_decode(&value.replace('+', " ")))
         })
         .collect()
 }
@@ -600,7 +579,7 @@ fn main() {
     println!("  Data: {}", folder.display());
     println!("Whatsmu finds this program and connects by itself. Press Ctrl+C to stop.\n");
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("a runtime");
-    let app = Arc::new(App { store: Store::open(&folder), client: Mutex::new(None), runtime: runtime.handle().clone(), config, folder, tried: Mutex::new(HashSet::new()) });
+    let app = Arc::new(App { store: Store::open(&folder), client: Mutex::new(None), runtime: runtime.handle().clone(), avatars: Mutex::new(HashMap::new()), config, folder, tried: Mutex::new(HashSet::new()) });
     runtime.spawn(start(app.clone()));
     {
         let app = app.clone();
@@ -659,18 +638,19 @@ mod tests {
         assert_eq!(percent_decode("/chat/6281%40s.whatsapp.net"), "/chat/6281@s.whatsapp.net");
         assert_eq!(percent_decode("100%"), "100%");
         assert_eq!(parse_query("since=4&wait=100"), vec![("since".to_string(), "4".to_string()), ("wait".to_string(), "100".to_string())]);
+        assert_eq!(parse_query("name=my+file.pdf&caption=a%20b"), vec![("name".to_string(), "my file.pdf".to_string()), ("caption".to_string(), "a b".to_string())]);
     }
 
     #[test]
-    fn a_message_is_described_by_its_kind() {
-        let mut message = wa::Message::default();
-        message.conversation = Some("hello".to_string());
-        assert_eq!(describe(&message), Some(("text".to_string(), "hello".to_string())));
-        assert_eq!(describe(&wa::Message::default()), Some(("other".to_string(), String::new())));
+    fn a_receipt_becomes_a_tick_level() {
+        assert_eq!(level_of(&ReceiptType::Delivered), 1);
+        assert_eq!(level_of(&ReceiptType::Read), 2);
+        assert_eq!(level_of(&ReceiptType::Played), 3);
+        assert_eq!(level_of(&ReceiptType::Retry), 0);
     }
 
     #[test]
     fn the_qr_code_is_an_image() {
-        assert!(qr_svg("2@abcdef,ghijkl").starts_with("<?xml") || qr_svg("2@abcdef,ghijkl").contains("<svg"));
+        assert!(qr_svg("2@abcdef,ghijkl").contains("<svg"));
     }
 }
