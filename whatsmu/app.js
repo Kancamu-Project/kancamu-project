@@ -84,7 +84,7 @@ function whenVisible(node, work) {
 }
 
 function paintAvatar(node, url) {
-  if (!url || !node.isConnected) return;
+  if (!url) return;
   node.style.backgroundImage = `url("${url}")`;
   node.textContent = "";
 }
