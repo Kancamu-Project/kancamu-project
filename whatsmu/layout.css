@@ -22,6 +22,8 @@
 .chats > .item .item-description { font-size: var(--font-size-small); }
 .chat-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-extra-small); }
 .chat-time { color: var(--fg-1); font-size: var(--font-size-extra-small); white-space: nowrap; }
+.member-side { flex: none; display: flex; align-items: center; gap: var(--gap-small); }
+.member-side .badge { white-space: nowrap; }
 .chat-marks { display: flex; align-items: center; gap: var(--gap-extra-small); color: var(--fg-1); }
 .chat-marks .icon { width: var(--icon-size-extra-small); height: var(--icon-size-extra-small); }
 .chats-none { display: flex; flex-direction: column; gap: var(--gap-small); padding: var(--padding-large); color: var(--fg-1); text-align: center; }
@@ -29,10 +31,15 @@
 .avatar { --hue: 150; background: hsl(var(--hue) 35% 28%) center / cover no-repeat; color: var(--white); border-color: transparent; }
 
 .conversation { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.topbar { gap: var(--gap-medium); padding-inline: var(--padding-large); border-bottom: var(--border-width) solid var(--border); }
-.chat-head { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.chat-title { min-width: 0; font-size: var(--font-size-large); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.chat-subtitle { color: var(--brand); font-size: var(--font-size-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar { gap: 0; padding: 0; border-bottom: var(--border-width) solid var(--border); }
+#conversation > .topbar > #chat-avatar { width: var(--height); height: 100%; margin: 0; border-radius: 0; }
+#conversation > .topbar > #chat-avatar { cursor: pointer; }
+#conversation > .topbar > .chat-head { margin-inline: var(--gap-medium); }
+#conversation > .topbar > button { height: 100%; border-radius: 0; }
+#conversation > .topbar > button + button { border-inline-start-width: 0; }
+.chat-head { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.chat-title { min-width: 0; font-size: var(--font-size-medium); line-height: 1.2; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.chat-subtitle { color: var(--brand); font-size: var(--font-size-extra-small); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread-area { flex: 1; min-height: 0; padding: var(--padding-large); }
 .thread { display: flex; flex-direction: column; gap: var(--gap-small); width: 100%; max-width: calc(var(--unit) * 220); margin-inline: auto; }
 .day { align-self: center; padding: var(--padding-small) var(--padding-medium); color: var(--fg-1); font-size: var(--font-size-extra-small); }
@@ -42,6 +49,7 @@
 .message-content { max-width: min(80%, calc(var(--unit) * 160)); }
 .bubble { position: relative; max-width: 100%; }
 .message.end .bubble.filled { background: color-mix(in srgb, var(--brand) 18%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+.message-avatar .avatar { width: calc(var(--unit) * 9); height: calc(var(--unit) * 9); font-size: var(--font-size-extra-small); }
 .message.flash .bubble { border-color: var(--brand); }
 .message-meta { display: inline-flex; align-items: center; gap: var(--gap-small); }
 .ticks { display: inline-flex; color: var(--fg-1); }
@@ -81,7 +89,7 @@
 .composer { flex: none; display: flex; align-items: flex-end; gap: var(--gap-small); width: 100%; max-width: calc(var(--unit) * 220); margin-inline: auto; padding: var(--padding-medium) var(--padding-large); }
 #message-input { flex: 1; min-width: 0; height: var(--height); min-height: var(--height); max-height: calc(var(--height) * 4); padding: var(--padding-small) var(--padding-medium); resize: none; }
 
-.info { display: flex; flex-direction: column; gap: var(--gap-medium); padding: var(--padding-medium); }
+.profile { display: flex; flex-direction: column; gap: var(--gap-medium); padding: var(--padding-medium); }
 .info-head { display: flex; flex-direction: column; align-items: center; gap: var(--gap-small); text-align: center; }
 .info-name { font-size: var(--font-size-large); font-weight: 700; overflow-wrap: anywhere; }
 .info-text { white-space: pre-wrap; overflow-wrap: anywhere; }

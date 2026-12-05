@@ -274,7 +274,7 @@ impl State {
         while chat.messages.len() > MAX_MESSAGES {
             chat.messages.pop_front();
         }
-        if !from_me && !name.is_empty() && !jid.ends_with("@g.us") && self.name_of(user_of(&sender)).is_none() {
+        if !from_me && !name.is_empty() && self.name_of(user_of(&sender)).is_none() {
             let key = user_of(&sender).to_string();
             self.names.insert(key, name);
         }
@@ -369,6 +369,7 @@ impl State {
                     "id": message.id,
                     "fromMe": message.from_me,
                     "sender": if chat.group { self.person(&message.sender, &message.name) } else { String::new() },
+                    "from": if chat.group && !message.sender.is_empty() { self.canonical(&message.sender) } else { String::new() },
                     "time": message.time,
                     "kind": message.kind,
                     "text": message.text,
@@ -534,6 +535,19 @@ mod tests {
         assert_eq!(state.person("6281@s.whatsapp.net", ""), "Ana");
         state.names.insert("6281".to_string(), "Ana Maria".to_string());
         assert_eq!(state.person("6281@s.whatsapp.net", ""), "Ana Maria");
+    }
+
+    #[test]
+    fn the_name_of_a_sender_in_a_group_is_learned() {
+        let mut state = State::default();
+        let mut item = message("a", 1, false);
+        item.sender = "1000@lid".to_string();
+        item.name = "Budi".to_string();
+        state.add_message("120@g.us", item, false);
+        assert_eq!(state.person("1000@lid", ""), "Budi");
+        assert_eq!(state.conversation("120@g.us", 0).unwrap()["messages"][0]["from"], "1000@lid");
+        state.link("1000", "6282");
+        assert_eq!(state.conversation("120@g.us", 0).unwrap()["messages"][0]["from"], "6282@s.whatsapp.net");
     }
 
     #[test]

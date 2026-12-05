@@ -403,8 +403,10 @@ pub fn group_info(app: &App, jid: &str) -> Result<Answer, Failure> {
                 if let Some(phone) = &member.phone_number {
                     state.link(user_of(&member.jid.to_string()), user_of(&phone.to_string()));
                 }
-                let name = state.person(&member.jid.to_string(), "");
-                json!({ "jid": member.jid.to_non_ad().to_string(), "name": name, "admin": member.is_admin(), "owner": member.is_super_admin() })
+                let fallback = member.phone_number.as_ref().map(|phone| format!("+{}", phone.user)).unwrap_or_default();
+                let name = state.person(&member.jid.to_string(), &fallback);
+                let picture = member.phone_number.as_ref().unwrap_or(&member.jid).to_non_ad().to_string();
+                json!({ "jid": member.jid.to_non_ad().to_string(), "picture": picture, "name": name, "admin": member.is_admin(), "owner": member.is_super_admin() })
             })
             .collect::<Vec<Value>>()
     });

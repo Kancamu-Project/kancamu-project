@@ -9,7 +9,7 @@ const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
   "sidebar", "chat-search", "new-chat-button", "new-group-button", "filters", "chats", "logout-button", "main", "link", "conversation", "chat-avatar", "chat-title",
-  "chat-subtitle", "info-button", "chat-menu-button", "thread-area", "thread", "bar", "bar-title", "bar-text", "bar-cancel", "composer", "file-input", "attach-button",
+  "chat-subtitle", "chat-head", "chat-menu-button", "thread-area", "thread", "bar", "bar-title", "bar-text", "bar-cancel", "composer", "file-input", "attach-button",
   "message-input", "send-button", "empty-state", "offline-button", "status",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
@@ -111,18 +111,18 @@ function pumpAvatars() {
   }
 }
 
-function avatarOf(name, jid, className = "avatar") {
-  const avatar = element("span", className, initials(name));
+function dressAvatar(avatar, jid) {
   avatar.style.setProperty("--hue", hue(jid));
-  if (preferences().avatars) {
-    if (avatars.has(jid)) paintAvatar(avatar, avatars.get(jid));
-    else whenVisible(avatar, () => {
-      avatarQueue.push({ node: avatar, jid });
-      pumpAvatars();
-    });
-  }
+  if (!preferences().avatars) return avatar;
+  if (avatars.has(jid)) paintAvatar(avatar, avatars.get(jid));
+  else whenVisible(avatar, () => {
+    avatarQueue.push({ node: avatar, jid });
+    pumpAvatars();
+  });
   return avatar;
 }
+
+const avatarOf = (name, jid, className = "avatar") => dressAvatar(element("span", className, initials(name)), jid);
 
 const files = new Map();
 
@@ -404,8 +404,11 @@ function bubbleOf(message, conversation) {
     end: message.fromMe,
     bubble: message.fromMe ? "filled" : null,
     heading: conversation.group && !message.fromMe ? message.sender : null,
+    avatar: conversation.group && !message.fromMe ? initials(message.sender) : null,
   }, [...content, meta]);
   node.dataset.id = message.id;
+  const holder = node.querySelector(".message-avatar > .avatar");
+  if (holder) dressAvatar(holder, message.from || message.sender);
   return node;
 }
 
@@ -460,6 +463,7 @@ function renderHead() {
   els.chatSubtitle.classList.toggle("hidden", !conversation.typing);
   if (els.chatAvatar.dataset.jid !== conversation.jid) {
     const fresh = avatarOf(conversation.name, conversation.jid, "avatar");
+    fresh.addEventListener("click", showInfo);
     els.chatAvatar.replaceWith(fresh);
     fresh.id = "chat-avatar";
     fresh.dataset.jid = conversation.jid;
@@ -663,9 +667,9 @@ function chatMenu() {
 }
 
 function memberRow(member, jid, rebuild) {
-  const media = avatarOf(member.name, member.jid);
+  const media = avatarOf(member.name, member.picture || member.jid);
   media.setAttribute("slot", "media");
-  const side = element("span", "chat-side");
+  const side = element("span", "member-side");
   side.setAttribute("slot", "actions");
   if (member.admin) side.append(element("span", "badge info", tr(member.owner ? "member.owner" : "member.admin")));
   const more = element("button", "square ghost");
@@ -694,7 +698,7 @@ function memberRow(member, jid, rebuild) {
 }
 
 async function showGroup(jid) {
-  const box = element("div", "info");
+  const box = element("div", "profile");
   popups.sheet({ title: tr("group.title"), node: box, side: "end" });
   const build = async () => {
     let info;
@@ -749,7 +753,7 @@ async function showGroup(jid) {
 
 function showPerson() {
   const conversation = state.conversation;
-  const box = element("div", "info");
+  const box = element("div", "profile");
   const head = element("div", "info-head");
   head.append(avatarOf(conversation.name, conversation.jid, "avatar large"), element("div", "info-name", conversation.name));
   box.append(head);
@@ -937,8 +941,14 @@ els.fileInput.addEventListener("change", () => {
 els.newChatButton.addEventListener("click", startChat);
 els.newGroupButton.addEventListener("click", startGroup);
 els.chatMenuButton.addEventListener("click", chatMenu);
-els.infoButton.addEventListener("click", () => (state.conversation?.group ? showGroup(state.active) : showPerson()));
-els.chatTitle.addEventListener("click", () => els.infoButton.click());
+const showInfo = () => (state.conversation?.group ? showGroup(state.active) : showPerson());
+els.chatHead.addEventListener("click", showInfo);
+els.chatHead.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    showInfo();
+  }
+});
 els.offlineButton.addEventListener("click", showCommand);
 els.logoutButton.addEventListener("click", logout);
 
