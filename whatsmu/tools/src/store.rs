@@ -33,6 +33,7 @@ pub struct Chat {
 pub struct State {
     pub chats: HashMap<String, Chat>,
     pub names: HashMap<String, String>,
+    pub aliases: HashMap<String, String>,
     pub me: String,
     pub status: String,
     pub qr: String,
@@ -69,8 +70,53 @@ impl State {
         self.person(&chat.jid, &chat.name)
     }
 
+    pub fn name_of(&self, user: &str) -> Option<&String> {
+        let own = self.names.get(user).filter(|name| !name.is_empty());
+        own.or_else(|| self.aliases.get(user).and_then(|other| self.names.get(other)).filter(|name| !name.is_empty()))
+    }
+
+    pub fn link(&mut self, first: &str, second: &str) {
+        if first.is_empty() || second.is_empty() || first == second || self.aliases.get(first).map(String::as_str) == Some(second) {
+            return;
+        }
+        self.aliases.insert(first.to_string(), second.to_string());
+        self.aliases.insert(second.to_string(), first.to_string());
+        self.touch();
+    }
+
+    pub fn canonical(&self, jid: &str) -> String {
+        match (jid.strip_suffix("@lid"), jid.contains(':')) {
+            (Some(_), false) => self.aliases.get(user_of(jid)).map(|phone| format!("{phone}@s.whatsapp.net")).unwrap_or_else(|| jid.to_string()),
+            _ => jid.to_string(),
+        }
+    }
+
+    pub fn merge_aliased(&mut self) {
+        let moves: Vec<(String, String)> = self.chats.keys().filter(|jid| jid.ends_with("@lid")).map(|jid| (jid.clone(), self.canonical(jid))).filter(|(from, to)| from != to).collect();
+        for (from, to) in moves {
+            let Some(old) = self.chats.remove(&from) else { continue };
+            let chat = self.chat_mut(&to);
+            if chat.name.is_empty() {
+                chat.name = old.name;
+            }
+            chat.time = chat.time.max(old.time);
+            chat.unread += old.unread;
+            chat.pinned |= old.pinned;
+            for message in old.messages {
+                if !chat.messages.iter().any(|item| item.id == message.id) {
+                    chat.messages.push_back(message);
+                }
+            }
+            let mut all: Vec<Message> = chat.messages.drain(..).collect();
+            all.sort_by_key(|message| message.time);
+            let skip = all.len().saturating_sub(MAX_MESSAGES);
+            chat.messages.extend(all.into_iter().skip(skip));
+            self.touch();
+        }
+    }
+
     pub fn person(&self, jid: &str, fallback: &str) -> String {
-        if let Some(name) = self.names.get(user_of(jid)).filter(|name| !name.is_empty()) {
+        if let Some(name) = self.name_of(user_of(jid)) {
             return name.clone();
         }
         if !fallback.is_empty() {
@@ -112,7 +158,7 @@ impl State {
         while chat.messages.len() > MAX_MESSAGES {
             chat.messages.pop_front();
         }
-        if !from_me && !name.is_empty() && !jid.ends_with("@g.us") && !self.names.contains_key(user_of(&sender)) {
+        if !from_me && !name.is_empty() && !jid.ends_with("@g.us") && self.name_of(user_of(&sender)).is_none() {
             let key = user_of(&sender).to_string();
             self.names.insert(key, name);
         }
@@ -180,7 +226,7 @@ impl State {
                 (jid.clone(), json!({ "name": chat.name, "time": chat.time, "unread": chat.unread, "pinned": chat.pinned, "messages": messages }))
             })
             .collect();
-        json!({ "me": self.me, "names": self.names, "chats": chats })
+        json!({ "me": self.me, "names": self.names, "aliases": self.aliases, "chats": chats })
     }
 
     pub fn from_file(&mut self, value: &Value) {
@@ -189,6 +235,13 @@ impl State {
             for (key, name) in names {
                 if let Some(name) = name.as_str() {
                     self.names.insert(key.clone(), name.to_string());
+                }
+            }
+        }
+        if let Some(aliases) = value["aliases"].as_object() {
+            for (key, other) in aliases {
+                if let Some(other) = other.as_str() {
+                    self.aliases.insert(key.clone(), other.to_string());
                 }
             }
         }
@@ -309,6 +362,31 @@ mod tests {
         assert_eq!(state.person("6281@s.whatsapp.net", ""), "Ana");
         state.names.insert("6281".to_string(), "Ana Maria".to_string());
         assert_eq!(state.person("6281@s.whatsapp.net", ""), "Ana Maria");
+    }
+
+    #[test]
+    fn a_name_is_found_through_the_other_address_of_the_same_person() {
+        let mut state = State::default();
+        state.names.insert("6281".to_string(), "Ana Maria".to_string());
+        assert_eq!(state.person("1000@lid", ""), "1000");
+        state.link("1000", "6281");
+        assert_eq!(state.person("1000@lid", ""), "Ana Maria");
+        assert_eq!(state.canonical("1000@lid"), "6281@s.whatsapp.net");
+        assert_eq!(state.canonical("1000:5@lid"), "1000:5@lid");
+        assert_eq!(state.canonical("120@g.us"), "120@g.us");
+    }
+
+    #[test]
+    fn the_chats_of_one_person_are_joined() {
+        let mut state = State::default();
+        state.add_message("1000@lid", message("a", 10, false), true);
+        state.add_message("6281@s.whatsapp.net", message("b", 20, false), true);
+        state.link("1000", "6281");
+        state.merge_aliased();
+        assert!(!state.chats.contains_key("1000@lid"));
+        let chat = &state.chats["6281@s.whatsapp.net"];
+        assert_eq!(chat.messages.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), vec!["a", "b"]);
+        assert_eq!(chat.unread, 2);
     }
 
     #[test]

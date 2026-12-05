@@ -2,6 +2,7 @@ mod store;
 
 use serde_json::{json, Value};
 use std::io::Read;
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -29,6 +30,7 @@ struct App {
     runtime: tokio::runtime::Handle,
     config: Config,
     folder: PathBuf,
+    tried: Mutex<HashSet<String>>,
 }
 
 type Failure = (u16, String);
@@ -113,6 +115,16 @@ fn chat_key(info: &MessageInfo) -> String {
     chat.to_string()
 }
 
+fn alias_of(info: &MessageInfo) -> Option<(String, String)> {
+    let chat = info.source.chat.to_non_ad();
+    if !chat.is_lid() {
+        return None;
+    }
+    let other = if info.source.is_from_me { info.source.recipient_alt.as_ref() } else { info.source.sender_alt.as_ref() };
+    let other = other.filter(|other| !other.is_lid())?;
+    Some((chat.user.to_string(), other.user.to_string()))
+}
+
 fn take_message(app: &App, inbound: &InboundMessage, live: bool) {
     let Some((kind, text)) = describe(&inbound.message) else {
         return;
@@ -131,11 +143,23 @@ fn take_message(app: &App, inbound: &InboundMessage, live: bool) {
         kind,
         text,
     };
-    app.store.update(|state| state.add_message(&jid, message, live));
+    app.store.update(|state| {
+        if let Some((first, second)) = alias_of(info) {
+            state.link(&first, &second);
+            state.merge_aliased();
+        }
+        let jid = state.canonical(&jid);
+        state.add_message(&jid, message, live);
+    });
 }
 
 fn take_history(app: &App, history: &wa::HistorySync) {
     app.store.update(|state| {
+        for item in &history.phone_number_to_lid_mappings {
+            if let (Some(phone), Some(lid)) = (item.pn_jid.as_deref(), item.lid_jid.as_deref()) {
+                state.link(user_of(lid), user_of(phone));
+            }
+        }
         for item in &history.pushnames {
             if let (Some(id), Some(name)) = (item.id.as_deref(), item.pushname.as_deref()) {
                 if !name.is_empty() && !state.names.contains_key(user_of(id)) {
@@ -144,7 +168,10 @@ fn take_history(app: &App, history: &wa::HistorySync) {
             }
         }
         for conversation in &history.conversations {
-            let jid = conversation.id.clone();
+            if let (Some(phone), Some(lid)) = (conversation.pn_jid.as_deref(), conversation.lid_jid.as_deref()) {
+                state.link(user_of(lid), user_of(phone));
+            }
+            let jid = state.canonical(&conversation.id);
             if jid.starts_with("status@") || jid.ends_with("@broadcast") || jid.ends_with("@newsletter") {
                 continue;
             }
@@ -185,6 +212,7 @@ fn take_history(app: &App, history: &wa::HistorySync) {
             let chat = state.chat_mut(&jid);
             chat.unread = unread;
         }
+        state.merge_aliased();
         state.touch();
     });
 }
@@ -224,13 +252,16 @@ fn on_event(app: &Arc<App>, event: &Arc<Event>) {
                 state.touch();
             });
         }
-        Event::Connected(_) => app.store.update(|state| {
-            state.qr.clear();
-            state.code.clear();
-            state.error.clear();
-            state.status = "connected".to_string();
-            state.touch();
-        }),
+        Event::Connected(_) => {
+            app.store.update(|state| {
+                state.qr.clear();
+                state.code.clear();
+                state.error.clear();
+                state.status = "connected".to_string();
+                state.touch();
+            });
+            learn_all(app);
+        }
         Event::Disconnected(_) => app.store.update(|state| {
             if state.status != "pairing" {
                 state.status = "connecting".to_string();
@@ -243,6 +274,7 @@ fn on_event(app: &Arc<App>, event: &Arc<Event>) {
             for inbound in batch.iter() {
                 take_message(app, inbound, live);
             }
+            learn_all(app);
         }
         Event::HistorySync(lazy) => {
             let app = app.clone();
@@ -251,6 +283,7 @@ fn on_event(app: &Arc<App>, event: &Arc<Event>) {
                 if let Some(history) = lazy.get() {
                     take_history(&app, history);
                 }
+                learn_all(&app);
                 app.store.update(|state| {
                     if state.status == "syncing" {
                         state.status = "connected".to_string();
@@ -262,15 +295,44 @@ fn on_event(app: &Arc<App>, event: &Arc<Event>) {
         Event::ContactUpdate(item) => {
             let name = item.action.full_name.clone().filter(|name| !name.is_empty()).or_else(|| item.action.first_name.clone()).unwrap_or_default();
             let key = user_of(&item.jid.to_string()).to_string();
-            if !name.is_empty() {
-                app.store.update(|state| {
+            let lid = item.action.lid_jid.clone().unwrap_or_default();
+            let phone = item.action.pn_jid.clone().unwrap_or_default();
+            app.store.update(|state| {
+                state.link(user_of(&lid), user_of(&phone));
+                if !name.is_empty() {
                     state.names.insert(key, name);
-                    state.touch();
-                });
-            }
+                }
+                state.merge_aliased();
+                state.touch();
+            });
         }
         _ => {}
     }
+}
+
+fn learn_all(app: &Arc<App>) {
+    let Some(client) = app.client.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone() else {
+        return;
+    };
+    let unknown: Vec<String> = app.store.read(|state| state.chats.keys().filter(|jid| jid.ends_with("@lid") && !state.aliases.contains_key(user_of(jid))).cloned().collect());
+    let pending: Vec<String> = {
+        let mut tried = app.tried.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        unknown.into_iter().filter(|jid| tried.insert(jid.clone())).collect()
+    };
+    if pending.is_empty() {
+        return;
+    }
+    let app = app.clone();
+    let handle = app.runtime.clone();
+    handle.spawn(async move {
+        for jid in pending {
+            let Ok(parsed) = jid.parse::<Jid>() else { continue };
+            if let Ok(Some(entry)) = client.get_lid_pn_entry(&parsed).await {
+                app.store.update(|state| state.link(&entry.lid, &entry.phone_number));
+            }
+        }
+        app.store.update(|state| state.merge_aliased());
+    });
 }
 
 fn forget_and_exit(app: &Arc<App>) {
@@ -538,7 +600,7 @@ fn main() {
     println!("  Data: {}", folder.display());
     println!("Whatsmu finds this program and connects by itself. Press Ctrl+C to stop.\n");
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("a runtime");
-    let app = Arc::new(App { store: Store::open(&folder), client: Mutex::new(None), runtime: runtime.handle().clone(), config, folder });
+    let app = Arc::new(App { store: Store::open(&folder), client: Mutex::new(None), runtime: runtime.handle().clone(), config, folder, tried: Mutex::new(HashSet::new()) });
     runtime.spawn(start(app.clone()));
     {
         let app = app.clone();
