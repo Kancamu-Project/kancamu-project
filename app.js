@@ -469,6 +469,167 @@ async function callMu(path, timeout) {
     return body;
 }
 
+const news = { source: appData.news.sources[0].id, choices: {}, cache: new Map() };
+
+const pathOf = (item, path) => path.split(".").reduce((value, key) => value?.[key], item);
+const webAddress = (value) => (typeof value === "string" && /^https?:$/.test(URL.parse(value)?.protocol ?? "") ? value : null);
+
+function newsAddress(source, topic, sort) {
+    const url = new URL(sort.path, source.api);
+    for (const [key, value] of Object.entries({ ...topic.params, ...sort.params })) url.searchParams.set(key, value);
+    url.searchParams.set(source.perPage.param, String(source.perPage.count));
+    if (sort.since) url.searchParams.set(sort.since.param, sort.since.template.replace("{seconds}", String(Math.floor(Date.now() / 1000) - sort.since.days * 86400)));
+    return url.href;
+}
+
+function readStory(source, raw) {
+    const { fields } = source;
+    const id = String(pathOf(raw, fields.id) ?? "");
+    const title = pathOf(raw, fields.title);
+    if (!/^\d+$/.test(id) || typeof title !== "string") return null;
+    const link = webAddress(pathOf(raw, fields.link));
+    const discussion = source.comments.replace("{id}", id).replace("{link}", link ?? "");
+    const stamp = pathOf(raw, fields.time.field);
+    const seconds = fields.time.unit === "iso" ? Date.parse(stamp) / 1000 : Number(stamp);
+    const place = pathOf(raw, fields.site.field);
+    const site = fields.site.as === "domain" ? (URL.parse(webAddress(place) ?? "")?.hostname ?? "").replace(/^www\./, "") : String(place ?? "");
+    return {
+        title,
+        link: link ?? discussion,
+        discussion,
+        site,
+        seconds: Number.isFinite(seconds) ? seconds : null,
+        points: Number(pathOf(raw, fields.points) ?? 0),
+        comments: Number(pathOf(raw, fields.comments) ?? 0),
+        image: fields.images.map((field) => webAddress(pathOf(raw, field))).find(Boolean) ?? null,
+    };
+}
+
+async function fetchNews(source, topic, sort) {
+    const { cacheMs, timeoutMs } = appData.news;
+    const key = `${source.id}|${topic.id}|${sort.id}`;
+    const kept = news.cache.get(key);
+    if (kept && Date.now() - kept.at < cacheMs) return kept.stories;
+    const response = await fetch(newsAddress(source, topic, sort), { signal: AbortSignal.timeout(timeoutMs) });
+    if (!response.ok) throw new Error(String(response.status));
+    const body = await response.json();
+    const list = source.fields.list ? pathOf(body, source.fields.list) : body;
+    if (!Array.isArray(list)) throw new Error("list");
+    const stories = list.map((raw) => readStory(source, raw)).filter(Boolean);
+    news.cache.set(key, { at: Date.now(), stories });
+    return stories;
+}
+
+function newsAgo(seconds) {
+    const difference = seconds - Math.floor(Date.now() / 1000);
+    const formatter = new Intl.RelativeTimeFormat(i18n.lang, { numeric: "auto" });
+    const [unit, size] = Math.abs(difference) < 3600 ? ["minute", 60] : Math.abs(difference) < 86400 ? ["hour", 3600] : ["day", 86400];
+    return formatter.format(Math.round(difference / size), unit);
+}
+
+function newsLink(href, text, className) {
+    const link = createElement("a", className, text);
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+}
+
+function createNewsItem(story, source, watcher) {
+    const item = createElement("article", "news-item");
+    if (story.image) {
+        const thumb = newsLink(story.link, "", "news-thumb");
+        thumb.tabIndex = -1;
+        thumb.setAttribute("aria-hidden", "true");
+        thumb.dataset.image = story.image;
+        watcher.observe(thumb);
+        item.append(thumb);
+    }
+    const meta = createElement("div", "news-meta");
+    const parts = [story.site, t(source.points, { n: i18n.number(story.points) }), story.seconds === null ? "" : newsAgo(story.seconds)].filter(Boolean);
+    meta.append(...parts.map((text) => createElement("span", "", text)));
+    item.append(newsLink(story.link, story.title, "news-title"), meta, newsLink(story.discussion, t("news.comments", { n: i18n.number(story.comments) }), "news-comments"));
+    return item;
+}
+
+async function showNews() {
+    const { sources } = appData.news;
+    const box = createElement("div", "news");
+    const watcher = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.style.backgroundImage = `url(${JSON.stringify(entry.target.dataset.image)})`;
+            watcher.unobserve(entry.target);
+        }
+    });
+    const sourceOf = () => sources.find((item) => item.id === news.source);
+    const choiceOf = (source) => (news.choices[source.id] ??= { topic: source.topics[0].id, sort: source.sorts[0].id });
+    const tabs = createElement("div", "segmented-control news-tabs");
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", t("news.sources"));
+    const bar = createElement("div", "news-bar");
+    const list = createElement("div", "news-list");
+    const credit = createElement("a", "news-source");
+    credit.target = "_blank";
+    credit.rel = "noopener noreferrer";
+    box.append(tabs, bar, list, credit);
+    let run = 0;
+    const draw = async () => {
+        const mine = ++run;
+        const source = sourceOf();
+        const choice = choiceOf(source);
+        list.replaceChildren(createElement("span", "spinner"));
+        try {
+            const stories = await fetchNews(source, source.topics.find((item) => item.id === choice.topic), source.sorts.find((item) => item.id === choice.sort));
+            if (mine === run) list.replaceChildren(...(stories.length ? stories.map((story) => createNewsItem(story, source, watcher)) : [createElement("span", "news-empty", t("news.empty"))]));
+        } catch {
+            if (mine !== run) return;
+            popups.toast(t("news.error"), { kind: "error" });
+            const retry = createElement("button", "", t("news.retry"));
+            retry.type = "button";
+            retry.addEventListener("click", draw);
+            list.replaceChildren(createElement("span", "news-empty", t("news.error")), retry);
+        }
+    };
+    const choose = (items, group, current, label, apply) => {
+        const select = createElement("select");
+        select.setAttribute("aria-label", t(label));
+        select.append(...items.map((item) => Object.assign(createElement("option"), { value: item.id, textContent: t(`news.${group}.${item.id}`) })));
+        select.value = current;
+        select.addEventListener("change", () => { apply(select.value); draw(); });
+        return select;
+    };
+    const render = () => {
+        const source = sourceOf();
+        const choice = choiceOf(source);
+        for (const button of tabs.children) {
+            button.classList.toggle("on", button.dataset.source === source.id);
+            button.setAttribute("aria-pressed", String(button.dataset.source === source.id));
+        }
+        bar.replaceChildren(choose(source.topics, "topic", choice.topic, "news.topic", (value) => { choice.topic = value; }), choose(source.sorts, "sort", choice.sort, "news.sort", (value) => { choice.sort = value; }));
+        credit.href = source.site;
+        credit.textContent = t(source.credit);
+        draw();
+    };
+    tabs.append(...sources.map((source) => {
+        const button = createElement("button", "", t(`news.source.${source.id}`));
+        button.type = "button";
+        button.dataset.source = source.id;
+        button.addEventListener("click", () => {
+            if (news.source === source.id) return;
+            news.source = source.id;
+            render();
+        });
+        return button;
+    }));
+    render();
+    await popups.sheet({ title: t("news.title"), node: box, side: "end" });
+    run++;
+    watcher.disconnect();
+}
+
+document.getElementById("news-button").addEventListener("click", showNews);
+
 const toolsmuButton = document.getElementById("toolsmu-button");
 const mu = { info: null, timer: 0, watchers: new Set() };
 

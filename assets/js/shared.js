@@ -128,6 +128,13 @@ const effects = () => {
     };
     set("monochrome", saved.monochrome, saved.monochromeAmount);
     set("noise", saved.noise, saved.noiseAmount, saved.noiseMotion === true);
+    const pattern = appearanceData.patterns.find((item) => item.id === saved.pattern);
+    set("pattern", pattern !== undefined, saved.patternAmount);
+    if (pattern) {
+        const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="#000">${pattern.shapes}</svg>`;
+        layers.get("pattern").style.setProperty("--pattern", `url("data:image/svg+xml,${encodeURIComponent(tile)}")`);
+        layers.get("pattern").style.setProperty("--pattern-size", String(Math.min(64, Math.max(1, Number(saved.patternSize) || 8))));
+    }
     pointer.on = appearanceSettings().crosshair === true;
     set("crosshair", pointer.on);
     layers.get("crosshair")?.classList.add("away");
@@ -273,7 +280,7 @@ const release = () => {
     pointer.clicking = null;
     pointer.down = false;
 };
-const STACK = ["monochrome", "noise", "crosshair"];
+const STACK = ["pattern", "monochrome", "noise", "crosshair"];
 const raise = () => {
     for (const name of STACK) {
         const layer = layers.get(name);
@@ -827,7 +834,12 @@ function show(node, { anchor, point, align = "start" }) {
     const again = open && anchor && open.anchor === anchor;
     closeOpen();
     if (again) return null;
-    (document.getElementById("popups") ?? document.body).appendChild(node);
+    const host = anchor?.closest?.("dialog[open]") ?? document.getElementById("popups") ?? document.body;
+    host.appendChild(node);
+    if (node.showPopover) {
+        node.popover = "manual";
+        node.showPopover();
+    }
     place(node, { anchor, point, align });
     const outside = (event) => { if (!node.contains(event.target) && !anchor?.contains(event.target)) close(); };
     const escape = (event) => {

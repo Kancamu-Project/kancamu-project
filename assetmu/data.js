@@ -199,6 +199,7 @@ export default {
     "message",
     "moon",
     "more",
+    "newspaper",
     "pause",
     "pdf",
     "pencil",

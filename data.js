@@ -281,6 +281,131 @@ export default {
       "zh-CN": "把命令粘贴到终端以安装 Toolsmu。它会自动运行。",
       "ar-SA": "الصق الأمر في الطرفية لتثبيت Toolsmu. يعمل تلقائيًا."
     },
+    "news.title": {
+      "en-US": "Tech news",
+      "zh-CN": "科技新闻",
+      "ar-SA": "أخبار التقنية"
+    },
+    "news.open": {
+      "en-US": "Tech news from Hacker News",
+      "zh-CN": "来自 Hacker News 的科技新闻",
+      "ar-SA": "أخبار التقنية من Hacker News"
+    },
+    "news.topic": {
+      "en-US": "Topic",
+      "zh-CN": "主题",
+      "ar-SA": "الموضوع"
+    },
+    "news.sort": {
+      "en-US": "Order",
+      "zh-CN": "排序",
+      "ar-SA": "الترتيب"
+    },
+    "news.topic.ai": {
+      "en-US": "AI",
+      "zh-CN": "人工智能",
+      "ar-SA": "الذكاء الاصطناعي"
+    },
+    "news.topic.llm": {
+      "en-US": "LLM",
+      "zh-CN": "大语言模型",
+      "ar-SA": "النماذج اللغوية"
+    },
+    "news.topic.agents": {
+      "en-US": "Agents",
+      "zh-CN": "智能体",
+      "ar-SA": "الوكلاء"
+    },
+    "news.topic.security": {
+      "en-US": "Security",
+      "zh-CN": "安全",
+      "ar-SA": "الأمن"
+    },
+    "news.topic.front": {
+      "en-US": "Front page",
+      "zh-CN": "首页",
+      "ar-SA": "الصفحة الرئيسية"
+    },
+    "news.sort.top": {
+      "en-US": "Popular this week",
+      "zh-CN": "本周热门",
+      "ar-SA": "الأكثر رواجًا هذا الأسبوع"
+    },
+    "news.sort.latest": {
+      "en-US": "Latest",
+      "zh-CN": "最新",
+      "ar-SA": "الأحدث"
+    },
+    "news.points": {
+      "en-US": "{n} points",
+      "zh-CN": "{n} 分",
+      "ar-SA": "{n} نقطة"
+    },
+    "news.comments": {
+      "en-US": "{n} comments",
+      "zh-CN": "{n} 条评论",
+      "ar-SA": "{n} تعليق"
+    },
+    "news.empty": {
+      "en-US": "No stories for this topic.",
+      "zh-CN": "此主题暂无内容。",
+      "ar-SA": "لا توجد أخبار لهذا الموضوع."
+    },
+    "news.error": {
+      "en-US": "The news could not be loaded.",
+      "zh-CN": "无法加载新闻。",
+      "ar-SA": "تعذر تحميل الأخبار."
+    },
+    "news.retry": {
+      "en-US": "Try again",
+      "zh-CN": "重试",
+      "ar-SA": "إعادة المحاولة"
+    },
+    "news.credit.hn": {
+      "en-US": "Source: Hacker News (via Algolia)",
+      "zh-CN": "来源：Hacker News（通过 Algolia）",
+      "ar-SA": "المصدر: Hacker News (عبر Algolia)"
+    },
+    "news.credit.devto": {
+      "en-US": "Source: DEV Community",
+      "zh-CN": "来源：DEV Community",
+      "ar-SA": "المصدر: DEV Community"
+    },
+    "news.source.hn": {
+      "en-US": "Hacker News",
+      "zh-CN": "Hacker News",
+      "ar-SA": "Hacker News"
+    },
+    "news.source.devto": {
+      "en-US": "DEV",
+      "zh-CN": "DEV",
+      "ar-SA": "DEV"
+    },
+    "news.sources": {
+      "en-US": "Source",
+      "zh-CN": "来源",
+      "ar-SA": "المصدر"
+    },
+    "news.reactions": {
+      "en-US": "{n} reactions",
+      "zh-CN": "{n} 个反应",
+      "ar-SA": "{n} تفاعل"
+    },
+    "news.topic.machinelearning": {
+      "en-US": "Machine learning",
+      "zh-CN": "机器学习",
+      "ar-SA": "تعلم الآلة"
+    },
+    "news.topic.programming": {
+      "en-US": "Programming",
+      "zh-CN": "编程",
+      "ar-SA": "البرمجة"
+    },
+    "news.topic.opensource": {
+      "en-US": "Open source",
+      "zh-CN": "开源",
+      "ar-SA": "المصدر المفتوح"
+    },
     "toolsmu.downloads": {
       "en-US": "Downloads",
       "zh-CN": "下载",
@@ -1780,6 +1905,172 @@ export default {
         48
       ]
     }
+  },
+  "news": {
+    "cacheMs": 300000,
+    "timeoutMs": 10000,
+    "sources": [
+      {
+        "id": "hn",
+        "api": "https://hn.algolia.com/api/v1/",
+        "site": "https://news.ycombinator.com/",
+        "comments": "https://news.ycombinator.com/item?id={id}",
+        "credit": "news.credit.hn",
+        "points": "news.points",
+        "perPage": {
+          "param": "hitsPerPage",
+          "count": 30
+        },
+        "fields": {
+          "list": "hits",
+          "id": "objectID",
+          "title": "title",
+          "link": "url",
+          "points": "points",
+          "comments": "num_comments",
+          "time": {
+            "field": "created_at_i",
+            "unit": "seconds"
+          },
+          "site": {
+            "field": "url",
+            "as": "domain"
+          },
+          "images": []
+        },
+        "topics": [
+          {
+            "id": "ai",
+            "params": {
+              "tags": "story",
+              "query": "AI",
+              "restrictSearchableAttributes": "title"
+            }
+          },
+          {
+            "id": "llm",
+            "params": {
+              "tags": "story",
+              "query": "LLM",
+              "restrictSearchableAttributes": "title"
+            }
+          },
+          {
+            "id": "agents",
+            "params": {
+              "tags": "story",
+              "query": "agent",
+              "restrictSearchableAttributes": "title"
+            }
+          },
+          {
+            "id": "security",
+            "params": {
+              "tags": "story",
+              "query": "security",
+              "restrictSearchableAttributes": "title"
+            }
+          },
+          {
+            "id": "front",
+            "params": {
+              "tags": "front_page"
+            }
+          }
+        ],
+        "sorts": [
+          {
+            "id": "top",
+            "path": "search",
+            "since": {
+              "param": "numericFilters",
+              "template": "created_at_i>{seconds}",
+              "days": 7
+            }
+          },
+          {
+            "id": "latest",
+            "path": "search_by_date"
+          }
+        ]
+      },
+      {
+        "id": "devto",
+        "api": "https://dev.to/api/",
+        "site": "https://dev.to/",
+        "comments": "{link}#comments",
+        "credit": "news.credit.devto",
+        "points": "news.reactions",
+        "perPage": {
+          "param": "per_page",
+          "count": 30
+        },
+        "fields": {
+          "list": null,
+          "id": "id",
+          "title": "title",
+          "link": "url",
+          "points": "public_reactions_count",
+          "comments": "comments_count",
+          "time": {
+            "field": "published_at",
+            "unit": "iso"
+          },
+          "site": {
+            "field": "user.name"
+          },
+          "images": [
+            "cover_image",
+            "social_image"
+          ]
+        },
+        "topics": [
+          {
+            "id": "ai",
+            "params": {
+              "tag": "ai"
+            }
+          },
+          {
+            "id": "machinelearning",
+            "params": {
+              "tag": "machinelearning"
+            }
+          },
+          {
+            "id": "llm",
+            "params": {
+              "tag": "llm"
+            }
+          },
+          {
+            "id": "programming",
+            "params": {
+              "tag": "programming"
+            }
+          },
+          {
+            "id": "opensource",
+            "params": {
+              "tag": "opensource"
+            }
+          }
+        ],
+        "sorts": [
+          {
+            "id": "top",
+            "path": "articles",
+            "params": {
+              "top": "7"
+            }
+          },
+          {
+            "id": "latest",
+            "path": "articles/latest"
+          }
+        ]
+      }
+    ]
   },
   "nativeService": {
     "pingMs": 1500,

@@ -261,7 +261,7 @@ a {
     align-items: center;
     justify-content: space-between;
     gap: var(--gap-small);
-    padding: var(--padding-large);
+    padding: var(--padding-medium);
     border-bottom: var(--border-width) solid var(--border);
 }
 
@@ -588,6 +588,13 @@ button.account.signed-in > * {
     background: none;
     pointer-events: none;
 }
+.effect-pattern {
+    z-index: 2147483644;
+    background: var(--fg);
+    -webkit-mask: var(--pattern) 0 0 / calc(var(--unit) * var(--pattern-size, 8)) repeat;
+    mask: var(--pattern) 0 0 / calc(var(--unit) * var(--pattern-size, 8)) repeat;
+    opacity: calc(var(--effect-amount, 12) / 100);
+}
 .effect-monochrome {
     z-index: 2147483645;
     -webkit-backdrop-filter: grayscale(calc(var(--effect-amount, 100) / 100));
@@ -730,6 +737,7 @@ select:focus:not(:disabled) {
 .icon-message { --icon: var(--icon-message); }
 .icon-moon { --icon: var(--icon-moon); }
 .icon-more { --icon: var(--icon-more); }
+.icon-newspaper { --icon: var(--icon-newspaper); }
 .icon-pause { --icon: var(--icon-pause); }
 .icon-pdf { --icon: var(--icon-pdf); }
 .icon-pencil { --icon: var(--icon-pencil); }
@@ -1354,6 +1362,7 @@ input.radio:disabled {
 .menu,
 .popover {
     position: fixed;
+    inset: auto;
     z-index: 40;
     background: var(--bg);
     border: var(--border-width) solid var(--border);

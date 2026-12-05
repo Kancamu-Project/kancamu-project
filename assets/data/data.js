@@ -6,6 +6,9 @@ export const appearance = {
       "noise": true,
       "noiseAmount": 75,
       "noiseMotion": false,
+      "pattern": "",
+      "patternAmount": 12,
+      "patternSize": 8,
       "monochrome": false,
       "monochromeAmount": 100,
       "crosshair": false,
@@ -40,6 +43,34 @@ export const appearance = {
         "hint": "noiseMotion.hint"
       },
       {
+        "id": "pattern",
+        "type": "select",
+        "optionsFrom": {
+          "list": "patterns",
+          "value": "id",
+          "labelPrefix": "pattern."
+        },
+        "empty": "pattern.none",
+        "label": "pattern.label",
+        "hint": "pattern.hint"
+      },
+      {
+        "id": "patternAmount",
+        "type": "range",
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "label": "patternAmount.label"
+      },
+      {
+        "id": "patternSize",
+        "type": "range",
+        "min": 4,
+        "max": 24,
+        "step": 1,
+        "label": "patternSize.label"
+      },
+      {
         "id": "monochrome",
         "type": "checkbox",
         "label": "monochrome.label",
@@ -64,6 +95,32 @@ export const appearance = {
       "fontChoice"
     ]
   },
+  "patterns": [
+    {
+      "id": "grid",
+      "shapes": "<path d=\"M0 0H16M0 0V16\" stroke=\"#000\" stroke-width=\"1\"/>"
+    },
+    {
+      "id": "dots",
+      "shapes": "<circle cx=\"8\" cy=\"8\" r=\"1.2\"/>"
+    },
+    {
+      "id": "squares",
+      "shapes": "<rect width=\"8\" height=\"8\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\"/>"
+    },
+    {
+      "id": "lines",
+      "shapes": "<path d=\"M0 0H16\" stroke=\"#000\" stroke-width=\"1\"/>"
+    },
+    {
+      "id": "diagonal",
+      "shapes": "<path d=\"M-1 1L1 -1M0 16L16 0M15 17L17 15\" stroke=\"#000\" stroke-width=\"1\"/>"
+    },
+    {
+      "id": "crosses",
+      "shapes": "<path d=\"M8 6V10M6 8H10\" stroke=\"#000\" stroke-width=\"1\"/>"
+    }
+  ],
   "fonts": {
     "sans": {
       "name": "Inter"
@@ -73,6 +130,61 @@ export const appearance = {
     }
   },
   "ui": {
+    "pattern.label": {
+      "en-US": "Background pattern",
+      "zh-CN": "背景图案",
+      "ar-SA": "نمط الخلفية"
+    },
+    "pattern.hint": {
+      "en-US": "A faint pattern over every page. It does not take clicks.",
+      "zh-CN": "每个页面上覆盖淡淡的图案。它不会拦截点击。",
+      "ar-SA": "نمط خافت فوق كل صفحة. لا يمنع النقرات."
+    },
+    "pattern.none": {
+      "en-US": "None",
+      "zh-CN": "无",
+      "ar-SA": "بلا"
+    },
+    "pattern.grid": {
+      "en-US": "Grid",
+      "zh-CN": "网格",
+      "ar-SA": "شبكة"
+    },
+    "pattern.dots": {
+      "en-US": "Dots",
+      "zh-CN": "圆点",
+      "ar-SA": "نقاط"
+    },
+    "pattern.squares": {
+      "en-US": "Squares",
+      "zh-CN": "方块",
+      "ar-SA": "مربعات"
+    },
+    "pattern.lines": {
+      "en-US": "Lines",
+      "zh-CN": "横线",
+      "ar-SA": "خطوط"
+    },
+    "pattern.diagonal": {
+      "en-US": "Diagonal lines",
+      "zh-CN": "斜线",
+      "ar-SA": "خطوط مائلة"
+    },
+    "pattern.crosses": {
+      "en-US": "Crosses",
+      "zh-CN": "十字",
+      "ar-SA": "علامات زائد"
+    },
+    "patternAmount.label": {
+      "en-US": "Pattern amount",
+      "zh-CN": "图案强度",
+      "ar-SA": "كثافة النمط"
+    },
+    "patternSize.label": {
+      "en-US": "Pattern size",
+      "zh-CN": "图案大小",
+      "ar-SA": "حجم النمط"
+    },
     "fonts.title": {
       "en-US": "Fonts",
       "zh-CN": "字体",
