@@ -53,6 +53,12 @@ const covered = () => {
 };
 
 const layers = new Map();
+try {
+    if (localStorage.getItem("appearance.version") !== String(appearanceData.version)) {
+        localStorage.removeItem("appearance.settings");
+        localStorage.setItem("appearance.version", String(appearanceData.version));
+    }
+} catch {}
 const appearanceSettings = () => {
     let own = {};
     try {

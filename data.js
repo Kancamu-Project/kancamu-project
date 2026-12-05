@@ -784,6 +784,7 @@ export default {
       "url": "fontmu/",
       "icon": "fontmu/favicon.png",
       "color": "#f89520",
+      "pinned": true,
       "tags": [
         "official",
         "mobile",

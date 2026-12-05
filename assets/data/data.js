@@ -1,4 +1,5 @@
 export const appearance = {
+  "version": 1,
   "settings": {
     "defaults": {
       "splash": true,
