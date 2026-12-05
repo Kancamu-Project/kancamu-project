@@ -2,6 +2,7 @@
   "tools": [
     { "id": "steamu", "name": "Steamu", "description": "Gives Steamu the data of the Steam store.", "latest": "steamu/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "muai", "name": "muAI", "description": "Lets muAI read and write the files of one folder.", "latest": "muai/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
+    { "id": "whatsmu", "name": "Whatsmu", "description": "Connects Whatsmu to your WhatsApp account.", "latest": "whatsmu/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "photocraft", "name": "PhotoCraft", "github": "storytold/photocraft" },
     { "id": "vectorcraft", "name": "VectorCraft", "github": "storytold/vectorcraft" },
     { "id": "filmcraft", "name": "FilmCraft", "github": "storytold/filmcraft" },

@@ -53,6 +53,7 @@ guyonmu/        Social app of short posts, with images (when R2 is on), edits, q
 spotimu/        Music player for the audio files of the Drive (reads the Drive, read only)
 toolsmu/          The page of Toolsmu (the status of the program, its tools, and the native apps that it installs and opens, asked of Toolsmu on 127.0.0.1:8192), and toolsmu/tools, the program itself
 steamu/         The search of the Steam store (reads it through steamu tools, a program on the computer; nothing is kept but the country of the prices and the number of results)
+whatsmu/        WhatsApp in the browser (links the account through whatsmu tools, a program on the computer; the session and the chats are kept only in kancamu/whatsmu of the home folder)
 fontmu/         The search of free fonts (reads the list of Fontsource and the files of the fonts that are shown from jsDelivr; nothing is kept but the size and the text of the sample)
 notemu/         The notepad with tabs (the tabs and their text are kept in the browser, in IndexedDB; files are opened and saved with the picker of the system when the browser has it)
 calcmu/         The calculator (the keys, the modes, the functions, and the constants are in data.js; evaluate.js reads an expression with a parser of its own; the history is kept in the browser, in localStorage)
@@ -75,7 +76,7 @@ Colours have two layers in `assets/css/shared.css`. The first is a palette of si
 
 In `data.js`, a project's highlight colour (`"color"`) is a palette name such as `"blue"` for projects made here. Projects from other publishers (ArtCraft, TraceDraw) may keep their own colour as hex, for example `"#a78bfa"`.
 The tag `installable` (blue) is on the projects that can be installed on the computer (the native apps of ArtCraft, with the download button).
-The tag `beta` (red) is on the projects that are not mature yet: what is new, or what has not been tried enough in real conditions (today Steamu, Camu, and Guyonmu); it is taken away when the project is ready.
+The tag `beta` (red) is on the projects that are not mature yet: what is new, or what has not been tried enough in real conditions (today Steamu, Whatsmu, Camu, and Guyonmu); it is taken away when the project is ready.
 A tag can have a colour in `tagColors` of `data.js` (a palette name, such as `"blue"`): its filter button and its tags take it, and no CSS names a tag.
 
 Every app has four basic files: `index.html`, `layout.css`, `app.js`, and `data.js`. The main site, Drivemu, and muAI each keep them in their own folder. They all load `assets/css/shared.css` and `assets/js/shared.js` before their own files, and `data.js` is the data of the app (`export default {...}`, which `app.js` imports).
@@ -98,9 +99,9 @@ Toolsmu installs, updates, and runs the tools of Kancamu from a terminal, with t
 
 After the command go the words of Toolsmu: `list`, `install <tool>`, `update`, `run <tool>`, `web [app]` (opens the website of Kancamu in the browser), and more (`help`). `setup` keeps Toolsmu running in the background, starts it with the system, and puts it in the PATH of your user, so that a new terminal understands `mu status` (see the next section). What Toolsmu installs, and its state, are kept in `C:\Users\<you>\kancamu\toolsmu`.
 
-## Steamu tools and muai tools
+## Steamu tools, whatsmu tools, and muai tools
 
-A web page cannot read the Steam store by itself, nor write the files of your computer, so Steamu and muAI ask small Rust programs on the computer: `steamu/tools/` and `muai/tools/` (see their READMEs). You install no program by hand: install Toolsmu once and it does the rest (Windows in PowerShell, macOS and Linux in a terminal):
+A web page cannot read the Steam store by itself, nor write the files of your computer, so Steamu, Whatsmu, and muAI ask small Rust programs on the computer: `steamu/tools/`, `whatsmu/tools/`, and `muai/tools/` (see their READMEs). You install no program by hand: install Toolsmu once and it does the rest (Windows in PowerShell, macOS and Linux in a terminal):
 
 ```powershell
 irm https://kancamu.site/toolsmu/run.ps1 | iex
@@ -127,7 +128,8 @@ It makes everything that has to be made before a change is committed and pushed,
 5. `previews`: the preview card of each app whose files changed, the card of the website (`preview.png`), and the image of the repository (`.github/social-preview.png`). When a card is different from the one of the last commit, the number after `?v=` in its `og:image` is raised once (so a second run does not raise it again). `--all` makes the card of every app.
 6. `mu`: tests the command line Toolsmu, builds it, and writes it, its SHA-256, and `latest.txt` in `toolsmu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
 7. `steamu`: tests steamu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `steamu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-8. `report`: what changed, and a warning for a file bigger than 20 MB.
+8. `whatsmu`: tests whatsmu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `whatsmu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+9. `report`: what changed, and a warning for a file bigger than 20 MB.
 
 `--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai tools, which needs one machine for each system.
 

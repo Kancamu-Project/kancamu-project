@@ -1,0 +1,53 @@
+.hidden { display: none !important; }
+:root[dir="rtl"] :is(.icon-chevron-left, .icon-chevron-right) { transform: scaleX(-1); }
+
+.header { height: var(--height); }
+.logo-mark { background-image: url("favicon.png"); }
+.logo .highlight { color: var(--brand); }
+.header-tools { height: 100%; }
+
+.main { overflow: hidden; padding: 0; }
+
+.sidebar-search { flex: none; padding: 0 var(--padding-medium); }
+.sidebar-foot { flex: none; display: flex; padding: var(--padding-medium); }
+.sidebar-foot button { flex: 1; }
+
+.chats { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-extra-small); padding: 0 var(--padding-small) var(--padding-small); }
+.chats > .item { flex: none; border-color: transparent; padding: var(--padding-small) var(--padding-medium); cursor: pointer; }
+.chats > .item.on { background: var(--bg-1); border-color: var(--border); }
+.chats > .item .item-description { font-size: var(--font-size-small); }
+.chat-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-extra-small); }
+.chat-time { color: var(--fg-1); font-size: var(--font-size-extra-small); white-space: nowrap; }
+.chats-none { display: flex; flex-direction: column; gap: var(--gap-small); padding: var(--padding-large); color: var(--fg-1); text-align: center; }
+.chats-none-title { font-weight: 700; color: var(--fg); }
+.avatar { --hue: 150; background: hsl(var(--hue) 35% 28%); color: var(--white); border-color: transparent; }
+
+.conversation { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.topbar { padding-inline: var(--padding-large); border-bottom: var(--border-width) solid var(--border); }
+.chat-title { flex: 1; min-width: 0; font-size: var(--font-size-large); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-area { flex: 1; min-height: 0; padding: var(--padding-large); }
+.thread { display: flex; flex-direction: column; gap: var(--gap-small); width: 100%; max-width: calc(var(--unit) * 220); margin-inline: auto; }
+.day { align-self: center; padding: var(--padding-small) var(--padding-medium); color: var(--fg-1); font-size: var(--font-size-extra-small); }
+.message-text { white-space: pre-wrap; }
+.kind-line { display: flex; align-items: center; gap: var(--gap-small); color: var(--fg-1); }
+.message-content { max-width: min(80%, calc(var(--unit) * 160)); }
+.bubble { max-width: 100%; }
+.message.end .bubble.filled { background: color-mix(in srgb, var(--brand) 18%, var(--bg)); border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+
+.composer { flex: none; display: flex; align-items: flex-end; gap: var(--gap-small); width: 100%; max-width: calc(var(--unit) * 220); margin-inline: auto; padding: var(--padding-medium) var(--padding-large); }
+#message-input { flex: 1; min-width: 0; height: var(--height); min-height: var(--height); max-height: calc(var(--height) * 4); padding: var(--padding-small) var(--padding-medium); resize: none; }
+
+.link { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--padding-large); overflow: auto; }
+.link-card { width: min(calc(var(--unit) * 110), 100%); display: flex; flex-direction: column; align-items: center; gap: var(--gap-large); text-align: center; }
+.link-title { font-size: var(--font-size-extra-large); font-weight: 700; }
+.qr { width: calc(var(--unit) * 80); max-width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--white) center / contain no-repeat; border-radius: var(--border-radius-large); }
+.qr-wait { color: var(--black); }
+.link-steps { display: flex; flex-direction: column; gap: var(--gap-small); padding: 0; padding-inline-start: var(--padding-extra-large); text-align: start; }
+.link-form { display: flex; flex-direction: column; gap: var(--gap-small); width: 100%; }
+.link-step { color: var(--fg-1); }
+.link-code { font-family: var(--font-mono); font-size: var(--font-size-extra-large); font-weight: 700; letter-spacing: calc(var(--unit) * 1.5); padding: var(--padding-medium) var(--padding-extra-large); border: var(--border-width) solid var(--border); border-radius: var(--border-radius-medium); }
+
+@media (max-width: 48rem) {
+  .message-content { max-width: 90%; }
+}
+.link-warning { color: var(--fg-1); font-size: var(--font-size-small); }

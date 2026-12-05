@@ -496,6 +496,11 @@ export default {
       "zh-CN": "为 Steamu 提供 Steam 商店的数据。",
       "ar-SA": "يزوّد Steamu ببيانات متجر Steam."
     },
+    "tool.whatsmu": {
+      "en-US": "Connects Whatsmu to your WhatsApp account.",
+      "zh-CN": "将 Whatsmu 连接到你的 WhatsApp 账户。",
+      "ar-SA": "يربط Whatsmu بحسابك في واتساب."
+    },
     "tool.muai": {
       "en-US": "Lets muAI read and write the files of one folder.",
       "zh-CN": "让 muAI 读写一个文件夹中的文件。",

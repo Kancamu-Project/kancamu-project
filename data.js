@@ -893,6 +893,32 @@ export default {
       ]
     },
     {
+      "id": "whatsmu",
+      "name": {
+        "en-US": "Whats{highlight}"
+      },
+      "description": {
+        "en-US": "Use WhatsApp in your browser.",
+        "zh-CN": "在浏览器里使用 WhatsApp。",
+        "ar-SA": "استخدم واتساب في متصفحك."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "whatsmu/",
+      "icon": "whatsmu/favicon.png",
+      "color": "#1cc93d",
+      "tags": [
+        "official",
+        "social",
+        "beta"
+      ],
+      "alternatives": [
+        "WhatsApp Web"
+      ]
+    },
+    {
       "id": "fontmu",
       "name": {
         "en-US": "Font{highlight}"
@@ -1726,7 +1752,7 @@ export default {
   },
   "iconSprite": {
     "file": "assets/images/icons.webp",
-    "width": 272,
+    "width": 288,
     "height": 144,
     "cells": {
       "kancamu": [
@@ -1755,152 +1781,157 @@ export default {
         16
       ],
       "guyonmu": [
+        80,
         0,
-        16,
         16
       ],
       "lingomu": [
-        16,
+        0,
         16,
         16
       ],
       "mujs": [
-        32,
+        16,
         16,
         16
       ],
       "studiomu": [
-        48,
+        32,
         16,
         16
       ],
       "transmu": [
-        64,
+        48,
         16,
         16
       ],
       "speechmu": [
-        0,
-        32,
+        64,
+        16,
         16
       ],
       "camu": [
+        80,
         16,
+        16
+      ],
+      "whatsmu": [
+        0,
         32,
         16
       ],
       "fontmu": [
-        32,
+        16,
         32,
         16
       ],
       "notemu": [
-        48,
+        32,
         32,
         16
       ],
       "calcmu": [
-        64,
+        48,
         32,
         16
       ],
       "codemu": [
-        0,
-        48,
+        64,
+        32,
         16
       ],
       "toolsmu": [
-        16,
-        48,
+        80,
+        32,
         16
       ],
       "extmu": [
-        32,
+        0,
         48,
         16
       ],
       "hashmu": [
-        48,
+        16,
         48,
         16
       ],
       "searchmu": [
-        64,
+        32,
         48,
         16
       ],
       "homu": [
-        0,
-        64,
+        48,
+        48,
         16
       ],
       "youmu": [
-        16,
         64,
+        48,
         16
       ],
       "assetmu": [
-        32,
-        64,
+        80,
+        48,
         16
       ],
       "kitmu": [
-        48,
+        0,
         64,
         16
       ],
       "muai": [
-        64,
+        16,
         64,
         16
       ],
       "steamu": [
-        80,
+        96,
         0,
         48
       ],
       "deckcraft": [
-        128,
+        144,
         0,
         48
       ],
       "effectcraft": [
-        176,
+        192,
         0,
         48
       ],
       "filmcraft": [
-        224,
+        240,
         0,
         48
       ],
       "gridcraft": [
-        80,
+        96,
         48,
         48
       ],
       "photocraft": [
-        128,
+        144,
         48,
         48
       ],
       "vectorcraft": [
-        176,
+        192,
         48,
         48
       ],
       "wordcraft": [
-        224,
+        240,
         48,
         48
       ],
       "tracedraw": [
-        80,
+        96,
         96,
         48
       ],
       "pdfcraft": [
-        128,
+        144,
         96,
         48
       ]

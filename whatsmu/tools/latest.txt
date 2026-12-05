@@ -1,0 +1,3 @@
+version 0.1.0
+windows-x64 1f0a12eccd8c3be6d9be18a84179c43a56e49c939c1c54a7a133cfd51c3c9368 https://kancamu.site/whatsmu/tools/bin/whatsmu-windows-x64.exe
+source windows-x64 f21cc480a8c6c0311926d630b5bd2a1c441f8dc0a8f256e13aa2307ae5a61f1d
