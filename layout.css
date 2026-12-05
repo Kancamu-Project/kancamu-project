@@ -541,6 +541,10 @@ body:not(.ready) :is(#home, #footer) {
     font-size: var(--font-size-extra-small);
 }
 
+#tag-filter > button > .tag-count {
+    opacity: 0.6;
+}
+
 #tag-filter > button.active {
     background: var(--fg);
     color: var(--bg);

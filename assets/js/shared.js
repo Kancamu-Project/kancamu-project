@@ -3,6 +3,7 @@ import { icons } from "../icons/icons.js";
 
 const unix = !/win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
 const toolsmuSite = location.origin;
+const leave = (node) => Promise.all(node.getAnimations().map((animation) => animation.finished.catch(() => {}))).then(() => node.remove());
 const toolsmuCommands = Object.fromEntries(Object.entries(toolsmuData.commands).map(([system, text]) => [system, text.replaceAll("{site}", toolsmuSite)]));
 export const toolsmu = { ...toolsmuData, unix, site: toolsmuSite, commands: toolsmuCommands, command: toolsmuCommands[unix ? "unix" : "windows"] };
 export let urlState, i18n, popups, components, autocomplete, account, transfer, settings, storage;
@@ -640,7 +641,7 @@ async function sheet({ title = "", text = "", node = null, side = "end" }) {
     if (node) body.appendChild(node);
     else body.textContent = text;
     return new Promise((resolve) => {
-        dialog.addEventListener("close", () => { dialog.remove(); resolve(); }, { once: true });
+        dialog.addEventListener("close", () => { leave(dialog); resolve(); }, { once: true });
         dialog.showModal();
         close.focus();
     });
@@ -688,7 +689,7 @@ async function command({ items = [], placeholder }) {
     });
     draw();
     return new Promise((resolve) => {
-        dialog.addEventListener("close", () => { dialog.remove(); resolve(picked); }, { once: true });
+        dialog.addEventListener("close", () => { leave(dialog); resolve(picked); }, { once: true });
         dialog.showModal();
         input.focus();
     });
@@ -850,7 +851,8 @@ function show(node, { anchor, point, align = "start" }) {
     const scrolled = (event) => { if (!node.contains(event.target)) close(); };
     const close = (refocus = false) => {
         if (open?.node !== node) return;
-        node.remove();
+        if (node.matches(":popover-open")) node.hidePopover();
+        leave(node);
         document.removeEventListener("pointerdown", outside, true);
         document.removeEventListener("keydown", escape, true);
         window.removeEventListener("resize", close);

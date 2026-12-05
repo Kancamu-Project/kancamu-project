@@ -883,6 +883,7 @@ function renderTagFilter() {
                 key === state.tag ? "active" : "",
                 key === "all" ? t("all") : tagLabel(key)
             );
+            button.appendChild(createElement("span", "tag-count"));
             button.dataset.tag = key;
             tint(button, key);
             button.addEventListener("click", () => {
@@ -894,19 +895,13 @@ function renderTagFilter() {
             return button;
         })
     );
+    updateTagCounts();
 }
 
-function renderProjects() {
-    const list = document.getElementById("project-list");
-    list.className = state.view;
-
+function filteredProjects() {
     const query = state.query.trim().toLowerCase();
-    const direction = state.sort === "asc" ? 1 : -1;
-    const projects = state.projects
+    return state.projects
         .filter((project) => project.listed !== false)
-        .filter((project) =>
-            state.tag === "all" || (project.tags || []).includes(state.tag)
-        )
         .filter((project) =>
             state.publisher === "all" || project.publisher === state.publisher
         )
@@ -915,8 +910,30 @@ function renderProjects() {
         )
         .filter((project) =>
             `${pickText(project.name)} ${pickText(project.description)} ${(project.alternatives || []).join(" ")}`.toLowerCase().includes(query)
+        );
+}
+
+function updateTagCounts() {
+    const matching = filteredProjects();
+    document.querySelectorAll("#tag-filter > button").forEach((button) => {
+        const key = button.dataset.tag;
+        const count = key === "all" ? matching.length : matching.filter((project) => (project.tags || []).includes(key)).length;
+        button.querySelector(".tag-count").textContent = i18n.number(count);
+        button.classList.toggle("hidden", count === 0 && key !== "all" && key !== state.tag);
+    });
+}
+
+function renderProjects() {
+    const list = document.getElementById("project-list");
+    list.className = state.view;
+
+    const direction = state.sort === "asc" ? 1 : -1;
+    const projects = filteredProjects()
+        .filter((project) =>
+            state.tag === "all" || (project.tags || []).includes(state.tag)
         )
         .sort((a, b) => direction * pickText(a.name).localeCompare(pickText(b.name)));
+    updateTagCounts();
 
     const pinnedBox = document.getElementById("pinned-list");
     const pinned = projects.filter((project) => state.pins.includes(project.id));
