@@ -144,6 +144,9 @@ The tabs that change what an app shows (the tag made with components.make("tabs"
 #### 26. Motion
 Everything that appears or goes away is animated, in every app, by assets/css/shared.css alone. The duration is --motion (0.2s), the distance is --motion-distance, and the first size is --motion-scale, all in :root of shared.css, so an app writes no animation for a dialog, a sheet, a menu, or a popover. A dialog, a menu, and a popover fade in while they rise a little, and fade out the same way; a sheet slides from its own side (the side of the language direction in a right-to-left language); the backdrop of a dialog fades. This is made with @starting-style and with transition on opacity, transform, display, and overlay (allow-discrete). A page that goes to another page of Kancamu fades with @view-transition. A node that was a dialog or a menu is not removed at once: shared.js removes it with leave(node), which waits for its animations. Under prefers-reduced-motion, --motion is 0s, so nothing moves. A new part that appears (a panel, a list) uses --motion too, and never a duration of its own.
 
+#### 27. Background of the Main Website
+The background of the main website is not flat: layout.css puts a soft red glow (--red at 8%, an ellipse from the top left corner) and a soft yellow glow (--yellow at 8%, an ellipse from the bottom right corner), over --bg, so it follows the theme. Only the main website has it, and the apps keep the plain --bg.
+
 ## HTML
 
 #### 1. Container
