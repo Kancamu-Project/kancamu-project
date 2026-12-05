@@ -121,6 +121,7 @@ html {
 
 body {
     font-size: var(--font-size-small);
+    background: var(--bg-glow), var(--bg);
 }
 
 a {
@@ -1386,6 +1387,115 @@ input.radio:disabled {
     flex: none;
 }
 
+.menu:not(:popover-open),
+.popover:not(:popover-open) {
+    display: none;
+}
+
+:root {
+    --bg-glow:
+        radial-gradient(ellipse 80% 50% at 0% 0%, color-mix(in srgb, var(--red) 8%, transparent), transparent),
+        radial-gradient(ellipse 80% 50% at 100% 100%, color-mix(in srgb, var(--yellow) 8%, transparent), transparent);
+    --motion: 0.2s;
+    --motion-distance: 0.6rem;
+    --motion-scale: 0.97;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: var(--motion);
+}
+
+dialog,
+.menu,
+.popover {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--motion), transform var(--motion), overlay var(--motion) allow-discrete, display var(--motion) allow-discrete;
+}
+
+dialog::backdrop {
+    opacity: 1;
+    transition: opacity var(--motion), overlay var(--motion) allow-discrete, display var(--motion) allow-discrete;
+}
+
+dialog:not([open]),
+.menu:not(:popover-open),
+.popover:not(:popover-open) {
+    opacity: 0;
+    transform: translateY(var(--motion-distance)) scale(var(--motion-scale));
+}
+
+dialog:not([open])::backdrop {
+    opacity: 0;
+}
+
+@starting-style {
+    dialog[open],
+    .menu:popover-open,
+    .popover:popover-open {
+        opacity: 0;
+        transform: translateY(var(--motion-distance)) scale(var(--motion-scale));
+    }
+
+    dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.shared-sheet {
+    --shift: 100%;
+}
+
+.shared-sheet:dir(rtl) {
+    --shift: -100%;
+}
+
+.shared-sheet[data-side="end"]:not([open]),
+.shared-sheet[data-side="start"]:not([open]) {
+    transform: translateX(var(--shift));
+}
+
+.shared-sheet[data-side="start"]:not([open]) {
+    transform: translateX(calc(var(--shift) * -1));
+}
+
+.shared-sheet[data-side="top"]:not([open]) {
+    transform: translateY(-100%);
+}
+
+.shared-sheet[data-side="bottom"]:not([open]) {
+    transform: translateY(100%);
+}
+
+@starting-style {
+    .shared-sheet[data-side="end"][open] {
+        transform: translateX(var(--shift));
+    }
+
+    .shared-sheet[data-side="start"][open] {
+        transform: translateX(calc(var(--shift) * -1));
+    }
+
+    .shared-sheet[data-side="top"][open] {
+        transform: translateY(-100%);
+    }
+
+    .shared-sheet[data-side="bottom"][open] {
+        transform: translateY(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion: 0s;
+    }
+}
+
 .menu-item {
     justify-content: flex-start;
     border: 0;
@@ -2333,11 +2443,11 @@ body:where(.page):has(> .sidebar) .main {
     min-height: 0;
     flex-direction: column;
     gap: var(--gap-small);
-    background: var(--bg);
     overflow: hidden;
 }
 
 :where(body.page) .sidebar.open {
+    background: var(--bg-glow), var(--bg);
     display: flex;
     position: fixed;
     inset-inline: var(--padding-medium);
