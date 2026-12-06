@@ -66,6 +66,7 @@ Kancamu is one website that holds a directory of apps and tools. They open in ta
 | <img src="steamu/favicon.png" width="20" height="20" alt=""> | [**Steamu**](https://kancamu.site/steamu/) <sub>beta</sub> | Search the games of the Steam store with every filter. |
 | <img src="whatsmu/favicon.png" width="20" height="20" alt=""> | [**Whatsmu**](https://kancamu.site/whatsmu/) <sub>beta</sub> | Use WhatsApp in your browser. |
 | <img src="itchmu/favicon.png" width="20" height="20" alt=""> | [**Itchmu**](https://kancamu.site/itchmu/) <sub>beta</sub> | Play and download the games of itch.io. |
+| <img src="getmu/favicon.png" width="20" height="20" alt=""> | [**Getmu**](https://kancamu.site/getmu/) <sub>beta</sub> | Download files fast, with a queue, pause, and resume. |
 
 ### AI and social
 
@@ -152,7 +153,7 @@ index.html  app.js  data.js  layout.css     the directory, which is the main web
 <app>/                                      one folder for each app, with the same four files
 assets/                                     the shared code, styles, fonts, icons, and images
 scripts/                                    the scripts that make the project: checks, sprites, previews, and the files for search engines
-<app>/tools                                 the program, extension, or worker of an app: toolsmu, extmu, steamu, whatsmu, itchmu, muai, guyonmu, youmu
+<app>/tools                                 the program, extension, or worker of an app: toolsmu, extmu, steamu, whatsmu, itchmu, getmu, muai, guyonmu, youmu
 ```
 
 Every app has its own folder with an `index.html`, a `layout.css`, an `app.js`, and a `data.js` that holds its texts in the three languages. What differs between apps is data, not code.

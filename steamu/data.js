@@ -10,7 +10,8 @@ export default {
     "suggestMs": 200,
     "searchMs": 350,
     "timeoutMs": 25000,
-    "name": "steamu"
+    "name": "steamu",
+    "installUrl": "steam://install/"
   },
   "steamLanguages": {
     "en-US": "english",
@@ -548,6 +549,16 @@ export default {
       "en-US": "Next",
       "zh-CN": "下一个",
       "ar-SA": "التالي"
+    },
+    "detail.install": {
+      "en-US": "Install with Steam",
+      "zh-CN": "用 Steam 安装",
+      "ar-SA": "ثبّت عبر Steam"
+    },
+    "detail.installed": {
+      "en-US": "Steam is asked to install it",
+      "zh-CN": "已请求 Steam 安装",
+      "ar-SA": "تم طلب التثبيت من Steam"
     },
     "detail.open": {
       "en-US": "Open on Steam",

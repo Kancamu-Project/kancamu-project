@@ -572,8 +572,17 @@ function detailNodes(id, data) {
   open.type = "button";
   open.append(icon("external"), element("span", "", tr("detail.open")));
   open.addEventListener("click", () => window.open(`https://store.steampowered.com/app/${id}`, "_blank", "noopener"));
+  const install = element("button");
+  install.type = "button";
+  install.append(icon("download"), element("span", "", tr("detail.install")));
+  install.addEventListener("click", () => {
+    window.location.href = `${api.installUrl}${id}`;
+    popups.toast(tr("detail.installed"));
+  });
+  const actions = element("div", "detail-actions");
+  actions.append(install, open);
   const bar = element("div", "detail-bar");
-  bar.append(priceBlock(data), open);
+  bar.append(priceBlock(data), actions);
   const tags = element("div", "badges");
   for (const tag of data.tags.slice(0, detailTags)) {
     const name = state.labels.get(`tags:${tag}`);

@@ -147,6 +147,7 @@ const programs = [
   { id: "steamu", folder: "steamu/tools", title: "steamu tools" },
   { id: "whatsmu", folder: "whatsmu/tools", title: "whatsmu tools" },
   { id: "itchmu", folder: "itchmu/tools", title: "itchmu tools" },
+  { id: "getmu", folder: "getmu/tools", title: "getmu tools" },
 ];
 for (const program of programs) {
   const folder = at(program.folder);

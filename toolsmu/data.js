@@ -506,6 +506,11 @@ export default {
       "zh-CN": "为 Itchmu 提供 itch.io 的游戏。",
       "ar-SA": "يزوّد Itchmu بألعاب itch.io."
     },
+    "tool.getmu": {
+      "en-US": "Downloads the files of Getmu to a folder of your computer.",
+      "zh-CN": "将 Getmu 的文件下载到你电脑上的文件夹。",
+      "ar-SA": "ينزّل ملفات Getmu إلى مجلد في حاسوبك."
+    },
     "tool.muai": {
       "en-US": "Lets muAI read and write the files of one folder.",
       "zh-CN": "让 muAI 读写一个文件夹中的文件。",

@@ -2,14 +2,14 @@ name: release programs
 
 on:
   push:
-    tags: ["toolsmu-v*", "steamu-v*", "muai-v*", "whatsmu-v*", "itchmu-v*"]
+    tags: ["toolsmu-v*", "steamu-v*", "muai-v*", "whatsmu-v*", "itchmu-v*", "getmu-v*"]
   workflow_dispatch:
     inputs:
       program:
         description: The program to build for every system
         required: true
         type: choice
-        options: [toolsmu, steamu, muai, whatsmu, itchmu]
+        options: [toolsmu, steamu, muai, whatsmu, itchmu, getmu]
 
 permissions:
   contents: write
@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then program="${GITHUB_REF_NAME%%-v*}"; else program="${{ inputs.program }}"; fi
-          case "$program" in toolsmu | steamu | muai | whatsmu | itchmu) ;; *) echo "There is no program named $program"; exit 1 ;; esac
+          case "$program" in toolsmu | steamu | muai | whatsmu | itchmu | getmu) ;; *) echo "There is no program named $program"; exit 1 ;; esac
           crate="$(grep -m1 '^version' "$program/tools/Cargo.toml" | cut -d'"' -f2)"
           if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME#${program}-v}" != "$crate" ]; then echo "The tag is ${GITHUB_REF_NAME#${program}-v} but Cargo.toml says $crate"; exit 1; fi
           echo "program=$program" >> "$GITHUB_OUTPUT"

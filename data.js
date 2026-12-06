@@ -946,6 +946,33 @@ export default {
       ]
     },
     {
+      "id": "getmu",
+      "name": {
+        "en-US": "Get{highlight}"
+      },
+      "description": {
+        "en-US": "Download files fast, with a queue, pause, and resume.",
+        "zh-CN": "快速下载文件，支持队列、暂停和继续。",
+        "ar-SA": "نزّل الملفات بسرعة مع قائمة انتظار وإيقاف مؤقت واستئناف."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "getmu/",
+      "icon": "getmu/favicon.png",
+      "color": "#1cc93d",
+      "tags": [
+        "official",
+        "tools",
+        "beta"
+      ],
+      "alternatives": [
+        "Internet Download Manager",
+        "Free Download Manager"
+      ]
+    },
+    {
       "id": "fontmu",
       "name": {
         "en-US": "Font{highlight}"
@@ -1847,68 +1874,73 @@ export default {
         32,
         16
       ],
-      "fontmu": [
+      "getmu": [
         16,
+        32,
+        16
+      ],
+      "fontmu": [
+        32,
         32,
         16
       ],
       "notemu": [
-        32,
+        48,
         32,
         16
       ],
       "calcmu": [
-        48,
+        64,
         32,
         16
       ],
       "codemu": [
-        64,
+        80,
         32,
         16
       ],
       "toolsmu": [
-        80,
-        32,
+        0,
+        48,
         16
       ],
       "extmu": [
-        0,
+        16,
         48,
         16
       ],
       "hashmu": [
-        16,
-        48,
-        16
-      ],
-      "searchmu": [
         32,
         48,
         16
       ],
-      "homu": [
+      "searchmu": [
         48,
+        48,
+        16
+      ],
+      "homu": [
+        64,
         48,
         16
       ],
       "youmu": [
-        64,
-        48,
-        16
-      ],
-      "assetmu": [
         80,
         48,
         16
       ],
-      "kitmu": [
+      "assetmu": [
         0,
         64,
         16
       ],
-      "muai": [
+      "kitmu": [
         16,
+        64,
+        16
+      ],
+      "muai": [
+        32,
         64,
         16
       ],

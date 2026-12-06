@@ -55,6 +55,7 @@ toolsmu/          The page of Toolsmu (the status of the program, its tools, and
 steamu/         The search of the Steam store (reads it through steamu tools, a program on the computer; nothing is kept but the country of the prices and the number of results)
 whatsmu/        WhatsApp in the browser (links the account through whatsmu tools, a program on the computer; the session and the chats are kept only in kancamu/whatsmu of the home folder)
 itchmu/         The games of itch.io (reads them through itchmu tools, a program on the computer; nothing is kept but the choice to ask before a game runs)
+getmu/          The download manager (downloads through getmu tools, a program on the computer; the queue and the folder are kept only in kancamu/getmu of the home folder)
 fontmu/         The search of free fonts (reads the list of Fontsource and the files of the fonts that are shown from jsDelivr; nothing is kept but the size and the text of the sample)
 notemu/         The notepad with tabs (the tabs and their text are kept in the browser, in IndexedDB; files are opened and saved with the picker of the system when the browser has it)
 calcmu/         The calculator (the keys, the modes, the functions, and the constants are in data.js; evaluate.js reads an expression with a parser of its own; the history is kept in the browser, in localStorage)
@@ -100,9 +101,9 @@ Toolsmu installs, updates, and runs the tools of Kancamu from a terminal, with t
 
 After the command go the words of Toolsmu: `list`, `install <tool>`, `update`, `run <tool>`, `web [app]` (opens the website of Kancamu in the browser), and more (`help`). `setup` keeps Toolsmu running in the background, starts it with the system, and puts it in the PATH of your user, so that a new terminal understands `mu status` (see the next section). What Toolsmu installs, and its state, are kept in `C:\Users\<you>\kancamu\toolsmu`.
 
-## Steamu tools, whatsmu tools, itchmu tools, and muai tools
+## Steamu tools, whatsmu tools, itchmu tools, getmu tools, and muai tools
 
-A web page cannot read the Steam store by itself, nor write the files of your computer, so Steamu, Whatsmu, Itchmu, and muAI ask small Rust programs on the computer: `steamu/tools/`, `whatsmu/tools/`, `itchmu/tools/`, and `muai/tools/` (see their READMEs). You install no program by hand: install Toolsmu once and it does the rest (Windows in PowerShell, macOS and Linux in a terminal):
+A web page cannot read the Steam store by itself, nor write the files of your computer, so Steamu, Whatsmu, Itchmu, Getmu, and muAI ask small Rust programs on the computer: `steamu/tools/`, `whatsmu/tools/`, `itchmu/tools/`, `getmu/tools/`, and `muai/tools/` (see their READMEs). You install no program by hand: install Toolsmu once and it does the rest (Windows in PowerShell, macOS and Linux in a terminal):
 
 ```powershell
 irm https://kancamu.site/toolsmu/run.ps1 | iex
@@ -131,7 +132,8 @@ It makes everything that has to be made before a change is committed and pushed,
 7. `steamu`: tests steamu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `steamu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
 8. `whatsmu`: tests whatsmu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `whatsmu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
 9. `itchmu`: tests itchmu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `itchmu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
-10. `report`: what changed, and a warning for a file bigger than 20 MB.
+10. `getmu`: tests getmu tools, builds it, and writes it, its SHA-256, and `latest.txt` in `getmu/tools/` (the program is kept when nothing in it changed; `--force` builds it again; a new version is made by raising `version` in `Cargo.toml`).
+11. `report`: what changed, and a warning for a file bigger than 20 MB.
 
 `--only=a,b` and `--skip=a,b` choose steps, and `--list` shows them. Steps 4 and 5 need Chrome (the variable `CHROME` when it is not at its usual place), and steps 6, 7, and 8 need Rust with the MSVC toolchain on Windows. It does not commit and does not push: the person does, when the report is right. The only workflow left is the one of muai tools, which needs one machine for each system.
 

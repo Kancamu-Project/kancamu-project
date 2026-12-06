@@ -4,6 +4,7 @@
     { "id": "muai", "name": "muAI", "description": "Lets muAI read and write the files of one folder.", "latest": "muai/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "whatsmu", "name": "Whatsmu", "description": "Connects Whatsmu to your WhatsApp account.", "latest": "whatsmu/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "itchmu", "name": "Itchmu", "description": "Gives Itchmu the games of itch.io.", "latest": "itchmu/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
+    { "id": "getmu", "name": "Getmu", "description": "Downloads the files of Getmu to a folder of your computer.", "latest": "getmu/tools/latest.txt", "service": { "portArgument": "--port", "originArgument": "--origin" } },
     { "id": "photocraft", "name": "PhotoCraft", "github": "storytold/photocraft" },
     { "id": "vectorcraft", "name": "VectorCraft", "github": "storytold/vectorcraft" },
     { "id": "filmcraft", "name": "FilmCraft", "github": "storytold/filmcraft" },

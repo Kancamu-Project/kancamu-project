@@ -1,0 +1,46 @@
+.hidden { display: none !important; }
+.main { overflow: hidden; padding: var(--padding-medium); }
+
+.header { height: var(--height); }
+.logo-mark { background-image: url("favicon.png"); }
+.logo .highlight { color: var(--brand); }
+.header-tools { height: 100%; }
+
+.toolbar { flex: none; display: flex; gap: var(--gap-small); }
+.toolbar > kit-search { flex: 1; min-width: 0; }
+.bulk { flex: none; display: flex; flex-wrap: wrap; gap: var(--gap-small); }
+
+.filters { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-extra-small); padding: 0 var(--padding-medium); }
+.filters .sidebar-item { display: flex; align-items: center; gap: var(--gap-medium); width: 100%; }
+.filters .sidebar-item > span:nth-of-type(2) { flex: 1; text-align: start; }
+.filter-count { color: var(--fg-1); font-size: var(--font-size-small); font-variant-numeric: tabular-nums; }
+.sidebar-foot { flex: none; display: flex; padding: var(--padding-medium); }
+.sidebar-foot button { flex: 1; min-width: 0; }
+#folder-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.list-area { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.downloads { display: flex; flex-direction: column; gap: var(--gap-small); }
+.download { display: flex; align-items: center; gap: var(--gap-medium); padding: var(--padding-medium); border: var(--border-width) solid var(--border); background: var(--bg-1); }
+.download-mark { flex: none; display: flex; align-items: center; justify-content: center; width: var(--icon-size-large); height: var(--icon-size-large); color: var(--fg-1); }
+.download[data-state="running"] .download-mark { color: var(--brand); }
+.download[data-state="done"] .download-mark { color: var(--ok); }
+.download[data-state="failed"] .download-mark { color: var(--danger); }
+.download-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-small); }
+.download-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.download-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-extra-small) var(--gap-medium); color: var(--fg-1); font-size: var(--font-size-small); font-variant-numeric: tabular-nums; }
+.download-error { color: var(--danger); }
+.download-actions { flex: none; display: flex; gap: var(--gap-extra-small); }
+.download .progress-fill { transition: width 0.25s linear; }
+.download[data-state="paused"] .progress-fill { background: var(--fg-1); }
+.download[data-state="failed"] .progress-fill { background: var(--danger); }
+
+.explorer { display: flex; flex-direction: column; gap: var(--gap-small); padding: var(--padding-medium); height: 100%; min-height: 0; }
+.explorer-bar { flex: none; display: flex; align-items: center; gap: var(--gap-small); }
+.explorer-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
+.explorer-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-extra-small); }
+.explorer-list > button { justify-content: flex-start; text-align: start; }
+
+@media (max-width: 35rem) {
+  .download { flex-wrap: wrap; }
+  .download-actions { width: 100%; justify-content: flex-end; }
+}

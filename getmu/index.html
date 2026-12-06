@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getmu — Download files fast, with a queue, pause, and resume.</title>
+<meta name="description" content="Download files fast, with a queue, pause, and resume.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Getmu">
+<meta property="og:description" content="Download files fast, with a queue, pause, and resume.">
+<meta property="og:url" content="https://kancamu.site/getmu/">
+<meta property="og:image" content="https://kancamu.site/getmu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Getmu: Download files fast, with a queue, pause, and resume.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/getmu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Getmu","url":"https://kancamu.site/getmu/","description":"Download files fast, with a queue, pause, and resume.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/getmu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#0d0d0e">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Getmu</h1>
+  <p>Download files fast, with a queue, pause, and resume.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header" menu data-i18n-menu-label="menu.label"></kit-header>
+<kit-sidebar id="sidebar">
+  <div class="sidebar-title" data-i18n="filters.title"></div>
+  <nav id="filters" class="filters scroll-area"></nav>
+  <div slot="after" class="sidebar-foot">
+    <button id="folder-button" type="button"><span class="icon icon-folder-open"></span><span id="folder-label"></span></button>
+  </div>
+</kit-sidebar>
+<div id="main" class="main">
+  <form id="add-form" class="toolbar">
+    <kit-search input-id="add-input" data-i18n-placeholder="add.placeholder" data-i18n-label="add.label"></kit-search>
+    <button id="add-button" class="primary" type="submit"><span class="icon icon-plus"></span><span data-i18n="add.button"></span></button>
+  </form>
+  <div class="bulk">
+    <button id="pause-all" type="button"><span class="icon icon-pause"></span><span data-i18n="bulk.pause"></span></button>
+    <button id="resume-all" type="button"><span class="icon icon-play"></span><span data-i18n="bulk.resume"></span></button>
+    <button id="clear-done" type="button"><span class="icon icon-trash"></span><span data-i18n="bulk.clear"></span></button>
+  </div>
+  <div id="list-area" class="list-area scroll-area">
+    <div id="downloads" class="downloads"></div>
+    <kit-empty id="empty-state" class="hidden" icon="download">
+      <button id="offline-button" slot="action" class="primary hidden" type="button"><span class="icon icon-download"></span><span data-i18n="offline.command"></span></button>
+    </kit-empty>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>
