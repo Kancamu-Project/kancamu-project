@@ -630,6 +630,73 @@ async function showNews() {
 
 document.getElementById("news-button").addEventListener("click", showNews);
 
+function deviceOS() {
+    const ua = navigator.userAgent;
+    if (/Windows/.test(ua)) return "Windows";
+    if (/Macintosh|Mac OS/.test(ua)) return "macOS";
+    if (/Android/.test(ua)) return "Android";
+    if (/iPhone|iPad|iPod/.test(ua)) return "iOS";
+    if (/Linux/.test(ua)) return "Linux";
+    return t("device.unknown");
+}
+
+function deviceBrowser() {
+    const ua = navigator.userAgent;
+    if (/Edg\//.test(ua)) return "Edge";
+    if (/OPR\//.test(ua)) return "Opera";
+    if (/Firefox\//.test(ua)) return "Firefox";
+    if (/Chrome\//.test(ua)) return "Chrome";
+    if (/Safari\//.test(ua)) return "Safari";
+    return t("device.unknown");
+}
+
+function deviceInfo() {
+    const memory = navigator.deviceMemory ? `${navigator.deviceMemory} GB` : t("device.unknown");
+    const cores = navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : t("device.unknown");
+    const online = navigator.onLine ? t("device.online") : t("device.offline");
+    return [
+        [t("device.os"), deviceOS()],
+        [t("device.browser"), deviceBrowser()],
+        [t("device.screen"), `${i18n.number(screen.width)} × ${i18n.number(screen.height)}`],
+        [t("device.viewport"), `${i18n.number(window.innerWidth)} × ${i18n.number(window.innerHeight)}`],
+        [t("device.pixelRatio"), i18n.number(window.devicePixelRatio, { maximumFractionDigits: 2 })],
+        [t("device.cpu"), cores],
+        [t("device.memory"), memory],
+        [t("device.language"), navigator.language],
+        [t("device.online"), online],
+        ["User agent", navigator.userAgent],
+    ];
+}
+
+function showDevice() {
+    const rows = deviceInfo();
+    const box = createElement("div", "device-info");
+    for (const [label, value] of rows) {
+        const row = createElement("div", "device-row");
+        row.append(createElement("span", "device-label", label), createElement("span", "device-value selectable", value));
+        box.append(row);
+    }
+    box.append(showDeviceCopy(rows));
+    popups.sheet({ title: t("device.title"), node: box, side: "end" });
+}
+
+function showDeviceCopy(rows) {
+    const button = createElement("button", "device-copy", t("device.copy"));
+    button.type = "button";
+    button.addEventListener("click", async () => {
+        const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+        try {
+            await navigator.clipboard.writeText(text);
+            popups.toast(t("copied"));
+        } catch {
+            popups.toast(t("copyFailed"), { kind: "error" });
+        }
+    });
+    return button;
+}
+
+document.getElementById("device-button").addEventListener("click", showDevice);
+
 const toolsmuButton = document.getElementById("toolsmu-button");
 const mu = { info: null, timer: 0, watchers: new Set() };
 

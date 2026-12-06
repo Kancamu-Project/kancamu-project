@@ -71,6 +71,71 @@ export default {
       "zh-CN": "语言",
       "ar-SA": "اللغة"
     },
+    "device.title": {
+      "en-US": "Device info",
+      "zh-CN": "设备信息",
+      "ar-SA": "معلومات الجهاز"
+    },
+    "device.os": {
+      "en-US": "Operating system",
+      "zh-CN": "操作系统",
+      "ar-SA": "نظام التشغيل"
+    },
+    "device.browser": {
+      "en-US": "Browser",
+      "zh-CN": "浏览器",
+      "ar-SA": "المتصفح"
+    },
+    "device.screen": {
+      "en-US": "Screen",
+      "zh-CN": "屏幕",
+      "ar-SA": "الشاشة"
+    },
+    "device.viewport": {
+      "en-US": "Viewport",
+      "zh-CN": "视口",
+      "ar-SA": "منطقة العرض"
+    },
+    "device.pixelRatio": {
+      "en-US": "Pixel ratio",
+      "zh-CN": "像素比",
+      "ar-SA": "نسبة البكسل"
+    },
+    "device.cpu": {
+      "en-US": "CPU cores",
+      "zh-CN": "CPU 核心数",
+      "ar-SA": "أنوية المعالج"
+    },
+    "device.memory": {
+      "en-US": "Memory",
+      "zh-CN": "内存",
+      "ar-SA": "الذاكرة"
+    },
+    "device.language": {
+      "en-US": "Language",
+      "zh-CN": "语言",
+      "ar-SA": "اللغة"
+    },
+    "device.online": {
+      "en-US": "Online",
+      "zh-CN": "在线",
+      "ar-SA": "متصل"
+    },
+    "device.offline": {
+      "en-US": "Offline",
+      "zh-CN": "离线",
+      "ar-SA": "غير متصل"
+    },
+    "device.copy": {
+      "en-US": "Copy info",
+      "zh-CN": "复制信息",
+      "ar-SA": "نسخ المعلومات"
+    },
+    "device.unknown": {
+      "en-US": "Unknown",
+      "zh-CN": "未知",
+      "ar-SA": "غير معروف"
+    },
     "all": {
       "en-US": "All",
       "zh-CN": "全部",

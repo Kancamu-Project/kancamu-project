@@ -9,6 +9,7 @@
 .glyph.refresh { --icon: var(--icon-refresh); }
 .glyph.download { --icon: var(--icon-download); }
 .glyph.news { --icon: var(--icon-newspaper); }
+.glyph.info { --icon: var(--icon-info); }
 .glyph.theme { --icon: var(--icon-sun); }
 .glyph.search { --icon: var(--icon-search); }
 .glyph.user { --icon: var(--icon-user); }
@@ -240,7 +241,7 @@ body {
     background-color: var(--bg-1);
 }
 
-#header > :is(#news-button, #toolsmu-button, #theme-button, #account-button) {
+#header > :is(#news-button, #toolsmu-button, #device-button, #theme-button, #account-button) {
     width: calc(var(--unit) * 14);
     padding: 0;
     border-inline-start: var(--border-width) solid var(--border);
@@ -333,6 +334,36 @@ body {
     color: var(--blue);
 }
 
+.device-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+    white-space: normal;
+}
+
+.device-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--gap-medium);
+    padding-block: var(--padding-extra-small);
+    border-bottom: var(--border-width) solid var(--border);
+}
+
+.device-label {
+    color: var(--fg-1);
+    font-size: var(--font-size-small);
+}
+
+.device-value {
+    font-size: var(--font-size-small);
+    overflow-wrap: anywhere;
+}
+
+.device-copy {
+    align-self: flex-start;
+    margin-block-start: var(--gap-small);
+}
+
 .download .progress-fill {
     background: var(--blue);
 }
@@ -375,7 +406,7 @@ body {
     font-size: var(--font-size-small);
 }
 
-#header > #toolsmu-button + select {
+#header > #device-button + select {
     border-inline-start: var(--border-width) solid var(--border);
 }
 
