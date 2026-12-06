@@ -34,6 +34,9 @@
 .download[data-state="paused"] .progress-fill { background: var(--fg-1); }
 .download[data-state="failed"] .progress-fill { background: var(--danger); }
 
+.drop { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-medium); background: color-mix(in srgb, var(--bg) 88%, transparent); border: var(--border-width-thick) dashed var(--brand); font-size: var(--font-size-large); font-weight: 700; pointer-events: none; }
+.drop > .icon { width: var(--icon-size-extra-large); height: var(--icon-size-extra-large); color: var(--brand); }
+
 .explorer { display: flex; flex-direction: column; gap: var(--gap-small); padding: var(--padding-medium); height: 100%; min-height: 0; }
 .explorer-bar { flex: none; display: flex; align-items: center; gap: var(--gap-small); }
 .explorer-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }

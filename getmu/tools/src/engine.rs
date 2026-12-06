@@ -1,5 +1,6 @@
 use crate::guard::{self, display};
 use crate::store;
+use crate::torrent::{self, Torrents};
 use serde_json::{json, Value};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read};
@@ -93,6 +94,7 @@ impl Item {
     fn json(&self) -> Value {
         json!({
             "id": self.id,
+            "kind": "http",
             "url": self.url,
             "name": self.name,
             "folder": display(&self.folder),
@@ -150,6 +152,7 @@ struct Inner {
     max_active: usize,
     connections: usize,
     limit_kb: u64,
+    seed: bool,
     dirty: bool,
 }
 
@@ -199,6 +202,7 @@ pub struct Manager {
     signal: Condvar,
     agent: ureq::Agent,
     throttle: Throttle,
+    torrents: Torrents,
     persist: bool,
 }
 
@@ -266,15 +270,28 @@ impl Manager {
                 max_active: within(config["max_active"].as_u64(), ACTIVE_RANGE),
                 connections: within(config["connections"].as_u64(), CONNECTIONS_RANGE),
                 limit_kb,
+                seed: config["seed"].as_bool().unwrap_or(false),
                 dirty: false,
             }),
             signal: Condvar::new(),
             agent,
             throttle: Throttle { rate: AtomicU64::new(limit_kb * 1024), bucket: Mutex::new((Instant::now(), 0.0)) },
+            torrents: Torrents::new(persist),
             persist,
         });
+        {
+            let inner = lock(&manager.inner);
+            manager.torrents.configure(inner.seed, inner.limit_kb);
+        }
         let worker = manager.clone();
         std::thread::spawn(move || worker.schedule());
+        let remembered = manager.clone();
+        std::thread::spawn(move || {
+            let folder = lock(&remembered.inner).folder.clone();
+            if let Some(folder) = folder {
+                remembered.torrents.restore(&folder);
+            }
+        });
         manager
     }
 
@@ -296,7 +313,7 @@ impl Manager {
         if self.persist {
             store::write(
                 "config.json",
-                &json!({ "folder": inner.folder.as_ref().map(|path| display(path)), "max_active": inner.max_active, "connections": inner.connections, "limit_kb": inner.limit_kb }),
+                &json!({ "folder": inner.folder.as_ref().map(|path| display(path)), "max_active": inner.max_active, "connections": inner.connections, "limit_kb": inner.limit_kb, "seed": inner.seed }),
             );
         }
     }
@@ -305,6 +322,7 @@ impl Manager {
         let (mut last_speed, mut last_save) = (Instant::now(), Instant::now());
         loop {
             std::thread::sleep(TICK);
+            let torrents_active = if last_speed.elapsed() >= SPEED_EVERY { self.torrents.tick() } else { false };
             let mut guard = lock(&self.inner);
             let inner = &mut *guard;
             let mut changed = false;
@@ -335,6 +353,7 @@ impl Manager {
                     changed = true;
                 }
                 last_speed = Instant::now();
+                changed |= torrents_active;
             }
             if changed {
                 self.touch(inner);
@@ -597,7 +616,26 @@ impl Manager {
         }
     }
 
+    fn folder_for_torrent(&self) -> Result<PathBuf, Failure> {
+        lock(&self.inner).folder.clone().ok_or((409, "choose the folder of the downloads first".to_string()))
+    }
+
+    pub fn add_file(&self, encoded: &str) -> Result<Value, Failure> {
+        let folder = self.folder_for_torrent()?;
+        let item = self.torrents.add_file(&folder, encoded)?;
+        let mut guard = lock(&self.inner);
+        self.touch(&mut guard);
+        Ok(item)
+    }
+
     pub fn add(&self, url: &str, name: Option<&str>) -> Result<Value, Failure> {
+        if url.trim_start().to_ascii_lowercase().starts_with("magnet:") {
+            let folder = self.folder_for_torrent()?;
+            let item = self.torrents.add_magnet(&folder, url)?;
+            let mut guard = lock(&self.inner);
+            self.touch(&mut guard);
+            return Ok(item);
+        }
         let url = guard::check_url(url).map_err(|message| (400, message))?;
         let mut guard = lock(&self.inner);
         let inner = &mut *guard;
@@ -640,6 +678,12 @@ impl Manager {
     }
 
     pub fn control(&self, action: &str, id: u64) -> Result<Value, Failure> {
+        if id >= torrent::ID_BASE {
+            let done = self.torrents.control(action, id)?;
+            let mut guard = lock(&self.inner);
+            self.touch(&mut guard);
+            return Ok(done);
+        }
         let mut guard = lock(&self.inner);
         let inner = &mut *guard;
         let index = inner.items.iter().position(|item| item.id == id).ok_or((404, "no such download".to_string()))?;
@@ -695,6 +739,10 @@ impl Manager {
             inner.limit_kb = value.min(LIMIT_KB_MAX);
             self.throttle.rate.store(inner.limit_kb * 1024, Ordering::Relaxed);
         }
+        if let Some(value) = body["seed"].as_bool() {
+            inner.seed = value;
+        }
+        self.torrents.configure(inner.seed, inner.limit_kb);
         self.save_config(inner);
         self.touch(inner);
         Ok(settings_json(inner))
@@ -734,11 +782,14 @@ impl Manager {
             "counter": guard.counter,
             "folder": guard.folder.as_ref().map(|path| display(path)),
             "settings": settings_json(&guard),
-            "items": guard.items.iter().map(Item::json).collect::<Vec<_>>(),
+            "items": guard.items.iter().map(Item::json).chain(self.torrents.items()).collect::<Vec<_>>(),
         })
     }
 
     pub fn location(&self, id: u64) -> Result<(PathBuf, bool), Failure> {
+        if id >= torrent::ID_BASE {
+            return self.torrents.location(id).map(|path| (path, false)).ok_or((404, "no such download".to_string()));
+        }
         let guard = lock(&self.inner);
         let item = guard.items.iter().find(|item| item.id == id).ok_or((404, "no such download".to_string()))?;
         let file = item.folder.join(&item.name);
@@ -751,7 +802,7 @@ impl Manager {
 }
 
 fn settings_json(inner: &Inner) -> Value {
-    json!({ "max_active": inner.max_active, "connections": inner.connections, "limit_kb": inner.limit_kb })
+    json!({ "max_active": inner.max_active, "connections": inner.connections, "limit_kb": inner.limit_kb, "seed": inner.seed })
 }
 
 #[cfg(test)]

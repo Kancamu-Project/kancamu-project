@@ -8,10 +8,10 @@ const tr = (key, params) => i18n.t(key, params);
 const $ = (id) => document.getElementById(id);
 const els = Object.fromEntries([
   "sidebar", "filters", "folder-button", "folder-label", "add-form", "add-input", "add-button", "pause-all", "resume-all", "clear-done", "list-area", "downloads",
-  "empty-state", "offline-button", "status", "account-button",
+  "empty-state", "offline-button", "status", "account-button", "torrent-input", "torrent-button", "drop",
 ].map((id) => [id.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase()), $(id)]));
 
-const { api, limits, filters, stateIcons, stateTones, pausable, resumable, cancellable, removable, settings: { defaults } } = i18n.data;
+const { api, limits, torrent, linkPattern, filters, stateIcons, stateTones, pausable, resumable, cancellable, removable, settings: { defaults } } = i18n.data;
 const say = components.status(els.status);
 components.drawer({ sidebar: els.sidebar, button: $("menu-button") });
 const preferences = () => settings.get("getmu", defaults);
@@ -27,6 +27,7 @@ const state = {
   filter: pick(filters, urlState.get("f")).id,
 };
 
+const linkRegex = new RegExp(linkPattern, "i");
 const pad = (value) => String(value).padStart(2, "0");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (value) => formatSize(value);
@@ -56,6 +57,7 @@ async function request(path, { method = "GET", body, timeout = api.requestMs, au
 }
 
 const call = (path, body, timeout) => request(path, { method: "POST", body, timeout });
+const magnetic = (url) => /^magnet:/i.test(url);
 
 function visible(item) {
   const states = pick(filters, state.filter).states;
@@ -118,11 +120,17 @@ function metaParts(item) {
   const parts = [];
   if (item.state === "failed") return [element("span", "download-error selectable", item.error)];
   const total = item.size ? bytes(item.size) : "";
-  if (item.state === "done") parts.push(total || bytes(item.done));
-  else if (item.size) parts.push(tr("row.of", { done: bytes(item.done), total }));
+  if (item.state === "done") {
+    parts.push(total || bytes(item.done), tr("state.done"));
+    if (item.kind === "torrent" && item.uploaded) parts.push(tr("row.uploaded", { size: bytes(item.uploaded) }));
+    if (item.kind === "torrent" && item.upload_speed) parts.push(tr("row.upload", { speed: bytes(item.upload_speed) }));
+    return parts.map((text) => element("span", "", text));
+  }
+  if (item.size) parts.push(tr("row.of", { done: bytes(item.done), total }));
   else parts.push(item.done ? bytes(item.done) : tr("row.unknown"));
   if (item.state === "running") {
     if (item.speed) parts.push(tr("row.speed", { speed: bytes(item.speed) }));
+    if (item.upload_speed) parts.push(tr("row.upload", { speed: bytes(item.upload_speed) }));
     if (item.size && item.speed) parts.push(tr("row.eta", { time: duration((item.size - item.done) / item.speed) }));
     if (item.connections > 1) parts.push(tr("row.parts", { count: i18n.number(item.connections) }));
   } else {
@@ -244,8 +252,8 @@ function apply(data) {
 }
 
 async function pushSettings() {
-  const { maxActive, connections, limit } = preferences();
-  await call("/settings", { max_active: Number(maxActive), connections: Number(connections), limit_kb: Number(limit) });
+  const { maxActive, connections, limit, seed } = preferences();
+  await call("/settings", { max_active: Number(maxActive), connections: Number(connections), limit_kb: Number(limit), seed: !!seed });
 }
 
 async function session() {
@@ -270,7 +278,48 @@ async function session() {
 }
 
 function linksOf(text) {
-  return text.split(/\s+/).filter((part) => /^https?:\/\//i.test(part));
+  return text.split(/\s+/).filter((part) => linkRegex.test(part));
+}
+
+function base64Of(buffer) {
+  const view = new Uint8Array(buffer);
+  let text = "";
+  for (let start = 0; start < view.length; start += 0x8000) text += String.fromCharCode(...view.subarray(start, start + 0x8000));
+  return btoa(text);
+}
+
+async function confirmTorrent() {
+  return !preferences().torrentAsk || popups.ask({ title: tr("torrent.title"), text: tr("torrent.text"), ok: tr("torrent.ok") });
+}
+
+async function ready() {
+  if (state.phase !== "ready") {
+    popups.toast(tr("offline.drop"), { kind: "warning" });
+    return false;
+  }
+  if (!state.folder) {
+    popups.toast(tr("folder.none"), { kind: "warning" });
+    chooseFolder();
+    return false;
+  }
+  return true;
+}
+
+async function addTorrentFiles(files) {
+  const chosen = [];
+  for (const file of files) {
+    if (!file.name.toLowerCase().endsWith(torrent.extension)) popups.toast(tr("torrent.bad", { name: file.name }), { kind: "warning" });
+    else if (file.size > limits.torrentBytes) popups.toast(tr("torrent.big", { name: file.name }), { kind: "warning" });
+    else chosen.push(file);
+  }
+  if (!chosen.length || !(await ready()) || !(await confirmTorrent())) return;
+  for (const file of chosen) {
+    try {
+      await call("/add-file", { file: base64Of(await file.arrayBuffer()) });
+    } catch (error) {
+      popups.toast(tr("torrent.failed", { message: error.message }), { kind: "error" });
+    }
+  }
 }
 
 async function chooseFolder() {
@@ -323,14 +372,12 @@ async function addLinks(event) {
   event.preventDefault();
   const links = linksOf(els.addInput.value);
   if (!links.length) return popups.toast(tr("add.none"), { kind: "warning" });
-  if (!state.folder) {
-    popups.toast(tr("folder.none"), { kind: "warning" });
-    return chooseFolder();
-  }
+  if (!(await ready())) return;
+  if (links.some(magnetic) && !(await confirmTorrent())) return;
   let added = 0;
   for (const url of links) {
     try {
-      await call("/add", { url });
+      await call("/add", { url }, magnetic(url) ? api.addMs : undefined);
       added++;
     } catch (error) {
       popups.toast(tr("add.failed", { message: error.message }), { kind: "error" });
@@ -356,6 +403,39 @@ async function showCommand() {
   }
 }
 
+let dragging = 0;
+const carries = (event) => [...(event.dataTransfer?.types ?? [])].some((type) => type === "Files" || type === "text/uri-list" || type === "text/plain");
+document.addEventListener("dragenter", (event) => {
+  if (!carries(event)) return;
+  dragging++;
+  els.drop.classList.remove("hidden");
+});
+document.addEventListener("dragleave", () => {
+  dragging = Math.max(0, dragging - 1);
+  if (!dragging) els.drop.classList.add("hidden");
+});
+document.addEventListener("dragover", (event) => {
+  if (carries(event)) event.preventDefault();
+});
+document.addEventListener("drop", async (event) => {
+  if (!carries(event)) return;
+  event.preventDefault();
+  dragging = 0;
+  els.drop.classList.add("hidden");
+  const files = [...(event.dataTransfer.files ?? [])];
+  if (files.length) return addTorrentFiles(files);
+  const links = linksOf(event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain"));
+  if (links.length) {
+    els.addInput.value = links.join("\n");
+    els.addForm.requestSubmit();
+  }
+});
+els.torrentButton.addEventListener("click", () => els.torrentInput.click());
+els.torrentInput.addEventListener("change", () => {
+  const files = [...els.torrentInput.files];
+  els.torrentInput.value = "";
+  addTorrentFiles(files);
+});
 els.addForm.addEventListener("submit", addLinks);
 els.folderButton.addEventListener("click", chooseFolder);
 els.offlineButton.addEventListener("click", showCommand);

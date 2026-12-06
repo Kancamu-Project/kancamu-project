@@ -48,6 +48,8 @@
   <form id="add-form" class="toolbar">
     <kit-search input-id="add-input" data-i18n-placeholder="add.placeholder" data-i18n-label="add.label"></kit-search>
     <button id="add-button" class="primary" type="submit"><span class="icon icon-plus"></span><span data-i18n="add.button"></span></button>
+    <input id="torrent-input" type="file" multiple hidden>
+    <button id="torrent-button" class="square" type="button" data-i18n-title="torrent.button" data-i18n-label="torrent.button"><span class="icon icon-upload"></span></button>
   </form>
   <div class="bulk">
     <button id="pause-all" type="button"><span class="icon icon-pause"></span><span data-i18n="bulk.pause"></span></button>
@@ -63,6 +65,7 @@
 </div>
 <kit-footer id="footer" status></kit-footer>
 
+<div id="drop" class="drop hidden"><span class="icon icon-upload"></span><span data-i18n="drop.text"></span></div>
 <div id="popups" class="popups"></div>
 </body>
 </html>

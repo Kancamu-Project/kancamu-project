@@ -11,12 +11,18 @@ export default {
     "waitMs": 20000,
     "timeoutMs": 40000,
     "requestMs": 20000,
+    "addMs": 35000,
     "retryMs": 2000
   },
   "limits": {
     "unknownEta": "--:--",
-    "explorerLimit": 1000
+    "torrentBytes": 4194304
   },
+  "torrent": {
+    "extension": ".torrent",
+    "types": ".torrent,application/x-bittorrent"
+  },
+  "linkPattern": "^(https?://|magnet:\\?)",
   "filters": [
     {
       "id": "all",
@@ -95,7 +101,9 @@ export default {
     "defaults": {
       "maxActive": 3,
       "connections": 4,
-      "limit": 0
+      "limit": 0,
+      "seed": false,
+      "torrentAsk": true
     },
     "fields": [
       {
@@ -123,6 +131,18 @@ export default {
           "labelPrefix": "limit."
         },
         "label": "set.limit"
+      },
+      {
+        "id": "seed",
+        "type": "checkbox",
+        "label": "set.seed",
+        "hint": "set.seed.hint"
+      },
+      {
+        "id": "torrentAsk",
+        "type": "checkbox",
+        "label": "set.torrentAsk",
+        "hint": "set.torrentAsk.hint"
       }
     ],
     "panels": []
@@ -235,9 +255,9 @@ export default {
       "ar-SA": "فشل"
     },
     "add.placeholder": {
-      "en-US": "Paste a link to download",
-      "zh-CN": "粘贴要下载的链接",
-      "ar-SA": "الصق رابطًا للتنزيل"
+      "en-US": "Paste a link or a magnet link",
+      "zh-CN": "粘贴链接或磁力链接",
+      "ar-SA": "الصق رابطًا أو رابط مغناطيسيًا"
     },
     "add.label": {
       "en-US": "Link to download",
@@ -250,9 +270,9 @@ export default {
       "ar-SA": "إضافة"
     },
     "add.none": {
-      "en-US": "Paste a link that starts with http:// or https://",
-      "zh-CN": "请粘贴以 http:// 或 https:// 开头的链接",
-      "ar-SA": "الصق رابطًا يبدأ بـ http:// أو https://"
+      "en-US": "Paste a link (http, https, or magnet) or drop a torrent file",
+      "zh-CN": "请粘贴链接（http、https 或磁力）或拖入种子文件",
+      "ar-SA": "الصق رابطًا (http أو https أو مغناطيسي) أو أفلت ملف تورنت"
     },
     "add.failed": {
       "en-US": "Could not add the download: {message}",
@@ -518,6 +538,86 @@ export default {
       "en-US": "Could not load: {message}",
       "zh-CN": "无法加载：{message}",
       "ar-SA": "تعذّر التحميل: {message}"
+    },
+    "torrent.button": {
+      "en-US": "Add a torrent file",
+      "zh-CN": "添加种子文件",
+      "ar-SA": "أضف ملف تورنت"
+    },
+    "torrent.label": {
+      "en-US": "Torrent file",
+      "zh-CN": "种子文件",
+      "ar-SA": "ملف التورنت"
+    },
+    "drop.text": {
+      "en-US": "Drop torrent files or links here",
+      "zh-CN": "把种子文件或链接拖到这里",
+      "ar-SA": "أفلت ملفات التورنت أو الروابط هنا"
+    },
+    "torrent.title": {
+      "en-US": "Start this torrent?",
+      "zh-CN": "要开始这个种子吗？",
+      "ar-SA": "هل تريد بدء هذا التورنت؟"
+    },
+    "torrent.text": {
+      "en-US": "The people who share the same torrent can see your internet address. Use a VPN if that matters to you.",
+      "zh-CN": "共享同一种子的人可以看到你的网络地址。如果你介意，请使用 VPN。",
+      "ar-SA": "يمكن لمن يشارك التورنت نفسه رؤية عنوان الإنترنت الخاص بك. استخدم VPN إن كان ذلك يهمك."
+    },
+    "torrent.ok": {
+      "en-US": "Start",
+      "zh-CN": "开始",
+      "ar-SA": "ابدأ"
+    },
+    "torrent.bad": {
+      "en-US": "{name} is not a torrent file",
+      "zh-CN": "{name} 不是种子文件",
+      "ar-SA": "{name} ليس ملف تورنت"
+    },
+    "torrent.big": {
+      "en-US": "{name} is too big for a torrent file",
+      "zh-CN": "{name} 对种子文件来说太大了",
+      "ar-SA": "{name} كبير جدًا لملف تورنت"
+    },
+    "torrent.failed": {
+      "en-US": "Could not add the torrent: {message}",
+      "zh-CN": "无法添加种子：{message}",
+      "ar-SA": "تعذّرت إضافة التورنت: {message}"
+    },
+    "offline.drop": {
+      "en-US": "Getmu is not connected yet",
+      "zh-CN": "Getmu 尚未连接",
+      "ar-SA": "لم يتصل Getmu بعد"
+    },
+    "row.uploaded": {
+      "en-US": "Shared {size}",
+      "zh-CN": "已分享 {size}",
+      "ar-SA": "تمت المشاركة {size}"
+    },
+    "row.upload": {
+      "en-US": "Upload {speed}/s",
+      "zh-CN": "上传 {speed}/秒",
+      "ar-SA": "رفع {speed}/ث"
+    },
+    "set.seed": {
+      "en-US": "Keep sharing a torrent after it is downloaded",
+      "zh-CN": "种子下载完成后继续分享",
+      "ar-SA": "واصل مشاركة التورنت بعد تنزيله"
+    },
+    "set.seed.hint": {
+      "en-US": "Others can download from your computer while it is shared.",
+      "zh-CN": "分享期间，其他人可以从你的电脑下载。",
+      "ar-SA": "يمكن للآخرين التنزيل من حاسوبك أثناء المشاركة."
+    },
+    "set.torrentAsk": {
+      "en-US": "Ask before a torrent starts",
+      "zh-CN": "开始种子前先询问",
+      "ar-SA": "اسأل قبل بدء التورنت"
+    },
+    "set.torrentAsk.hint": {
+      "en-US": "It reminds you that your internet address is seen.",
+      "zh-CN": "提醒你网络地址会被他人看到。",
+      "ar-SA": "يذكّرك بأن عنوان الإنترنت الخاص بك مرئي."
     },
     "set.maxActive": {
       "en-US": "Downloads at the same time",

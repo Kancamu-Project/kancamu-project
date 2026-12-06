@@ -1,6 +1,7 @@
 mod engine;
 mod guard;
 mod store;
+mod torrent;
 
 use serde_json::{json, Value};
 use std::io::Read;
@@ -12,7 +13,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 const DEFAULT_PORT: u16 = 47618;
 const DEFAULT_ORIGIN: &str = "https://kancamu.site";
 const THREADS: usize = 12;
-const MAX_BODY: u64 = 64 * 1024;
+const MAX_BODY: u64 = 6 * 1024 * 1024;
 const TOKEN_BYTES: usize = 24;
 const TOKEN_MIN: usize = 16;
 const WAIT_DEFAULT_MS: u64 = 20_000;
@@ -109,6 +110,7 @@ fn reveal(manager: &engine::Manager, id: u64) -> Result<Value, engine::Failure> 
 fn route(manager: &engine::Manager, path: &str, body: &Value) -> Result<Value, engine::Failure> {
     match path {
         "/state" => Ok(manager.state(body["since"].as_u64().unwrap_or(0), body["wait"].as_u64().unwrap_or(WAIT_DEFAULT_MS))),
+        "/add-file" => manager.add_file(body["file"].as_str().unwrap_or("")),
         "/add" => manager.add(body["url"].as_str().unwrap_or(""), body["name"].as_str()),
         "/pause" | "/resume" | "/cancel" | "/remove" => manager.control(&path[1..], number(body, "id")?),
         "/settings" => manager.settings(body),
