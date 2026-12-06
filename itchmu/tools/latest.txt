@@ -1,0 +1,3 @@
+version 0.1.0
+windows-x64 6f246c2ae5d9c3441627c7738cef5d95bf9e3592c7160f3b4ad577b42a3f8331 https://kancamu.site/itchmu/tools/bin/itchmu-windows-x64.exe
+source windows-x64 eda17fd9382cbbdd35f38dae71ec2d88398d1c1f8ce2791dad2ad2e61146e67e

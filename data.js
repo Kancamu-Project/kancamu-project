@@ -919,6 +919,33 @@ export default {
       ]
     },
     {
+      "id": "itchmu",
+      "name": {
+        "en-US": "Itch{highlight}"
+      },
+      "description": {
+        "en-US": "Play and download the games of itch.io.",
+        "zh-CN": "玩和下载 itch.io 的游戏。",
+        "ar-SA": "العب ونزّل ألعاب itch.io."
+      },
+      "highlight": {
+        "en-US": "{highlight}"
+      },
+      "publisher": "{brand}",
+      "url": "itchmu/",
+      "icon": "itchmu/favicon.png",
+      "color": "#ef2142",
+      "tags": [
+        "official",
+        "games",
+        "beta"
+      ],
+      "alternatives": [
+        "itch.io",
+        "itch app"
+      ]
+    },
+    {
       "id": "fontmu",
       "name": {
         "en-US": "Font{highlight}"
@@ -1890,48 +1917,53 @@ export default {
         0,
         48
       ],
-      "deckcraft": [
+      "itchmu": [
         144,
+        0,
+        48
+      ],
+      "deckcraft": [
+        192,
         0,
         48
       ],
       "effectcraft": [
-        192,
+        240,
         0,
         48
       ],
       "filmcraft": [
-        240,
-        0,
+        96,
+        48,
         48
       ],
       "gridcraft": [
-        96,
+        144,
         48,
         48
       ],
       "photocraft": [
-        144,
-        48,
-        48
-      ],
-      "vectorcraft": [
         192,
         48,
         48
       ],
-      "wordcraft": [
+      "vectorcraft": [
         240,
         48,
         48
       ],
-      "tracedraw": [
+      "wordcraft": [
         96,
         96,
         48
       ],
-      "pdfcraft": [
+      "tracedraw": [
         144,
+        96,
+        48
+      ],
+      "pdfcraft": [
+        192,
         96,
         48
       ]

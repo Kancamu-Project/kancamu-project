@@ -501,6 +501,11 @@ export default {
       "zh-CN": "将 Whatsmu 连接到你的 WhatsApp 账户。",
       "ar-SA": "يربط Whatsmu بحسابك في واتساب."
     },
+    "tool.itchmu": {
+      "en-US": "Gives Itchmu the games of itch.io.",
+      "zh-CN": "为 Itchmu 提供 itch.io 的游戏。",
+      "ar-SA": "يزوّد Itchmu بألعاب itch.io."
+    },
     "tool.muai": {
       "en-US": "Lets muAI read and write the files of one folder.",
       "zh-CN": "让 muAI 读写一个文件夹中的文件。",

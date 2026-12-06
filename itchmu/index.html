@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itchmu — Play and download the games of itch.io.</title>
+<meta name="description" content="Play and download the games of itch.io.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kancamu">
+<meta property="og:title" content="Itchmu">
+<meta property="og:description" content="Play and download the games of itch.io.">
+<meta property="og:url" content="https://kancamu.site/itchmu/">
+<meta property="og:image" content="https://kancamu.site/itchmu/preview.png?v=1">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Itchmu: Play and download the games of itch.io.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo -->
+<link rel="canonical" href="https://kancamu.site/itchmu/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Itchmu","url":"https://kancamu.site/itchmu/","description":"Play and download the games of itch.io.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","image":"https://kancamu.site/itchmu/preview.png","publisher":{"@type":"Organization","name":"Kancamu","url":"https://kancamu.site/"}}</script>
+<!-- /seo -->
+<link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+<meta name="theme-color" content="#0d0d0e">
+<link rel="stylesheet" href="../assets/css/shared.css">
+<link rel="stylesheet" href="layout.css">
+<script type="module" src="../assets/js/shared.js" blocking="render"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="page">
+<!-- seo-body -->
+<noscript>
+  <h1>Itchmu</h1>
+  <p>Play and download the games of itch.io.</p>
+  <p><a href="../">Kancamu</a></p>
+  <p>This page needs JavaScript.</p>
+</noscript>
+<!-- /seo-body -->
+<kit-header id="header" menu data-i18n-menu-label="menu.label"></kit-header>
+<kit-sidebar id="sidebar">
+  <div class="sidebar-title" data-i18n="filters.title"></div>
+  <div id="filters" class="filters scroll-area"></div>
+</kit-sidebar>
+<div id="main" class="main">
+  <div class="toolbar">
+    <kit-search input-id="game-search" data-i18n-placeholder="search" data-i18n-label="search.label"></kit-search>
+    <select id="sort-select" data-i18n-label="sort.label"></select>
+  </div>
+  <div id="selected" class="selected hidden"></div>
+  <span id="ignored" class="hint hidden" data-i18n="filters.ignored"></span>
+  <div id="results-area" class="results-area scroll-area">
+    <div id="results" class="results"></div>
+    <button id="more-button" class="more-button hidden" type="button"><span data-i18n="results.more"></span></button>
+    <kit-empty id="empty-state" class="hidden" icon="search">
+      <button id="offline-button" slot="action" class="primary hidden" type="button"><span class="icon icon-download"></span><span data-i18n="offline.command"></span></button>
+      <button id="retry-button" slot="action" class="primary hidden" type="button"><span class="icon icon-refresh"></span><span data-i18n="results.retry"></span></button>
+    </kit-empty>
+  </div>
+</div>
+<kit-footer id="footer" status></kit-footer>
+
+<div id="popups" class="popups"></div>
+</body>
+</html>
