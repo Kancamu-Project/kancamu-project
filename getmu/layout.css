@@ -19,7 +19,7 @@
 #folder-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .list-area { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.downloads { display: flex; flex-direction: column; gap: var(--gap-small); }
+.downloads { display: flex; flex-direction: column; gap: var(--gap-small); padding-block-end: calc(var(--unit) * 12); }
 .download { display: flex; align-items: center; gap: var(--gap-medium); padding: var(--padding-medium); border: var(--border-width) solid var(--border); background: var(--bg-1); }
 .download-mark { flex: none; display: flex; align-items: center; justify-content: center; width: var(--icon-size-large); height: var(--icon-size-large); color: var(--fg-1); }
 .download[data-state="running"] .download-mark { color: var(--brand); }
@@ -47,3 +47,6 @@
   .download { flex-wrap: wrap; }
   .download-actions { width: 100%; justify-content: flex-end; }
 }
+
+.download-actions [data-tooltip]::after { inset-inline-start: auto; inset-inline-end: 0; top: calc(100% + var(--gap-small)); bottom: auto; transform: none; width: max-content; max-width: calc(var(--unit) * 90); white-space: normal; }
+:root[dir="rtl"] .download-actions [data-tooltip]::after { transform: none; }
