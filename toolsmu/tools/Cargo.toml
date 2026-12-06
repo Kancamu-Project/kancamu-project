@@ -1,6 +1,6 @@
 [package]
 name = "toolsmu"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 authors = ["Yuxie"]
 description = "Toolsmu: installs, updates, and runs the tools of Kancamu (the command is mu), and keeps the ones that web apps use running in the background"

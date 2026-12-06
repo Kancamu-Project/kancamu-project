@@ -62,7 +62,7 @@ The web apps of Kancamu use the tools through it: `/<tool>/...` (for example `/s
 | `mu web [app]` | Opens the website of Kancamu, or one of its apps, in the browser |
 | `mu run <tool> [args]` | Runs a tool, and installs it first when it is not installed; `mu <tool>` does the same |
 | `mu setup` | Keeps Toolsmu on the computer, starts it with the system, and runs it in the background (`--remove` undoes it) |
-| `mu start`, `mu stop`, `mu status` | Start it, stop it, or show whether it runs, on which port, and its tools |
+| `mu start`, `mu stop`, `mu restart`, `mu status` | Start it, stop it, stop it and start it again (to read a new list of tools at once), or show whether it runs, on which port, and its tools |
 | `mu doctor` | Checks the folder and the connections |
 | `mu version` | The version of Toolsmu |
 

@@ -22,6 +22,7 @@ Usage: mu <command>
   setup            Keep Toolsmu running in the background (also updates it)
   start            Start Toolsmu
   stop             Stop Toolsmu
+  restart          Stop Toolsmu and start it again
   status           Show Toolsmu and its tools
   web [app]        Open the website, or one app of it
   list             Show the tools
@@ -86,6 +87,7 @@ fn run(arguments: Vec<String>) -> Done {
         "serve" => serve::serve(&origins).map_err(Failure::Other),
         "start" => start(&origins),
         "stop" => stop(),
+        "restart" => restart(&origins),
         "status" => status(),
         "doctor" => doctor(),
         other if other.starts_with('-') => Err(Failure::Usage(format!("unknown option {other}"))),
@@ -160,6 +162,11 @@ fn stop() -> Done {
         println!("Toolsmu is not running.");
     }
     Ok(())
+}
+
+fn restart(origins: &[String]) -> Done {
+    stop()?;
+    start(origins)
 }
 
 fn status() -> Done {

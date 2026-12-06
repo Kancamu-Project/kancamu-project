@@ -76,6 +76,10 @@ export default {
       "text": "cmd.stop"
     },
     {
+      "command": "mu restart",
+      "text": "cmd.restart"
+    },
+    {
       "command": "mu setup --remove",
       "text": "cmd.remove"
     }
@@ -420,6 +424,11 @@ export default {
       "en-US": "Stop Toolsmu",
       "zh-CN": "停止 Toolsmu",
       "ar-SA": "إيقاف Toolsmu"
+    },
+    "cmd.restart": {
+      "en-US": "Stop Toolsmu and start it again",
+      "zh-CN": "停止并重新启动 Toolsmu",
+      "ar-SA": "إيقاف Toolsmu ثم تشغيله مرة أخرى"
     },
     "cmd.remove": {
       "en-US": "Remove Toolsmu from the computer",
